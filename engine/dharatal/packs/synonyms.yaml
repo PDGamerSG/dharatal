@@ -1,0 +1,125 @@
+# Column-header roles. A header is matched against the patterns in order and
+# takes the first role that fits. Edit this file to teach the reader a new
+# heading; no code change is needed.
+roles:
+  - role: sl
+    any: ['^s(l|r)?\.?\s*no\.?$', '^sl\.?$', '^sr\.?$', '^item\s*no', '^s\.?\s*n\.?$', '^#$', '^curve\s*no', '^hip\s*no']
+  - role: existing_chainage
+    any: ['existing\s+(chainage|km)']
+  - role: ch_from
+    any: ['^from\b', '(chainage|km|location)[\s\S]*\bfrom\b', '\bfrom\s*\(?km', 'start(ing)?\s+chainage', 'chainage\s+start']
+  - role: ch_to
+    any: ['^to\b', '(chainage|km|location)[\s\S]*\bto\b', '\bto\s*\(?km', 'end(ing)?\s+chainage', 'chainage\s+end']
+  - role: chainage
+    any: ['chainage', 'location\s*\(?km', '^km\.?$', 'centre\s+ch']
+  - role: lat
+    any: ['latitude', '^lat\b']
+  - role: lon
+    any: ['longitude', '^long?\b']
+  - role: vertical_clearance
+    any: ['vert(ical)?\.?\s+clear']
+  - role: lateral_clearance
+    any: ['(lateral|horizontal)\s+clear', 'clear\s+span']
+  - role: span
+    any: ['span\s+arr', 'no\.?\s*(of)?\s*spans?', 'span', 'size\s+of\s+(box|pipe|vent)', 'vent']
+  - role: structure_length
+    any: ['total\s+length', 'length\s+of\s+(bridge|structure)']
+  - role: length
+    any: ['length']
+  - role: structure_type
+    any: ['type\s+of\s+(structure|bridge|culvert|crossing)', 'structure\s+type', 'proposed\s+structure', 'type\s+of\s+proposed']
+  - role: junction_type
+    any: ['type\s+of\s+(junction|intersection)', 'junction\s+type', 'intersection']
+  - role: cross_road
+    any: ['cross\s*road', 'category\s+of\s+(cross\s+)?road', 'intersecting\s+road', 'leads\s+to']
+  - role: tcs_type
+    any: ['\btcs\b', 'cross[\s-]*section\s+type', 'typical\s+cross']
+  - role: lane_config
+    any: ['lane\s+config', 'configuration', 'lan(e|ing)']
+  - role: carriageway_width
+    any: ['carriage\s*way\s+width', 'c/?w\s+width']
+  - role: width
+    any: ['width']
+  - role: radius
+    any: ['radius']
+  - role: design_speed
+    any: ['design\s+speed', 'speed']
+  - role: superelevation
+    any: ['super\s*[- ]?elevation', '^e\s*\(?%']
+  - role: gradient
+    any: ['gradient', 'grade\s*\(?%', '^grade$']
+  - role: layer
+    any: ['layer', 'course', 'pavement\s+component']
+  - role: thickness
+    any: ['thickness']
+  - role: quantity
+    any: ['quantity', '^qty']
+  - role: unit
+    any: ['^unit$', '^units$', '^uom$']
+  - role: rate
+    any: ['\brate\b']
+  - role: amount
+    any: ['amount', 'cost\b']
+  - role: count
+    any: ['^nos?\.?$', '^numbers?$', 'total\s+nos', 'no\.?\s+of\s+structures', '^count$', 'numbers?\s*\(nos']
+  - role: facility
+    any: ['facility', 'type\s+of\s+facility']
+  - role: side
+    any: ['\bside\b', 'lhs\s*/\s*rhs']
+  - role: name
+    any: ['name\s+of', 'river', 'village', 'stream', 'nala']
+  - role: description
+    any: ['description', 'particulars', '^item$', '^items$', 'category', '^type$', 'type\s+of', 'component', 'head']
+  - role: remarks
+    any: ['remark', 'proposal', 'status']
+
+# Structure names as printed -> canonical type. First match wins.
+structure_types:
+  - {type: rob, any: ['\brobs?\b', 'road\s+over\s+bridge', 'rail(way)?\s+over']}
+  - {type: rub, any: ['\brubs?\b', 'road\s+under\s+bridge']}
+  - {type: major_bridge, any: ['major\s+bridge', '\bmjbs?\b']}
+  - {type: minor_bridge, any: ['minor\s+bridge', '\bmnbs?\b']}
+  - {type: flyover, any: ['fly\s*over', 'grade\s+separator', '\bvops?\b', 'vehicular\s+over\s*pass']}
+  - {type: interchange, any: ['interchange', 'trumpet', 'clover']}
+  - {type: lvup, any: ['\blvups?\b', 'light\s+vehicular\s+under\s*pass']}
+  - {type: svup, any: ['\bsvups?\b', 'small(er)?\s+vehicular\s+under\s*pass']}
+  - {type: vup, any: ['\bvups?\b', 'vehicular\s+under\s*pass']}
+  - {type: pup, any: ['\bpups?\b', 'pedestrian\s+under\s*pass']}
+  - {type: cup, any: ['\bcups?\b', 'cattle\s+under\s*pass']}
+  - {type: fob, any: ['\bfobs?\b', 'foot\s+over\s+bridge']}
+  - {type: box_culvert, any: ['box\s+culvert', '\bbc\b', '\brcc\s+box\b', '^box$']}
+  - {type: pipe_culvert, any: ['pipe\s+culvert', '\bhpcs?\b', '\bhume\s+pipe', '^pipe$']}
+  - {type: slab_culvert, any: ['slab\s+culvert', '^slab$']}
+  - {type: causeway, any: ['cause\s*way']}
+  - {type: viaduct, any: ['viaduct']}
+  - {type: bridge, any: ['bridge']}
+  - {type: culvert, any: ['culvert']}
+
+# Families used when linking the same structure across documents.
+families:
+  bridge: [major_bridge, minor_bridge, bridge, viaduct]
+  culvert: [box_culvert, pipe_culvert, slab_culvert, culvert, causeway]
+  underpass: [vup, lvup, svup, pup, cup]
+  overpass: [flyover, interchange, fob]
+  rail: [rob, rub]
+
+labels:
+  major_bridge: Major bridge
+  minor_bridge: Minor bridge
+  bridge: Bridge
+  viaduct: Viaduct
+  box_culvert: Box culvert
+  pipe_culvert: Pipe culvert
+  slab_culvert: Slab culvert
+  culvert: Culvert
+  causeway: Causeway
+  vup: Vehicular underpass (VUP)
+  lvup: Light vehicular underpass (LVUP)
+  svup: Smaller vehicular underpass (SVUP)
+  pup: Pedestrian underpass (PUP)
+  cup: Cattle underpass (CUP)
+  flyover: Flyover / vehicular overpass
+  interchange: Interchange
+  fob: Foot over bridge
+  rob: Road over bridge (ROB)
+  rub: Road under bridge (RUB)

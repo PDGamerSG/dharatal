@@ -1,0 +1,94 @@
+"""Observation letter as a Word document, with a blank column for the consultant's reply."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from docx import Document
+from docx.enum.section import WD_ORIENT
+from docx.shared import Mm, Pt
+
+from ..chainage import format_chainage
+from ..models import REVIEW_NOTE, SEVERITIES
+from .register import evidence_line
+
+SEVERITY_NOTE = {
+    "critical": "Critical: affects approval of the DPR",
+    "major": "Major: to be corrected before approval",
+    "minor": "Minor: to be corrected in the final DPR",
+    "advisory": "Advisory: for the consultant to confirm",
+}
+
+
+def write_letter(result: dict[str, Any], path: str, include_rejected: bool = False) -> None:
+    doc = Document()
+    section = doc.sections[0]
+    section.orientation = WD_ORIENT.LANDSCAPE
+    section.page_width, section.page_height = Mm(297), Mm(210)
+    for side in ("left_margin", "right_margin", "top_margin", "bottom_margin"):
+        setattr(section, side, Mm(15))
+    style = doc.styles["Normal"]
+    style.font.size = Pt(9)
+
+    project = result["project"]
+    doc.add_heading("Observations on the Detailed Project Report", level=1)
+    doc.add_paragraph(f"Project: {project.get('name', '')}")
+    doc.add_paragraph(f"National Highway: NH-{project.get('nh_number', '-')}        Review of: {result['generated_at'][:10]}")
+    note = doc.add_paragraph()
+    run = note.add_run(
+        f"{REVIEW_NOTE} The observations below were prepared with software assistance. "
+        "Each one cites the document, page and value it relies upon. "
+        "Observations decided by the reviewing officer are marked."
+    )
+    run.italic = True
+
+    observations = [o for o in result["observations"] if include_rejected or o.get("status") != "rejected"]
+    cov = result["coverage"]
+    doc.add_paragraph(
+        f"Scope of this review: {cov['files']} files, {cov['pdf_pages_read']} of {cov['pdf_pages']} PDF pages and "
+        f"{cov['sheets']} worksheets were read. {cov['checks_run']} checks examined {cov['items_examined']} items. "
+        f"{len(observations)} observations are listed."
+    )
+
+    n = 0
+    for severity in SEVERITIES:
+        group = [o for o in observations if o["severity"] == severity]
+        if not group:
+            continue
+        doc.add_heading(SEVERITY_NOTE[severity], level=2)
+        table = doc.add_table(rows=1, cols=6)
+        table.style = "Table Grid"
+        widths = [Mm(10), Mm(72), Mm(70), Mm(48), Mm(42), Mm(25)]
+        for cell, text, width in zip(
+            table.rows[0].cells,
+            ["No", "Observation", "Evidence", "Requirement relied upon", "Compliance action", "Consultant's reply"],
+            widths,
+        ):
+            cell.width = width
+            cell.paragraphs[0].add_run(text).bold = True
+        for o in group:
+            n += 1
+            row = table.add_row().cells
+            for cell, width in zip(row, widths):
+                cell.width = width
+            row[0].text = str(n)
+            p = row[1].paragraphs[0]
+            p.add_run(o.get("wording") or o["title"]).bold = True
+            row[1].add_paragraph(o["detail"])
+            meta = f"Ref {o['id']} | {o['check_id']}"
+            if o.get("chainage") is not None:
+                meta += f" | Ch. {format_chainage(o['chainage'])}"
+            status = o.get("status", "pending_review")
+            meta += " | " + ("Machine-generated, pending officer review" if status == "pending_review" else f"Officer: {status}")
+            row[1].add_paragraph(meta).runs[0].italic = True
+            row[2].text = "\n".join(evidence_line(e) for e in o["evidence"])
+            req = o["requirement"]
+            row[3].text = f"{req['ref']}\n{req['text']}" + (
+                "\n(Clause value to be verified against the code.)" if req.get("status") == "to_verify" else ""
+            )
+            row[4].text = o["action"]
+            row[5].text = ""
+    if result.get("ground", {}).get("attribution") and any(o["category"] == "ground" for o in observations):
+        doc.add_paragraph("")
+        doc.add_paragraph(f"Ground observations use open map data and must be verified on site. {result['ground']['attribution']}")
+    doc.save(path)
