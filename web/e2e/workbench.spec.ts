@@ -53,7 +53,7 @@ test("on a phone every menu link and tab can be reached", async ({ browser }) =>
   const phone = await browser.newPage({ viewport: { width: 375, height: 812 } })
   await phone.goto(`/reviews/${r1}`)
   await phone.getByRole("tab", { name: "Observations" }).waitFor()
-  expect(await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+  expect(await phone.evaluate<number>("document.documentElement.scrollWidth - window.innerWidth")).toBeLessThanOrEqual(0)
   for (const target of [phone.getByRole("link", { name: "Rule pack" }), phone.getByRole("link", { name: "Services" }), phone.getByRole("tab", { name: "Changes" })]) {
     await target.scrollIntoViewIfNeeded()
     const box = await target.boundingBox()
