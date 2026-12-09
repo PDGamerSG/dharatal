@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from typing import Any, Callable
 
 from . import __version__
-from .checks import arithmetic, code, completeness, crossdoc, ground, workbook
+from .checks import arithmetic, code, completeness, crossdoc, ground, quantity, workbook
 from .checks.base import DEFAULT_TOLERANCES, ReviewContext
 from .extract.narrative import infer_context, records_from_text
 from .extract.tables import records_from_table
@@ -22,7 +22,7 @@ from .ingest import list_files, read_document
 from .ingest.classify import DOC_KINDS
 from .models import SEVERITIES, Document, Record
 
-CHECK_GROUPS = [arithmetic.ALL, workbook.ALL, crossdoc.ALL, code.ALL, completeness.ALL, ground.ALL]
+CHECK_GROUPS = [arithmetic.ALL, workbook.ALL, quantity.ALL, crossdoc.ALL, code.ALL, completeness.ALL, ground.ALL]
 Progress = Callable[[str, float], None]
 
 
@@ -223,6 +223,7 @@ def run_review(
             if ctx.pos(r, "design") is not None
         ],
         "crossings": ctx.crossings,
+        "takeoff": quantity.summary(ctx),
         "alignment": alignment.to_dict() if alignment is not None else None,
         "ground": (
             {

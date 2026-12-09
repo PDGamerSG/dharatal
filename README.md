@@ -19,9 +19,9 @@ Every finding is an observation with its evidence (document, page, table, row, v
 
 | Measure | Value |
 |---|---|
-| Seeded errors (4 synthetic packages, 30 each) | 120 |
-| Detected | 120 |
-| Detected with evidence in the document that holds the error | 120 |
+| Seeded errors (4 synthetic packages, 33 each) | 132 |
+| Detected | 132 |
+| Detected with evidence in the document that holds the error | 132 |
 | Observations raised on the 4 clean packages (false alarms) | 0 |
 | Review time per package (8 files, about 500 records) | under 1 second |
 
@@ -41,7 +41,7 @@ uv venv --python 3.11
 uv pip install -e ".[dev]"
 ```
 
-Write a synthetic DPR with 30 seeded errors and review it:
+Write a synthetic DPR with 33 seeded errors and review it:
 
 ```bash
 .venv/bin/dharatal synth ../data/demo
@@ -70,7 +70,7 @@ cd ../engine && .venv/bin/dharatal serve
 
 Open http://127.0.0.1:8000 and choose **Load demo project**.
 
-The demo loads a synthetic DPR with 30 planted errors (R1) and a resubmission that corrects ten of them (R2).
+The demo loads a synthetic DPR with 33 planted errors (R1) and a resubmission that corrects ten of them (R2).
 
 | | |
 |---|---|

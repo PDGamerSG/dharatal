@@ -102,8 +102,8 @@ number that is not in the facts of the observation. The system runs fully withou
 document-comparison tools. The coverage statement makes the limits of the automated review visible. Stable
 observation identifiers make resubmission review a diff.
 
-**Feasibility.** A working prototype is in this repository. On synthetic DPR packages with 120 seeded errors it
-detects all 120 and raises nothing on the clean packages; a review takes under a second
+**Feasibility.** A working prototype is in this repository. On synthetic DPR packages with 132 seeded errors it
+detects all 132 and raises nothing on the clean packages; a review takes under a second
 ([BENCHMARK.md](BENCHMARK.md)). It also reviews the sample DPR that NHAI provided end to end: 14 files, about
 650 pages and 84 worksheets in about 90 seconds ([TECHNICAL.md](TECHNICAL.md), section 3). It needs no GPU, no
 licence fee and no internet connection.

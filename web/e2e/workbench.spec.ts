@@ -19,7 +19,7 @@ test("the demo project loads two reviewed submissions", async ({ page }) => {
   await page.goto("/")
   await page.getByRole("button", { name: "Load demo project" }).first().click()
   await expect(page).toHaveURL(/\/reviews\/[a-f0-9]+/, { timeout: 60_000 })
-  await expect(page.getByText(/41 observations: 5 critical, 29 major, 6 minor, 1 advisory/)).toBeVisible()
+  await expect(page.getByText(/44 observations: 5 critical, 30 major, 8 minor, 1 advisory/)).toBeVisible()
 
   const projects = await (await page.request.get("/api/projects")).json()
   const reviews = projects[0].reviews
@@ -46,7 +46,7 @@ test("an observation shows its cited page and takes the officer's decision", asy
 test("filters narrow the list by severity", async ({ page }) => {
   await page.goto(`/reviews/${r1}`)
   const boxes = page.getByRole("checkbox", { name: /^Select observation:/ })
-  await expect(boxes).toHaveCount(41)
+  await expect(boxes).toHaveCount(44)
   await page.getByRole("group", { name: "Severity" }).getByRole("button", { name: /Critical/ }).click()
   await expect(boxes).toHaveCount(5)
 })
@@ -114,6 +114,13 @@ test("officer decisions show as agreement per check", async ({ page }) => {
   await expect(table.getByText("“Two sign types share a rate; not a duplicate”").first()).toBeVisible()
   await page.goto("/rules")
   await expect(page.getByText("Officers: 1 accepted, 0 rejected, 0 referred")).toBeVisible()
+})
+
+test("the coverage tab shows the quantity take-off", async ({ page }) => {
+  await page.goto(`/reviews/${r1}?tab=coverage`)
+  const table = page.getByTestId("takeoff")
+  await expect(table.getByRole("row")).toHaveCount(5)
+  await expect(table.getByText("Bituminous Concrete (BC)")).toBeVisible()
 })
 
 test("a new project takes an upload and reviews it", async ({ page }) => {

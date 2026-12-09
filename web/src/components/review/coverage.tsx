@@ -188,6 +188,42 @@ export function Coverage({ result }: { result: ReviewResult }) {
           </Table>
         </div>
       </Section>
+
+      {result.takeoff && result.takeoff.length > 0 && (
+        <Section
+          title="Quantity take-off"
+          lead="Each pavement layer's BOQ quantity divided by its design thickness gives the area it covers; over the project length, the paved width. The layers of one road should agree."
+        >
+          <div className="rounded-lg border bg-sheet" data-testid="takeoff">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Abstract</TableHead>
+                  <TableHead>Layer</TableHead>
+                  <TableHead className="text-right">Thickness (mm)</TableHead>
+                  <TableHead className="text-right">BOQ quantity (cum)</TableHead>
+                  <TableHead className="text-right">Area covered (sqm)</TableHead>
+                  <TableHead className="text-right">Paved width (m)</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {result.takeoff.map((t) => (
+                  <TableRow key={`${t.group}:${t.layer}`}>
+                    <TableCell className="max-w-56 whitespace-normal text-muted-foreground">{t.group}</TableCell>
+                    <TableCell className="font-medium">{t.label}</TableCell>
+                    <TableCell className="text-right tabular-nums" title={`From ${t.thickness_from}`}>
+                      {t.thickness_mm.toLocaleString("en-IN")}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">{t.quantity_cum.toLocaleString("en-IN")}</TableCell>
+                    <TableCell className="text-right tabular-nums">{t.area_sqm.toLocaleString("en-IN")}</TableCell>
+                    <TableCell className="text-right tabular-nums">{t.width_m?.toFixed(1) ?? ""}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </Section>
+      )}
     </div>
   )
 }

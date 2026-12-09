@@ -171,6 +171,16 @@ export interface ReviewResult {
   entities: Entity[]
   junctions: { chainage: number; label: string; doc_name: string }[]
   crossings: Crossing[]
+  takeoff?: {
+    group: string
+    thickness_from: string
+    layer: string
+    label: string
+    thickness_mm: number
+    quantity_cum: number
+    area_sqm: number
+    width_m: number | null
+  }[]
   alignment: { name: string; start_chainage: number; length_m: number; points: [number, number][] } | null
   ground: {
     source?: string

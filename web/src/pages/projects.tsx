@@ -102,7 +102,7 @@ export function ProjectsPage() {
             </EmptyMedia>
             <EmptyTitle>No project yet</EmptyTitle>
             <EmptyDescription>
-              The demo project is a synthetic DPR on the open-map centre line of NH-753B with 30 planted errors, and a
+              The demo project is a synthetic DPR on the open-map centre line of NH-753B with 33 planted errors, and a
               resubmission that corrects ten of them.
             </EmptyDescription>
           </EmptyHeader>
