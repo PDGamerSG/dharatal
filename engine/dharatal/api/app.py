@@ -1,0 +1,294 @@
+"""HTTP API and static host for the review workbench."""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import tempfile
+import threading
+import zipfile
+from pathlib import Path
+from typing import Any
+
+from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+
+from .. import __version__, llm
+from ..checks.code import load_rules
+from ..export.letter import write_letter
+from ..export.register import write_register
+from ..extract.lexicon import load_pack
+from ..ingest import SUPPORTED
+from ..pipeline import run_review
+from ..store import Store
+from ..synth import generate
+
+REPO = Path(__file__).resolve().parents[3]
+DATA_DIR = os.environ.get("DHARATAL_DATA_DIR", str(REPO / "data"))
+WEB_DIR = os.environ.get("DHARATAL_WEB_DIR", str(REPO / "web" / "dist"))
+MAX_FILE_BYTES = 800 * 1024 * 1024
+RESUBMISSION_FIXED = {"S01", "S04", "S06", "S09", "S11", "S13", "S18", "S21", "S23", "S26"}
+
+app = FastAPI(title="Dharatal", version=__version__)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=os.environ.get("DHARATAL_CORS", "http://localhost:5173,http://127.0.0.1:5173").split(","),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+store = Store(DATA_DIR)
+_SAFE = re.compile(r"[^A-Za-z0-9 ._()&+\-]")
+
+
+def _safe_name(name: str) -> str:
+    base = os.path.basename(name.replace("\\", "/"))
+    return _SAFE.sub("_", base).strip(" .") or "file"
+
+
+def _review_or_404(rid: str, with_result: bool = True) -> dict[str, Any]:
+    review = store.review(rid, with_result=with_result)
+    if review is None:
+        raise HTTPException(404, "Review not found")
+    return review
+
+
+def _start(rid: str, folder: str, particulars: dict[str, Any], wait: bool = False) -> None:
+    def work() -> None:
+        try:
+            result = run_review(
+                folder,
+                particulars=particulars,
+                allow_network=os.environ.get("DHARATAL_GROUND", "").lower() == "online",
+                progress=lambda message, fraction: store.set_progress(rid, "running", fraction, message),
+            )
+            store.set_result(rid, result)
+        except Exception as exc:  # report the failure to the officer, do not hide it
+            store.set_progress(rid, "failed", 1.0, f"{type(exc).__name__}: {exc}")
+
+    store.set_progress(rid, "running", 0.01, "Starting")
+    if wait:
+        work()
+    else:
+        threading.Thread(target=work, daemon=True).start()
+
+
+@app.get("/api/health")
+def health() -> dict[str, Any]:
+    return {"ok": True, "version": __version__, "language_model": llm.configured()}
+
+
+@app.get("/api/projects")
+def projects() -> list[dict[str, Any]]:
+    return store.projects()
+
+
+@app.post("/api/projects")
+def create_project(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    name = str(payload.get("name", "")).strip()
+    if not name:
+        raise HTTPException(422, "A project name is required")
+    particulars = {
+        k: payload[k]
+        for k in ("nh_number", "lanes", "terrain", "start_chainage_km", "length_km", "alignment_reversed")
+        if payload.get(k) not in (None, "")
+    }
+    return store.create_project(name, particulars)
+
+
+@app.get("/api/projects/{pid}")
+def project(pid: str) -> dict[str, Any]:
+    p = store.project(pid)
+    if p is None:
+        raise HTTPException(404, "Project not found")
+    p["decision_log"] = store.decision_log(pid)[:200]
+    return p
+
+
+@app.delete("/api/projects/{pid}")
+def delete_project(pid: str) -> dict[str, bool]:
+    if store.project(pid) is None:
+        raise HTTPException(404, "Project not found")
+    shutil.rmtree(os.path.join(DATA_DIR, "submissions", pid), ignore_errors=True)
+    store.delete_project(pid)
+    return {"ok": True}
+
+
+@app.post("/api/projects/{pid}/reviews")
+async def upload_review(pid: str, files: list[UploadFile] = File(...), label: str = Form("")) -> dict[str, Any]:
+    p = store.project(pid)
+    if p is None:
+        raise HTTPException(404, "Project not found")
+    review = store.create_review(pid, label or None)
+    folder = review["folder"]
+    kept = 0
+    for upload in files:
+        name = _safe_name(upload.filename or "file")
+        if name.lower().endswith(".zip"):
+            with tempfile.NamedTemporaryFile(suffix=".zip", delete=False) as tmp:
+                shutil.copyfileobj(upload.file, tmp)
+            try:
+                with zipfile.ZipFile(tmp.name) as zf:
+                    for info in zf.infolist():
+                        inner = _safe_name(info.filename)
+                        if info.is_dir() or not inner.lower().endswith(SUPPORTED) or info.file_size > MAX_FILE_BYTES:
+                            continue
+                        with zf.open(info) as src, open(os.path.join(folder, inner), "wb") as dst:
+                            shutil.copyfileobj(src, dst)
+                        kept += 1
+            except zipfile.BadZipFile:
+                raise HTTPException(422, f"{name} is not a readable zip file")
+            finally:
+                os.unlink(tmp.name)
+            continue
+        if not name.lower().endswith(SUPPORTED) and name != "ground_layer.json":
+            continue
+        with open(os.path.join(folder, name), "wb") as dst:
+            shutil.copyfileobj(upload.file, dst)
+        kept += 1
+    if kept == 0:
+        raise HTTPException(422, "No supported file in the upload (PDF, XLSX, KML, KMZ, or a zip of these)")
+    _start(review["id"], folder, p["particulars"])
+    return store.review(review["id"], with_result=False)
+
+
+@app.post("/api/demo")
+def demo() -> dict[str, Any]:
+    """A synthetic DPR with seeded errors, and a resubmission in which some are corrected."""
+    p = store.create_project(
+        "Demo: synthetic DPR on the open-map centre line of NH-753B",
+        {"nh_number": "753B", "lanes": 4, "terrain": "plain_rolling"},
+    )
+    first = store.create_review(p["id"], "R1: first submission (synthetic, seeded errors)")
+    generate(first["folder"], seeded=True)
+    _start(first["id"], first["folder"], p["particulars"], wait=True)
+    second = store.create_review(p["id"], "R2: resubmission (10 errors corrected)")
+    generate(second["folder"], seeded=True, skip=RESUBMISSION_FIXED)
+    _start(second["id"], second["folder"], p["particulars"], wait=True)
+    return store.project(p["id"])
+
+
+@app.get("/api/reviews/{rid}")
+def review(rid: str) -> dict[str, Any]:
+    return _review_or_404(rid)
+
+
+@app.get("/api/reviews/{rid}/status")
+def review_status(rid: str) -> dict[str, Any]:
+    return _review_or_404(rid, with_result=False)
+
+
+@app.post("/api/reviews/{rid}/decisions")
+def decide(rid: str, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    r = _review_or_404(rid, with_result=False)
+    status = str(payload.get("status", ""))
+    remark = str(payload.get("remark", "")).strip()
+    if status == "rejected" and not remark:
+        raise HTTPException(422, "A remark is required to reject an observation")
+    ids = payload.get("observation_ids") or [payload.get("observation_id")]
+    out = []
+    for oid in ids:
+        if not oid:
+            continue
+        try:
+            out.append(store.decide(r["project_id"], str(oid), status, remark, str(payload.get("officer", "")).strip() or "Reviewing officer"))
+        except ValueError as exc:
+            raise HTTPException(422, str(exc))
+    return {"decisions": out}
+
+
+@app.get("/api/reviews/{rid}/compare/{other}")
+def compare(rid: str, other: str) -> dict[str, Any]:
+    """What changed from the earlier review ``other`` to ``rid``."""
+    new, old = _review_or_404(rid), _review_or_404(other)
+    if "result" not in new or "result" not in old:
+        raise HTTPException(409, "Both reviews must be complete")
+    a = {o["id"]: o for o in old["result"]["observations"]}
+    b = {o["id"]: o for o in new["result"]["observations"]}
+
+    def brief(o: dict[str, Any]) -> dict[str, Any]:
+        return {k: o.get(k) for k in ("id", "check_id", "severity", "title", "chainage", "status", "category")}
+
+    return {
+        "from": {"id": old["id"], "label": old["label"], "revision": old["revision"]},
+        "to": {"id": new["id"], "label": new["label"], "revision": new["revision"]},
+        "resolved": [brief(o) for i, o in a.items() if i not in b],
+        "persisting": [brief(o) for i, o in b.items() if i in a],
+        "new": [brief(o) for i, o in b.items() if i not in a],
+    }
+
+
+@app.get("/api/reviews/{rid}/pages/{doc_id}/{page}.png")
+def page_image(rid: str, doc_id: str, page: int) -> Response:
+    r = _review_or_404(rid)
+    if "result" not in r:
+        raise HTTPException(409, "Review is not complete")
+    doc = next((d for d in r["result"]["documents"] if d["id"] == doc_id), None)
+    if doc is None or doc["format"] != "pdf" or not (1 <= page <= doc["pages"]):
+        raise HTTPException(404, "Page not found")
+    cache = os.path.join(r["folder"], ".pages")
+    os.makedirs(cache, exist_ok=True)
+    out = os.path.join(cache, f"{doc_id}-{page}.png")
+    if not os.path.exists(out):
+        import pdfplumber
+
+        source = os.path.normpath(os.path.join(r["folder"], doc.get("path") or doc["name"]))
+        if not source.startswith(os.path.abspath(r["folder"])):
+            raise HTTPException(404, "Page not found")
+        with pdfplumber.open(source) as pdf:
+            pdf.pages[page - 1].to_image(resolution=110).save(out, format="PNG")
+    return FileResponse(out, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
+
+
+@app.get("/api/reviews/{rid}/export/{kind}")
+def export(rid: str, kind: str) -> Response:
+    r = _review_or_404(rid)
+    if "result" not in r:
+        raise HTTPException(409, "Review is not complete")
+    result = r["result"]
+    stem = f"DPR-review-R{r['revision']}"
+    if kind == "result.json":
+        return JSONResponse(result, headers={"Content-Disposition": f'attachment; filename="{stem}.json"'})
+    with tempfile.TemporaryDirectory() as tmp:
+        if kind == "register.xlsx":
+            path = os.path.join(tmp, "register.xlsx")
+            write_register(result, path)
+            media = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            name = f"{stem}-observation-register.xlsx"
+        elif kind == "letter.docx":
+            path = os.path.join(tmp, "letter.docx")
+            write_letter(result, path)
+            media = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            name = f"{stem}-observation-letter.docx"
+        else:
+            raise HTTPException(404, "Unknown export")
+        with open(path, "rb") as fh:
+            data = fh.read()
+    return Response(data, media_type=media, headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+@app.post("/api/reviews/{rid}/observations/{oid}/wording")
+def wording(rid: str, oid: str) -> dict[str, Any]:
+    r = _review_or_404(rid)
+    obs = next((o for o in r.get("result", {}).get("observations", []) if o["id"] == oid), None)
+    if obs is None:
+        raise HTTPException(404, "Observation not found")
+    return llm.reword(obs)
+
+
+@app.get("/api/rules")
+def rules() -> dict[str, Any]:
+    return {"rules": load_rules(), "completeness": load_pack("completeness_nh_dpr.yaml")}
+
+
+if os.path.isdir(WEB_DIR):
+    app.mount("/assets", StaticFiles(directory=os.path.join(WEB_DIR, "assets")), name="assets")
+
+    @app.get("/{path:path}")
+    def spa(path: str) -> FileResponse:
+        target = os.path.normpath(os.path.join(WEB_DIR, path))
+        if path and target.startswith(os.path.abspath(WEB_DIR)) and os.path.isfile(target):
+            return FileResponse(target)
+        return FileResponse(os.path.join(WEB_DIR, "index.html"))
