@@ -56,7 +56,9 @@ and the path for further development.
 ```
 
 One Python package, `engine/dharatal`, holds the engine, the API and the command line. The workbench in `web/`
-is a static build that the API serves. There is no other service.
+is a static build that the API serves. The checks need no other service. Optional services add features: Sarvam AI
+(languages, scanned pages, wording, questions) and Neo4j (the review graph). Each is off until configured, and a
+failure in either never stops a review.
 
 ### Modules
 
@@ -80,6 +82,13 @@ is a static build that the API serves. There is no other service.
 | `export/` | Observation register (XLSX) and observation letter (DOCX). |
 | `llm.py` | Optional wording of an observation, with a number guard. |
 | `synth/`, `benchmark.py` | Synthetic DPR generator with an answer key, and the scoring. |
+| `checks/quantity.py` | Pavement quantity take-off against the pavement design, per abstract. |
+| `costing.py` | Cost of an omitted structure at the DPR's own rates. |
+| `replies.py` | The consultant's replies from a returned register, and whether the resubmission bears them out. |
+| `lang.py` | Translation, read-out and dictation through Sarvam AI, with the number guard. |
+| `ocr.py` | Scanned pages through Sarvam Vision; Markdown tables into the table normaliser. |
+| `graph.py`, `ask.py` | Neo4j review graph; suggested and free questions as read-only Cypher. |
+| `export/note.py`, `export/site.py` | Note for approval; site verification sheet. |
 
 ### Data model
 
