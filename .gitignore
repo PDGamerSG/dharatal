@@ -1,0 +1,24 @@
+# Sample DPR material from NHAI is for the hackathon only and must never be committed.
+/data/
+/nhai_sample/
+/sample_dpr/
+Hackathon Notice*.pdf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Web
+node_modules/
+/web/dist/
+.vite/
+
+# Local
+.DS_Store
+.env
+.env.*
+!.env.example
+.claude/

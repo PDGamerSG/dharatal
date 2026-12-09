@@ -1,0 +1,103 @@
+# Dharatal
+
+**Evidence-linked review of National Highway Detailed Project Reports.**
+Built for the NHAI Innovation Hackathon 8.0.
+
+Dharatal (धरातल, "ground level") reads a DPR submission and tests every claim three ways:
+
+1. **Against the DPR itself.** Do the schedules, the report, the drawings and the estimate agree? Is the arithmetic right?
+2. **Against the codes.** Do design values meet the IRC and MoRTH limits?
+3. **Against the ground.** Does the highway have a structure wherever its alignment crosses a river, a stream, a railway or a classified road?
+
+The third test is what other DPR checkers do not do. A DPR can agree with itself in every volume and still be wrong: if a stream was missed, the schedule, the drawings and the estimate are all wrong together. Dharatal lays the submitted alignment over map data and finds the crossing that has no structure.
+
+Every finding is an observation with its evidence (document, page, table, row, value), the requirement relied upon, a severity (Critical, Major, Minor, Advisory) and a suggested compliance action. Every finding is machine-generated and marked for review by the officer. The tool assists the reviewer. It does not decide.
+
+## Results on the seeded-error benchmark
+
+| Measure | Value |
+|---|---|
+| Seeded errors (4 synthetic packages, 30 each) | 120 |
+| Detected | 120 |
+| Detected with evidence in the document that holds the error | 120 |
+| Observations raised on the 4 clean packages (false alarms) | 0 |
+| Review time per package (8 files, about 500 records) | under 1 second |
+
+The benchmark shows that each check finds what it is designed to find and stays silent on a consistent package. It does not measure accuracy on a real DPR. See [docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+## Quick start
+
+Requirements: Python 3.11 or later with [uv](https://docs.astral.sh/uv/), and Node.js 20 or later for the workbench.
+
+```bash
+cd engine
+uv venv --python 3.11
+uv pip install -e ".[dev]"
+```
+
+Write a synthetic DPR with 30 seeded errors and review it:
+
+```bash
+.venv/bin/dharatal synth ../data/demo
+.venv/bin/dharatal review ../data/demo --xlsx ../data/demo-register.xlsx --docx ../data/demo-letter.docx
+```
+
+Run the tests and the benchmark:
+
+```bash
+.venv/bin/python -m pytest -q
+.venv/bin/dharatal benchmark
+```
+
+Start the workbench:
+
+```bash
+cd ../web && npm install && npm run build
+cd ../engine && .venv/bin/dharatal serve
+```
+
+Open http://127.0.0.1:8000 and choose **Load demo project**.
+
+## Reviewing a real submission
+
+Put the files of the submission in one folder (PDF, XLSX, KML or KMZ; sub-folders are read) and run `dharatal review <folder>`, or upload them in the workbench. A zip of the files can be uploaded as it is.
+
+For the ground checks the engine needs the alignment (KML or KMZ in the submission) and a ground layer. The ground layer is a file, `ground_layer.json`, in the submission folder. To let the engine fetch it from an Overpass server of your choice, set `DHARATAL_OVERPASS_URL` and `DHARATAL_GROUND=online`. Without a ground layer the ground checks are reported as not run.
+
+## Data policy
+
+The sample DPR that NHAI provides for the hackathon must not be shared or published. **It is not in this repository**, and `.gitignore` keeps `data/` out. Everything here runs on synthetic documents written by `dharatal synth`. The demo corridor uses open map data (© OpenStreetMap contributors, ODbL) for the centre line of an existing road and the features near it.
+
+## Repository layout
+
+```
+engine/dharatal/
+  ingest/      PDF, XLSX and alignment readers; document classifier
+  extract/     tables to typed records with provenance; parameters from text
+  checks/      arithmetic, cross-document, code, completeness, ground
+  geo/         alignment geometry, ground features, crossings
+  packs/       editable YAML: header vocabulary, parameters, rule pack, completeness
+  export/      observation register (XLSX), observation letter (DOCX)
+  synth/       synthetic DPR generator with seeded errors
+  api/         HTTP API
+  benchmark.py seeded-error benchmark
+web/           review workbench (React)
+docs/          research, product plan, concept note, technical documentation
+samples/       sample outputs from the synthetic package
+```
+
+## Documentation
+
+- [Research notes](docs/RESEARCH.md): the problem statement, past hackathons, other entries, NHAI's systems.
+- [Product plan](docs/PRODUCT_PLAN.md): users, scope, integrations, roadmap, risks.
+
+## Limits
+
+- The checks were developed on synthetic documents. Calibration on real DPR layouts is the next step.
+- Scanned pages and drawings without a text layer are not read. They are listed for manual review.
+- Code limits in the starter rule pack must be verified against licensed copies of the codes before operational use. Each rule shows its status.
+- Ground findings rest on open map data. They are leads for site verification, not facts.
+
+## Licence
+
+All rights reserved. The source is published for evaluation in the hackathon.
