@@ -1,0 +1,230 @@
+import { useEffect } from "react"
+import { Link, useNavigate, useParams } from "react-router"
+import { toast } from "sonner"
+import { Trash2Icon } from "lucide-react"
+
+import { DecisionBadge } from "@/components/marks"
+import { UploadDialog } from "@/components/project-form"
+import { SeverityCounts } from "@/pages/projects"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { Badge } from "@/components/ui/badge"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { Button } from "@/components/ui/button"
+import { Progress } from "@/components/ui/progress"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { useLoad } from "@/hooks/use-load"
+import { api, type ReviewRow } from "@/lib/api"
+import { titleCase, when } from "@/lib/format"
+
+function ReviewState({ review }: { review: ReviewRow }) {
+  if (review.status === "done") return <SeverityCounts summary={review.summary} />
+  if (review.status === "failed") {
+    return <span className="text-destructive">Review failed: {review.message}</span>
+  }
+  return (
+    <Progress value={Math.round(review.progress * 100)} className="max-w-56" aria-label="Review progress">
+      <span className="text-xs text-muted-foreground">{review.message || "Waiting"}</span>
+    </Progress>
+  )
+}
+
+export function ProjectPage() {
+  const { pid = "" } = useParams()
+  const navigate = useNavigate()
+  const { data: project, error, loading, reload } = useLoad(() => api.project(pid), `project:${pid}`)
+
+  const running = project?.reviews.some((review) => review.status === "running" || review.status === "uploaded")
+  useEffect(() => {
+    if (!running) return
+    const timer = window.setInterval(() => void reload(), 1200)
+    return () => window.clearInterval(timer)
+  }, [running, reload])
+
+  async function remove() {
+    try {
+      await api.deleteProject(pid)
+      toast.success("Project deleted")
+      navigate("/")
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "The project was not deleted")
+    }
+  }
+
+  if (error) {
+    return (
+      <Alert variant="destructive">
+        <AlertTitle>The project did not load</AlertTitle>
+        <AlertDescription>{error}</AlertDescription>
+      </Alert>
+    )
+  }
+  if (loading || !project) {
+    return (
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-8 w-1/2" />
+        <Skeleton className="h-40" />
+      </div>
+    )
+  }
+
+  const done = project.reviews.filter((review) => review.status === "done")
+  const particulars = Object.entries(project.particulars)
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-3">
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link to="/" />}>Projects</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Project</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <div className="flex flex-col gap-2">
+            <h1 className="max-w-3xl text-2xl leading-tight font-bold">{project.name}</h1>
+            <div className="flex flex-wrap gap-1.5">
+              {particulars.map(([key, value]) => (
+                <Badge key={key} variant="secondary">
+                  {key === "nh_number" ? `NH-${value}` : `${titleCase(key)}: ${titleCase(String(value))}`}
+                </Badge>
+              ))}
+            </div>
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <AlertDialog>
+              <AlertDialogTrigger render={<Button variant="ghost" size="icon" aria-label="Delete project" />}>
+                <Trash2Icon />
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete this project?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Its submissions, reviews and officer decisions are removed from this server. This cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Keep project</AlertDialogCancel>
+                  <AlertDialogAction variant="destructive" onClick={remove}>
+                    Delete project
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+            <UploadDialog projectId={project.id} nextRevision={project.reviews.length + 1} onUploaded={() => void reload()} />
+          </div>
+        </div>
+      </div>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-base font-semibold">Submissions</h2>
+        {project.reviews.length === 0 ? (
+          <p className="max-w-xl text-sm text-muted-foreground">
+            Nothing is uploaded yet. Upload the first submission to start a review.
+          </p>
+        ) : (
+          <div className="rounded-lg border bg-sheet">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Submission</TableHead>
+                  <TableHead>Observations</TableHead>
+                  <TableHead>Uploaded</TableHead>
+                  <TableHead className="text-right">Open</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {project.reviews.map((review, index) => {
+                  const previous = done.filter((other) => other.revision < review.revision).at(-1)
+                  return (
+                    <TableRow key={review.id}>
+                      <TableCell className="max-w-sm font-medium whitespace-normal">{review.label}</TableCell>
+                      <TableCell className="whitespace-normal">
+                        <ReviewState review={review} />
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">{when(review.created_at)}</TableCell>
+                      <TableCell>
+                        <div className="flex justify-end gap-2">
+                          {review.status === "done" && previous && index > 0 && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              nativeButton={false}
+                              render={<Link to={`/reviews/${review.id}?tab=changes`} />}
+                            >
+                              Changes since R{previous.revision}
+                            </Button>
+                          )}
+                          {review.status === "done" && (
+                            <Button size="sm" nativeButton={false} render={<Link to={`/reviews/${review.id}`} />}>
+                              Open review
+                            </Button>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </section>
+
+      {project.decision_log && project.decision_log.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-base font-semibold">Decision log</h2>
+          <div className="rounded-lg border bg-sheet">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>When</TableHead>
+                  <TableHead>Officer</TableHead>
+                  <TableHead>Decision</TableHead>
+                  <TableHead>Observation</TableHead>
+                  <TableHead>Remark</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {project.decision_log.slice(0, 50).map((entry) => (
+                  <TableRow key={entry.id}>
+                    <TableCell className="text-muted-foreground">{when(entry.decided_at)}</TableCell>
+                    <TableCell>{entry.officer}</TableCell>
+                    <TableCell>
+                      <DecisionBadge status={entry.status} />
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{entry.observation_id}</TableCell>
+                    <TableCell className="max-w-md whitespace-normal">{entry.remark}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}

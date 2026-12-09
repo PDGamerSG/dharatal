@@ -1,0 +1,327 @@
+import { lazy, Suspense, useEffect, useMemo, useState } from "react"
+import { Link, useNavigate, useParams, useSearchParams } from "react-router"
+import { toast } from "sonner"
+import { DownloadIcon } from "lucide-react"
+
+import { Changes } from "@/components/review/changes"
+import { CorridorMap } from "@/components/review/corridor-map"
+import { CorridorStrip } from "@/components/review/corridor-strip"
+import { ObservationDetail } from "@/components/review/observation-detail"
+import { ObservationFilters, ObservationList } from "@/components/review/observation-list"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useLoad } from "@/hooks/use-load"
+import { api, type Decision } from "@/lib/api"
+import { km, SEVERITIES, SEVERITY_LABEL } from "@/lib/format"
+import { applyFilters, sortObservations } from "@/lib/review"
+import { useWorkbench } from "@/lib/store"
+
+// The coverage tab carries the chart library; load it when the tab opens.
+const Coverage = lazy(() => import("@/components/review/coverage").then((m) => ({ default: m.Coverage })))
+
+const TABS = ["observations", "map", "coverage", "changes"] as const
+type Tab = (typeof TABS)[number]
+
+const DECIDED: Record<Decision, string> = {
+  accepted: "Accepted",
+  rejected: "Rejected",
+  referred: "Referred",
+  pending_review: "Decision undone",
+}
+
+export function ReviewPage() {
+  const { rid = "" } = useParams()
+  // A new submission starts with fresh selections and filters.
+  return <Workbench key={rid} rid={rid} />
+}
+
+function Workbench({ rid }: { rid: string }) {
+  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const tab = (TABS as readonly string[]).includes(params.get("tab") ?? "") ? (params.get("tab") as Tab) : "observations"
+
+  const { data: review, error, loading, setData } = useLoad(() => api.review(rid), `review:${rid}`)
+  const projectId = review?.project_id
+  const { data: project } = useLoad(
+    () => (projectId ? api.project(projectId) : Promise.resolve(null)),
+    `project-of:${projectId ?? ""}`,
+  )
+  const { data: health } = useLoad(api.health, "health")
+
+  const { filters, setFilters, clearFilters, selected, select, officer } = useWorkbench()
+  const [checked, setChecked] = useState<Set<string>>(new Set())
+  const [focus, setFocus] = useState<{ lon: number; lat: number; at: number } | null>(null)
+  const [other, setOther] = useState<string | null>(null)
+
+  useEffect(() => {
+    clearFilters()
+    select(null)
+  }, [clearFilters, select])
+
+  const result = review?.result
+  const all = useMemo(() => sortObservations(result?.observations ?? []), [result])
+  const shown = useMemo(() => applyFilters(all, filters), [all, filters])
+  const visible = useMemo(() => new Set(shown.map((o) => o.id)), [shown])
+  const current = all.find((o) => o.id === selected) ?? null
+
+  const done = (project?.reviews ?? []).filter((r) => r.status === "done")
+  const earlier = done.filter((r) => review && r.revision < review.revision)
+  const compareWith = other ?? earlier.at(-1)?.id ?? null
+
+  function setTab(next: Tab) {
+    const copy = new URLSearchParams(params)
+    if (next === "observations") copy.delete("tab")
+    else copy.set("tab", next)
+    setParams(copy, { replace: true })
+  }
+
+  async function decide(ids: string[], status: Decision, remark: string): Promise<boolean> {
+    try {
+      const answer = await api.decide(rid, { observation_ids: ids, status, remark, officer: officer.trim() })
+      const byId = new Map(answer.decisions.map((d) => [d.observation_id, d]))
+      setData((row) => {
+        if (!row?.result) return row
+        return {
+          ...row,
+          result: {
+            ...row.result,
+            observations: row.result.observations.map((o) => {
+              const d = byId.get(o.id)
+              return d ? { ...o, status: d.status, remark: d.remark, officer: d.officer, decided_at: d.decided_at } : o
+            }),
+          },
+        }
+      })
+      toast.success(ids.length === 1 ? DECIDED[status] : `${DECIDED[status]}: ${ids.length} observations`)
+      return true
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "The decision was not saved")
+      return false
+    }
+  }
+
+  if (error) {
+    return (
+      <Alert variant="destructive">
+        <AlertTitle>The review did not load</AlertTitle>
+        <AlertDescription>{error}</AlertDescription>
+      </Alert>
+    )
+  }
+  if (loading || !review) {
+    return (
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-8 w-2/3" />
+        <Skeleton className="h-40" />
+        <Skeleton className="h-96" />
+      </div>
+    )
+  }
+  if (!result) {
+    return (
+      <Alert>
+        <AlertTitle>{review.status === "failed" ? "This review failed" : "This review is still running"}</AlertTitle>
+        <AlertDescription>
+          {review.message}. <Link to={`/projects/${review.project_id}`}>Go back to the project</Link>
+        </AlertDescription>
+      </Alert>
+    )
+  }
+
+  const start = result.alignment?.start_chainage ?? result.project.start_chainage_m ?? 0
+  const end = result.alignment ? start + result.alignment.length_m : (result.project.end_chainage_m ?? start + 1000)
+  const summary = result.summary
+  const decided = all.filter((o) => o.status !== "pending_review").length
+  const revisions = done.map((r) => ({ value: r.id, label: r.label }))
+  const pickedChecked = [...checked].filter((id) => visible.has(id))
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3">
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link to="/" />}>Projects</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link to={`/projects/${review.project_id}`} />}>Project</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>R{review.revision}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex min-w-0 flex-col gap-2">
+            <h1 className="max-w-4xl text-2xl leading-tight font-bold text-balance">{project?.name ?? result.project.name ?? "DPR review"}</h1>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {result.project.nh_number && <Badge variant="stone">NH-{result.project.nh_number}</Badge>}
+              {result.alignment && <Badge variant="secondary">{km(result.alignment.length_m)} on the alignment</Badge>}
+              {result.project.lanes && <Badge variant="secondary">{result.project.lanes}-lane</Badge>}
+              {result.project.synthetic && <Badge variant="outline">Synthetic data</Badge>}
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {revisions.length > 1 && (
+              <Select items={revisions} value={review.id} onValueChange={(value) => navigate(`/reviews/${value}`)}>
+                <SelectTrigger aria-label="Submission" className="max-w-72">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent align="end">
+                  <SelectGroup>
+                    {revisions.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            )}
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button variant="outline" />}>
+                <DownloadIcon data-icon="inline-start" />
+                Export
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuGroup>
+                  <DropdownMenuItem render={<a href={api.exportUrl(rid, "register.xlsx")} download />}>
+                    Observation register (Excel)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem render={<a href={api.exportUrl(rid, "letter.docx")} download />}>
+                    Letter to the consultant (Word)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem render={<a href={api.exportUrl(rid, "result.json")} download />}>
+                    Full result (JSON)
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+
+        <p className="max-w-4xl text-sm/relaxed text-muted-foreground">
+          <span className="text-foreground">
+            {summary.total === 0
+              ? "No observation. "
+              : `${summary.total} observations: ${SEVERITIES.filter((s) => summary.by_severity[s])
+                  .map((s) => `${summary.by_severity[s]} ${SEVERITY_LABEL[s].toLowerCase()}`)
+                  .join(", ")}. `}
+          </span>
+          {result.coverage.checks_run} checks examined {result.coverage.items_examined.toLocaleString("en-IN")} items in{" "}
+          {result.coverage.files} files in {result.duration_s.toFixed(1)} s.
+          {summary.total > 0 && ` Officer decisions recorded: ${decided} of ${summary.total}.`}
+        </p>
+      </div>
+
+      <CorridorStrip
+        start={start}
+        end={end}
+        crossings={result.crossings}
+        entities={result.entities}
+        observations={all}
+        visible={visible}
+        selected={selected}
+        window={filters.window}
+        onWindow={(window) => {
+          setFilters({ window })
+          if (window) setTab("observations")
+        }}
+        onSelect={(id) => {
+          select(id)
+          setTab("observations")
+        }}
+      />
+
+      <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="gap-4">
+        <TabsList>
+          <TabsTrigger value="observations">Observations</TabsTrigger>
+          <TabsTrigger value="map">Corridor map</TabsTrigger>
+          <TabsTrigger value="coverage">Coverage</TabsTrigger>
+          <TabsTrigger value="changes">Changes</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="observations">
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(320px,440px)_minmax(0,1fr)]">
+            <div className="flex flex-col gap-3">
+              <ObservationFilters all={all} />
+              {pickedChecked.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-accent px-2.5 py-2 text-sm">
+                  <span className="mr-auto">{pickedChecked.length} selected</span>
+                  <Button
+                    size="sm"
+                    onClick={async () => {
+                      if (await decide(pickedChecked, "accepted", "")) setChecked(new Set())
+                    }}
+                  >
+                    Accept selected
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={async () => {
+                      if (await decide(pickedChecked, "referred", "")) setChecked(new Set())
+                    }}
+                  >
+                    Refer selected
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setChecked(new Set())}>
+                    Clear
+                  </Button>
+                </div>
+              )}
+              <ObservationList all={all} shown={shown} checked={checked} onChecked={setChecked} />
+            </div>
+            <ObservationDetail
+              reviewId={rid}
+              observation={current}
+              documents={result.documents}
+              languageModel={health?.language_model ?? false}
+              onDecide={decide}
+              onShowOnMap={(lon, lat) => {
+                setFocus({ lon, lat, at: Date.now() })
+                setTab("map")
+              }}
+            />
+          </div>
+        </TabsContent>
+
+        <TabsContent value="map">
+          <CorridorMap result={result} focus={focus} />
+        </TabsContent>
+
+        <TabsContent value="coverage">
+          <Suspense fallback={<Skeleton className="h-96" />}>
+            <Coverage result={result} />
+          </Suspense>
+        </TabsContent>
+
+        <TabsContent value="changes">
+          <Changes review={review} earlier={earlier} other={compareWith} onOther={setOther} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  )
+}
