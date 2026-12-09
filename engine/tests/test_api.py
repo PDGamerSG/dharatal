@@ -1,0 +1,56 @@
+import importlib
+
+import pytest
+from fastapi.testclient import TestClient
+
+
+@pytest.fixture(scope="module")
+def client(tmp_path_factory):
+    import os
+
+    os.environ["DHARATAL_DATA_DIR"] = str(tmp_path_factory.mktemp("data"))
+    import dharatal.api.app as module
+
+    importlib.reload(module)
+    return TestClient(module.app)
+
+
+def test_demo_review_decisions_and_exports(client):
+    project = client.post("/api/demo").json()
+    assert len(project["reviews"]) == 2
+    first, second = project["reviews"]
+    assert first["status"] == "done" and second["status"] == "done"
+
+    review = client.get(f"/api/reviews/{first['id']}").json()
+    observations = review["result"]["observations"]
+    assert len(observations) > 30
+
+    oid = observations[0]["id"]
+    assert client.post(f"/api/reviews/{first['id']}/decisions", json={"observation_id": oid, "status": "rejected"}).status_code == 422
+    ok = client.post(
+        f"/api/reviews/{first['id']}/decisions",
+        json={"observation_id": oid, "status": "accepted", "remark": "Confirmed on drawing", "officer": "GM (Tech)"},
+    )
+    assert ok.status_code == 200
+    again = client.get(f"/api/reviews/{first['id']}").json()["result"]["observations"][0]
+    assert again["status"] == "accepted" and again["officer"] == "GM (Tech)"
+
+    diff = client.get(f"/api/reviews/{second['id']}/compare/{first['id']}").json()
+    assert len(diff["resolved"]) >= 10 and len(diff["persisting"]) >= 15
+
+    doc = next(d for d in review["result"]["documents"] if d["kind"] == "schedule_b")
+    png = client.get(f"/api/reviews/{first['id']}/pages/{doc['id']}/1.png")
+    assert png.status_code == 200 and png.content[:4] == b"\x89PNG"
+    assert client.get(f"/api/reviews/{first['id']}/pages/{doc['id']}/999.png").status_code == 404
+
+    for kind in ("register.xlsx", "letter.docx", "result.json"):
+        r = client.get(f"/api/reviews/{first['id']}/export/{kind}")
+        assert r.status_code == 200 and len(r.content) > 2000
+
+    assert client.get("/api/rules").json()["rules"]["pack"] == "irc-nh-core"
+
+
+def test_upload_rejects_unsupported_files(client):
+    pid = client.post("/api/projects", json={"name": "Upload test"}).json()["id"]
+    r = client.post(f"/api/projects/{pid}/reviews", files=[("files", ("notes.txt", b"hello", "text/plain"))])
+    assert r.status_code == 422

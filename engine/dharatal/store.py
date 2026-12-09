@@ -1,0 +1,150 @@
+"""SQLite store: projects, reviews (one per submission revision), officer decisions and their log."""
+
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+import threading
+import uuid
+from datetime import datetime, timezone
+from typing import Any
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS projects (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, particulars TEXT NOT NULL, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS reviews (
+    id TEXT PRIMARY KEY, project_id TEXT NOT NULL, revision INTEGER NOT NULL, label TEXT,
+    folder TEXT NOT NULL, status TEXT NOT NULL, progress REAL NOT NULL DEFAULT 0, message TEXT,
+    result TEXT, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS decisions (
+    project_id TEXT NOT NULL, observation_id TEXT NOT NULL, status TEXT NOT NULL,
+    remark TEXT, officer TEXT, decided_at TEXT NOT NULL,
+    PRIMARY KEY (project_id, observation_id)
+);
+CREATE TABLE IF NOT EXISTS decision_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, project_id TEXT NOT NULL, observation_id TEXT NOT NULL,
+    status TEXT NOT NULL, remark TEXT, officer TEXT, decided_at TEXT NOT NULL
+);
+"""
+
+DECISIONS = {"pending_review", "accepted", "rejected", "referred"}
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+class Store:
+    def __init__(self, data_dir: str) -> None:
+        self.data_dir = data_dir
+        os.makedirs(data_dir, exist_ok=True)
+        self._lock = threading.Lock()
+        self._db = sqlite3.connect(os.path.join(data_dir, "dharatal.db"), check_same_thread=False)
+        self._db.row_factory = sqlite3.Row
+        with self._lock:
+            self._db.executescript(SCHEMA)
+            # A review that was running when the server stopped cannot finish.
+            self._db.execute("UPDATE reviews SET status='failed', message='Interrupted by a restart' WHERE status='running'")
+            self._db.commit()
+
+    def _run(self, sql: str, args: tuple = ()) -> None:
+        with self._lock:
+            self._db.execute(sql, args)
+            self._db.commit()
+
+    def _all(self, sql: str, args: tuple = ()) -> list[sqlite3.Row]:
+        with self._lock:
+            return self._db.execute(sql, args).fetchall()
+
+    # ---- projects ----
+    def create_project(self, name: str, particulars: dict[str, Any]) -> dict[str, Any]:
+        pid = uuid.uuid4().hex[:10]
+        self._run("INSERT INTO projects VALUES (?,?,?,?)", (pid, name, json.dumps(particulars), now()))
+        return self.project(pid)
+
+    def project(self, pid: str) -> dict[str, Any] | None:
+        rows = self._all("SELECT * FROM projects WHERE id=?", (pid,))
+        if not rows:
+            return None
+        p = dict(rows[0])
+        p["particulars"] = json.loads(p["particulars"])
+        p["reviews"] = self.reviews(pid)
+        return p
+
+    def projects(self) -> list[dict[str, Any]]:
+        return [self.project(r["id"]) for r in self._all("SELECT id FROM projects ORDER BY created_at DESC")]
+
+    def delete_project(self, pid: str) -> None:
+        for table in ("decision_log", "decisions", "reviews"):
+            self._run(f"DELETE FROM {table} WHERE project_id=?", (pid,))
+        self._run("DELETE FROM projects WHERE id=?", (pid,))
+
+    # ---- reviews ----
+    def create_review(self, pid: str, label: str | None = None) -> dict[str, Any]:
+        rows = self._all("SELECT COALESCE(MAX(revision), 0) AS n FROM reviews WHERE project_id=?", (pid,))
+        revision = rows[0]["n"] + 1
+        rid = uuid.uuid4().hex[:10]
+        folder = os.path.join(self.data_dir, "submissions", pid, f"R{revision}")
+        os.makedirs(folder, exist_ok=True)
+        self._run(
+            "INSERT INTO reviews (id, project_id, revision, label, folder, status, progress, message, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+            (rid, pid, revision, label or f"Revision R{revision}", folder, "uploaded", 0.0, "Waiting", now()),
+        )
+        return self.review(rid, with_result=False)
+
+    def set_progress(self, rid: str, status: str, progress: float, message: str) -> None:
+        self._run("UPDATE reviews SET status=?, progress=?, message=? WHERE id=?", (status, progress, message, rid))
+
+    def set_result(self, rid: str, result: dict[str, Any]) -> None:
+        self._run(
+            "UPDATE reviews SET status='done', progress=1, message='Done', result=? WHERE id=?",
+            (json.dumps(result), rid),
+        )
+
+    def review(self, rid: str, with_result: bool = True) -> dict[str, Any] | None:
+        rows = self._all("SELECT * FROM reviews WHERE id=?", (rid,))
+        if not rows:
+            return None
+        r = dict(rows[0])
+        raw = r.pop("result")
+        if with_result and raw:
+            result = json.loads(raw)
+            decisions = self.decisions(r["project_id"])
+            for o in result["observations"]:
+                d = decisions.get(o["id"])
+                if d:
+                    o["status"], o["remark"], o["officer"], o["decided_at"] = d["status"], d["remark"], d["officer"], d["decided_at"]
+            r["result"] = result
+        elif raw:
+            summary = json.loads(raw)["summary"]
+            r["summary"] = summary
+        return r
+
+    def reviews(self, pid: str) -> list[dict[str, Any]]:
+        rows = self._all("SELECT id FROM reviews WHERE project_id=? ORDER BY revision", (pid,))
+        return [self.review(r["id"], with_result=False) for r in rows]
+
+    # ---- decisions ----
+    def decide(self, pid: str, observation_id: str, status: str, remark: str, officer: str) -> dict[str, Any]:
+        if status not in DECISIONS:
+            raise ValueError(f"Unknown decision: {status}")
+        at = now()
+        self._run(
+            "INSERT INTO decisions VALUES (?,?,?,?,?,?) ON CONFLICT(project_id, observation_id) "
+            "DO UPDATE SET status=excluded.status, remark=excluded.remark, officer=excluded.officer, decided_at=excluded.decided_at",
+            (pid, observation_id, status, remark, officer, at),
+        )
+        self._run(
+            "INSERT INTO decision_log (project_id, observation_id, status, remark, officer, decided_at) VALUES (?,?,?,?,?,?)",
+            (pid, observation_id, status, remark, officer, at),
+        )
+        return {"observation_id": observation_id, "status": status, "remark": remark, "officer": officer, "decided_at": at}
+
+    def decisions(self, pid: str) -> dict[str, dict[str, Any]]:
+        return {r["observation_id"]: dict(r) for r in self._all("SELECT * FROM decisions WHERE project_id=?", (pid,))}
+
+    def decision_log(self, pid: str) -> list[dict[str, Any]]:
+        return [dict(r) for r in self._all("SELECT * FROM decision_log WHERE project_id=? ORDER BY id DESC", (pid,))]
