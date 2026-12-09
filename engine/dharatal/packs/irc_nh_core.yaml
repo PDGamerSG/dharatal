@@ -19,9 +19,11 @@ rules:
     target: curve
     need: [radius]
     applies: {terrain: [plain_rolling]}
+    # `declared` is true where a schedule lists the place as a deviation from the manual.
+    where: "not declared"
     test: "radius >= 250"
     severity: critical
-    message: "Radius {radius} m at {chainage} is below the absolute minimum of 250 m for plain and rolling terrain."
+    message: "Radius {radius} m at {chainage} is below the absolute minimum of 250 m for plain and rolling terrain, and no schedule lists this place as a deviation."
     clause:
       code: "IRC:SP:84-2019"
       ref: "Table 2.6"
@@ -33,10 +35,10 @@ rules:
     target: curve
     need: [radius]
     applies: {terrain: [plain_rolling]}
-    where: "radius >= 250"
+    where: "radius >= 250 and not declared"
     test: "radius >= 400"
     severity: minor
-    message: "Radius {radius} m at {chainage} is below the desirable minimum of 400 m."
+    message: "Radius {radius} m at {chainage} is below the desirable minimum of 400 m, and no schedule lists this place as a deviation."
     clause:
       code: "IRC:SP:84-2019"
       ref: "Section 2 (Geometric Design), Table 2.6"
@@ -130,6 +132,34 @@ rules:
     status: cross_checked
     action: "Confirm that the length at this gradient is short and that a flatter grade is not practicable."
 
+  - id: GEO-09
+    title: Gradient at a vertical intersection point above the limiting gradient
+    target: vcurve
+    need: [grade_out]
+    applies: {terrain: [plain_rolling]}
+    where: "not declared"
+    test: "abs(grade_out) <= 3.305"
+    severity: major
+    message: "The profile leaves the intersection point at {chainage} at {grade_out}%, above the limiting gradient of 3.3%."
+    clause:
+      code: "IRC:SP:84-2019"
+      ref: "Section 2 (Geometric Design), gradients"
+      text: "Plain and rolling terrain: ruling gradient 2.5%, limiting gradient 3.3%."
+    status: cross_checked
+    action: "Flatten the grade, or list the stretch as a deviation with reasons."
+  - id: GEO-10
+    title: Curve radius below the minimum that the curve table itself adopts
+    target: curve
+    need: [radius, min_radius]
+    test: "radius >= min_radius"
+    severity: major
+    message: "Radius {radius} m at {chainage} is below the minimum of {min_radius} m that the same table gives for this curve."
+    clause:
+      code: "Design basis of the DPR"
+      ref: "Curve report, minimum radius for the design speed of the curve"
+      text: "A curve must meet the minimum radius that the design report adopts for its design speed."
+    status: cross_checked
+    action: "Increase the radius, or lower the design speed of the curve and list it as a deviation."
   # ---- Structures -----------------------------------------------------------
   - id: STR-01
     title: Vertical clearance of a vehicular underpass below 5.5 m

@@ -57,6 +57,10 @@ class Table:
     caption: str | None = None
     section: str | None = None
     continued: bool = False
+    spans: list[list[int]] = field(default_factory=list)  # printed columns behind each column kept
+    raw_cols: int = 0                # number of printed columns, before merged cells were resolved
+    title: str | None = None         # heading cell printed across the whole table
+    hidden: bool = False             # the worksheet is hidden in the workbook
 
 
 @dataclass
@@ -86,7 +90,11 @@ class Document:
     pages: list[Page] = field(default_factory=list)
     tables: list[Table] = field(default_factory=list)
     sheets: list[str] = field(default_factory=list)
+    hidden_sheets: list[str] = field(default_factory=list)
     error_cells: list[dict[str, Any]] = field(default_factory=list)
+    formulas: dict[str, dict[str, str]] = field(default_factory=dict)   # sheet -> cell -> formula
+    values: dict[str, dict[str, float]] = field(default_factory=dict)   # sheet -> cell -> number
+    labels: dict[str, dict[str, str]] = field(default_factory=dict)     # sheet -> cell -> text
     meta: dict[str, Any] = field(default_factory=dict)
 
 

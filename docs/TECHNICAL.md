@@ -25,8 +25,16 @@ and the path for further development.
             |                 |  alignment, chainage   |
             v                 |  ground layer (file)   |
  +---------------------+      |  crossings             |
- | checks              |<-----+------------------------+
+ | frames              |      +------------------------+
+ |  existing chainage  |                 |
+ |  design chainage    |                 |
+ +---------------------+                 |
+            |                            |
+            v                            |
+ +---------------------+                 |
+ | checks              |<----------------+
  |  arithmetic   AR    |
+ |  workbook     WB    |
  |  cross-doc    XD    |
  |  code         rules |
  |  completeness CP    |
@@ -54,15 +62,18 @@ is a static build that the API serves. There is no other service.
 
 | Module | Role |
 |---|---|
-| `ingest/pdf.py` | Words, tables, row bounding boxes and captions from text-layer PDFs. Merges multi-row headers and tables that continue on the next page. Lists pages with no text. |
-| `ingest/xlsx.py` | Sheets as tables with cell references. Finds the header row. Records formula error cells. |
+| `ingest/pdf.py` | Words, tables, row bounding boxes and captions from text-layer PDFs. Joins tables that continue on the next page; a table with its own caption or numbered heading starts a new table. Lists pages with no text. |
+| `ingest/xlsx.py` | Sheets as tables with cell references. Reads each cell twice, as a value and as a formula. Records formula error cells and hidden sheets. |
+| `ingest/grid.py` | One table normaliser for PDF and Excel. Resolves merged cells, joins headings printed over several rows (up to 12), drops column-number rows and repeated heading text. |
+| `ingest/__init__.py` | Chooses the reader. A PDF above a size limit (60 MB by default) is read as text only and the result says that its tables were not read. |
 | `ingest/classify.py` | Assigns a document kind from the file name and the first pages. |
 | `extract/lexicon.py` | Loads the header vocabulary. Maps a header to a role and a structure name to a type. |
-| `extract/tables.py` | Infers what a table lists (BOQ, curves, gradients, structures, segments, junctions, facilities) and turns rows into records. |
+| `extract/tables.py` | Infers what a table lists (BOQ, horizontal and vertical curves, gradients, structures, segments, junctions, facilities, counts) and turns rows into records. Decides from the headings whether a table uses the existing or the design chainage. |
+| `frames.py` | Builds the conversion between existing and design chainage from every row that prints both. |
 | `extract/narrative.py` | Reads stated parameters and counts from prose, outside tables. |
 | `checks/*` | The checks. Each registers a run with the number of items it examined. |
-| `geo/alignment.py` | Reads KML and KMZ, stitches segments, projects to metres, locates a point at a chainage. |
-| `geo/ground.py` | Ground features, a grid index, segment intersection, crossings with chainage. |
+| `geo/alignment.py` | Reads KML and KMZ, stitches segments, projects to metres, locates a point at a chainage. Reads chainage labels placed along the line and fits the start chainage and the direction to them. |
+| `geo/ground.py` | Ground features, a grid index, segment intersection, crossings with chainage. Builds the request to a map server as a coarse box, so that the alignment stays on the machine. |
 | `pipeline.py` | Runs the stages and assembles the result. |
 | `store.py` | Projects, reviews by revision, officer decisions and the decision log (SQLite). |
 | `api/app.py` | HTTP API, page images, exports, the static workbench. |
@@ -101,28 +112,55 @@ identifier, which is what makes revision comparison and carried-over decisions w
 
 ## 2. Validation logic
 
-Forty checks: 8 arithmetic, 6 cross-document, 17 code rules, 5 completeness, 4 ground. Each
+Forty-seven checks: 8 arithmetic, 5 workbook, 6 cross-document, 19 code rules, 5 completeness, 4 ground. Each
 check reports how many items it examined and how many it flagged.
+
+A check applies a rule to a table only where the table shows that the rule holds there. Three examples: the
+length rule (AR-01) runs on a table when most of its rows satisfy it; the continuity rule (AR-02) runs on a
+table that covers at least 85% of its own extent; a blank cell (CP-03) counts only in a column that is filled
+in at least 80% of the rows. This keeps a check silent on a table that only looks like the kind it tests.
+
+### Existing and design chainage
+
+An upgradation DPR measures the road twice: by the existing chainage (the kilometre stones) and by the design
+chainage of the new centre line. The two differ wherever the road is realigned. Each record carries the frame
+its table uses, taken from the column headings, the document kind and the cell text. Rows that print both
+chainages, and the two extents of the project, give a piecewise-linear conversion with a stated uncertainty.
+Structures are compared in the frame of their scope (existing or proposed). A position that had to be converted
+is marked inexact: the match allows for the uncertainty, and no chainage-shift observation is raised from it.
 
 ### Arithmetic (the DPR against its own numbers)
 
 | Id | Check | Method |
 |---|---|---|
-| AR-01 | Segment length equals end minus start chainage | Recompute; tolerance 1 m. |
-| AR-02 | Stretches are continuous | Sort by start chainage; report gaps and overlaps. |
-| AR-03 | Printed totals equal the sum of the rows | Sum each numeric column; compare with the total row. |
+| AR-01 | Segment length equals end minus start chainage | Recompute; tolerance 1 m. Only in tables where most rows follow the rule. |
+| AR-02 | Stretches are continuous | Sort by start chainage; report gaps and overlaps. Only in tables that cover their extent. |
+| AR-03 | Printed totals equal the sum of the rows | Sum each numeric column; compare with the total row. A total that is a formula, a sum of sub-totals or a sum of two columns is accepted. |
 | AR-04 | BOQ amount equals quantity x rate | Recompute each row; absolute and relative tolerance. |
-| AR-05 | No item or structure is listed twice | Same item number, or same type at the same chainage. |
-| AR-06 | Structure length equals spans x span length | Parse "3 x 25.0"; compare with the stated length. |
+| AR-05 | No item or structure is listed twice | Same item number in one sheet, or same type at the same chainage on the same side. |
+| AR-06 | Structure length equals spans x span length | Parse "3 x 25.0" and mixed arrangements such as "2 x 20 + 1 x 30"; compare with the stated length. |
 | AR-07 | Workbooks have no formula error cells | `#REF!`, `#DIV/0!`, `#VALUE!` and the like. |
-| AR-08 | Chainages are inside the project limits and in order | Against the stated start and end. |
+| AR-08 | Chainages are inside the project limits and in order | Against the extent in the same frame. One row out of place is reported; a list that starts again is not. |
+
+### Workbook (the estimate against its own formulas)
+
+The estimate is read as values and as formulas. A printed copy shows only the values, so these defects are
+invisible to a reviewer who works from the PDF.
+
+| Id | Check | Method |
+|---|---|---|
+| WB-01 | Totals are formulas | A total typed as a number in a column where the other totals are formulas. |
+| WB-02 | A sum covers its column | `SUM(C2:C40)` that stops short of typed values below row 40 in the same column. |
+| WB-03 | A percentage in a label equals the one in the formula | "Contingencies @ 3%" against `=C7*5%`. |
+| WB-04 | Hidden sheets are declared | Hidden sheets are listed. The observation is more severe when visible formulas read from them. |
+| WB-05 | Abstract amounts are linked | An amount typed into the abstract of cost while most amounts are links to a sub-estimate. |
 
 ### Cross-document (one volume against another)
 
 | Id | Check | Method |
 |---|---|---|
-| XD-01 | Key parameters have one value across the DPR | Length, design speed, lanes, carriageway width, crust thicknesses. The value most documents agree on is the reference. |
-| XD-02 | Every structure appears in every structure list | Structures are linked across documents by type family and chainage (60 m). A structure in one list and not in another is reported with the list it is missing from. |
+| XD-01 | Key parameters have one value across the DPR | Length, design speed, lanes, carriageway width, crust thicknesses. The value most documents agree on is the reference. A value that varies by section is flagged only when two documents share no value. A length that equals the existing or the design extent is not a conflict. |
+| XD-02 | Every structure appears in every structure list | Structures are linked across documents by type family and chainage (60 m). A structure in one list and not in another is reported with the list it is missing from. A document that lists under a third of a family is a partial list and is not compared. |
 | XD-03 | A linked structure has the same particulars | Type, span arrangement, length, width, clearances. |
 | XD-04 | Stated counts equal the number of items listed | "9 minor bridges" against the rows of the minor bridge table. |
 | XD-05 | Cross-section lengths agree | Typical cross-section stretches against each other and the project length. |
@@ -156,9 +194,13 @@ Rules are data. One rule:
 - `status` is `cross_checked` when the clause number and value were confirmed in more than one source, and
   `to_verify` otherwise. The status travels with every observation, into the register and the letter.
 
-The starter pack `irc_nh_core.yaml` has 17 rules: horizontal curve radius, superelevation, curve design speed,
-gradients, underpass clearances, bridge and culvert classification by length, project design speed, two-lane
+The starter pack `irc_nh_core.yaml` has 19 rules: horizontal curve radius, superelevation, curve design speed,
+gradients along the profile and at vertical curves, a curve against the minimum radius of the DPR's own design
+basis, underpass clearances, bridge and culvert classification by length, project design speed, two-lane
 carriageway width and pavement design life. The workbench shows the pack on the Rule pack page.
+
+A rule can read `declared`: it is true for a curve or gradient inside a stretch that Schedule D or Schedule B
+lists as a deviation. The radius rules do not report a curve that the DPR has already declared.
 
 ### Completeness
 
@@ -166,7 +208,7 @@ carriageway width and pavement design life. The workbench shows the pack on the 
 |---|---|
 | CP-01 | All required volumes are in the submission. A chapter in the Main Report counts when no separate volume is filed. |
 | CP-02 | The Main Report has the expected chapters. |
-| CP-03 | Schedule tables have no blank or "to be decided" cells. |
+| CP-03 | Schedule tables have no blank or "to be decided" cells. A blank counts only in a column that the table usually fills. |
 | CP-04 | No placeholder or broken-reference text is left ("Error! Reference source not found", "XX", "TBD"). |
 | CP-05 | Pages that could not be read by machine are declared. |
 
@@ -174,7 +216,11 @@ carriageway width and pavement design life. The workbench shows the pack on the 
 
 1. The alignment is read from KML or KMZ and projected to a local metric plane.
 2. The ground layer is a file, `ground_layer.json`, with waterways, railways and roads as polylines. It can be
-   prepared from any source. The engine can also fetch it from an Overpass server when one is configured.
+   prepared from any source. The engine can also fetch it from an Overpass server when one is configured. The
+   request holds a box around the alignment, rounded outward to a 0.05 degree grid (about 5 km). The alignment
+   itself is not sent; features near the centre line are picked out after the answer arrives.
+   When the alignment file carries chainage labels, the engine fits the start chainage and the direction of the
+   line to them, so a crossing is reported at the chainage the DPR uses.
 3. Every ground polyline is intersected with the alignment. Each crossing gets a chainage.
 4. Each crossing is matched to the structures the DPR proposes:
 
@@ -220,13 +266,52 @@ and an answer key. `dharatal benchmark` reviews both and scores:
 | Review time per package (8 files, about 370 records, about 1,400 items examined) | about 0.5 s |
 
 The full table of seeded errors and the observations they raised is in [BENCHMARK.md](BENCHMARK.md).
-The engine has 18 automated tests (units, pipeline, API, wording guard).
+The engine has 33 automated tests (units, real-document layouts, pipeline, API, wording guard).
+
+### Calibration on the hackathon sample
+
+The engine was then run on the sample DPR that NHAI provided for the hackathon. The sample must not be
+published, so this section gives figures about the run and nothing from the documents.
+
+| Measure | Value |
+|---|---|
+| Files read | 14 (PDF, XLSX, KMZ) |
+| PDF pages | about 650, of which 5 had no text layer and were listed for manual review |
+| Worksheets | 84 |
+| Tables found | about 690, of which about 200 are of a kind the checks use |
+| Records extracted | about 2,700 |
+| Checks run | 45 of 47 (2 code rules did not apply to the terrain or lane configuration of the project) |
+| Items examined | about 7,400 |
+| Chainage labels in the alignment file that fall on the line | all, with a residual under 10 m |
+| Review time on a laptop | about 90 s |
+
+What the first run showed, and what was changed:
+
+- **Table layouts.** Headings printed over many rows, merged cells, column-number rows and one table
+  continued over several pages. The readers now share one normaliser (`ingest/grid.py`).
+- **Two chainages.** Schedule A in existing chainage against Schedule B in design chainage produced false
+  mismatches. The engine now carries the frame of every record and converts between the two (`frames.py`).
+- **False alarms.** Every observation of the first run was read against its source page. Each kind of false
+  alarm became a condition in the check, as described at the top of section 2. The number of observations
+  fell by about four fifths. The benchmark stayed at full recall with no false alarm after each change.
+- **Workbook formulas.** The estimate holds defects that no printed copy shows. The five workbook checks
+  were added for them.
+- **Large drawing volumes.** A PDF of several hundred megabytes, or one that the table reader cannot parse,
+  is read as text only, and the result says so. Page images are drawn with pdfium, which opens both.
+
+Each layout met in the sample is now a test with an invented fixture (`tests/test_real_layouts.py`). No value
+from the sample is in the repository.
+
+The observations that remain were each read against the source and are the kind an officer acts on:
+differences between a schedule and the estimate, counts that do not match lists, formula errors, hidden
+sheets and typed amounts. Their precision has to come from officer decisions, as described below.
 
 ### What this does and does not show
 
-It shows that each check finds what it is designed to find and stays silent on a consistent package. The
-generator and the checks were written by the same hands, so the result is an upper bound. Real DPRs differ in
-layout, wording and table structure. Accuracy on a real DPR has to be measured this way:
+The benchmark shows that each check finds what it is designed to find and stays silent on a consistent
+package. The generator and the checks were written by the same hands, so the result is an upper bound. The
+calibration shows that the engine reads one real DPR end to end. One DPR is one consultant's template, and
+its errors are not known in advance. Accuracy on a real DPR has to be measured this way:
 
 1. Run the review on the DPR.
 2. An officer marks each observation accepted or rejected in the workbench. The decision log records it.
@@ -238,7 +323,9 @@ The workbench already records the decisions that this measurement needs.
 
 | Limitation | Effect | Mitigation in place |
 |---|---|---|
-| Developed on synthetic documents | Table layouts of real consultants will be missed at first | Header vocabulary and patterns are editable YAML; tables not understood are counted in the coverage statement |
+| Calibrated on one real DPR | Table layouts of other consultants will be missed at first | Header vocabulary and patterns are editable YAML; tables not understood are counted in the coverage statement |
+| Tables of very large PDFs are not read | Values that appear only in a drawing volume are not checked | The document is listed with the note "tables not read"; the size limit is a setting |
+| Chainage conversion is interpolated | A structure can be placed up to the stated uncertainty away | Converted positions are marked inexact and matched with a wider reach |
 | No OCR | Scanned pages are not read | Each unread page is listed (CP-05) for manual review |
 | Drawings are read as text and tables only | Plan and profile geometry is not checked | The curve report and schedules carry the same values in tabular form |
 | Open map data can be out of date or incomplete | A ground observation can be a false lead, and a missing map feature gives no observation | Observations say "verify on site"; the ground layer is a file and can come from an authoritative source |
@@ -251,8 +338,8 @@ The workbench already records the decisions that this measurement needs.
 
 In order of value to a reviewing officer:
 
-1. **Calibration on real DPRs.** Run on the hackathon sample and on past DPRs with known review comments. Extend
-   the header vocabulary and measure precision from officer decisions.
+1. **Calibration on more real DPRs.** The hackathon sample is done. Run on past DPRs with known review
+   comments, from several consultants. Extend the header vocabulary and measure precision from officer decisions.
 2. **OCR and layout models** for scanned volumes and stamped drawings.
 3. **Authoritative ground layers.** PM GatiShakti and BISAG-N layers, Survey of India, forest and protected-area
    boundaries, utility corridors. New ground checks: forest and wildlife clearance stretches, built-up area and
@@ -278,5 +365,7 @@ See the [README](../README.md) for installation, the command line and the workbe
 | `DHARATAL_WEB_DIR` | The built workbench | `web/dist` |
 | `DHARATAL_GROUND` | `online` lets the engine fetch a ground layer | off |
 | `DHARATAL_OVERPASS_URL` | The Overpass server to fetch from | none |
+| `DHARATAL_GROUND_QUERY` | `box` sends a coarse box. `corridor` sends the simplified centre line, for a map server the Authority runs itself | `box` |
+| `DHARATAL_LARGE_PDF_MB` | A PDF above this size is read as text only | 60 |
 | `DHARATAL_LLM_URL`, `DHARATAL_LLM_KEY`, `DHARATAL_LLM_MODEL` | Optional wording model, OpenAI-compatible | none |
 | `DHARATAL_CORS` | Origins allowed to call the API | the local dev server |

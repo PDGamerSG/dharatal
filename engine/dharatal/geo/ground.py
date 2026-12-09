@@ -8,6 +8,7 @@ layers exported in the same shape. The checks never call the network.
 from __future__ import annotations
 
 import json
+import math
 import os
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
@@ -118,18 +119,56 @@ def from_overpass_json(data: dict[str, Any]) -> GroundLayer:
     return GroundLayer(features=feats, fetched_at=datetime.now(timezone.utc).strftime("%Y-%m-%d"))
 
 
-def overpass_query(alignment: Alignment, buffer_m: int = 400) -> str:
-    pts = alignment.simplified(500.0)
-    poly = ",".join(f"{lat:.5f},{lon:.5f}" for lon, lat in pts)
+BOX_STEP = 0.05   # degrees: the box sent to the map server is rounded outward to this grid (about 5 km)
+
+
+def query_box(alignment: Alignment) -> tuple[float, float, float, float]:
+    """South, west, north, east of a box around the alignment, rounded outward to a coarse grid."""
+    lons = [p[0] for p in alignment.points]
+    lats = [p[1] for p in alignment.points]
+    pad = 0.02
+    down = lambda v: math.floor((v - pad) / BOX_STEP) * BOX_STEP  # noqa: E731
+    up = lambda v: math.ceil((v + pad) / BOX_STEP) * BOX_STEP     # noqa: E731
+    return (round(down(min(lats)), 2), round(down(min(lons)), 2), round(up(max(lats)), 2), round(up(max(lons)), 2))
+
+
+def overpass_query(alignment: Alignment, buffer_m: int = 400, mode: str = "box") -> str:
+    """The request for the map server.
+
+    ``box`` (the default) asks for everything in a coarse box and keeps the alignment on this
+    machine: the features near the centre line are picked out after the answer arrives.
+    ``corridor`` sends the simplified centre line and gets a smaller answer; use it only with a
+    map server that the Authority runs itself.
+    """
     roads = "|".join(ROAD_CLASSES)
+    if mode == "corridor":
+        pts = alignment.simplified(500.0)
+        poly = ",".join(f"{lat:.5f},{lon:.5f}" for lon, lat in pts)
+        area, near = f"(around:{buffer_m},{poly})", f"(around:1500,{poly})"
+    else:
+        s, w, n, e = query_box(alignment)
+        area = near = f"({s:.2f},{w:.2f},{n:.2f},{e:.2f})"
     return (
         "[out:json][timeout:120];("
-        f'way["waterway"](around:{buffer_m},{poly});'
-        f'way["railway"~"^(rail|narrow_gauge)$"](around:{buffer_m},{poly});'
-        f'way["highway"~"^({roads})$"](around:{buffer_m},{poly});'
-        f'node["place"~"^(city|town|village)$"](around:1500,{poly});'
+        f'way["waterway"]{area};'
+        f'way["railway"~"^(rail|narrow_gauge)$"]{area};'
+        f'way["highway"~"^({roads})$"]{area};'
+        f'node["place"~"^(city|town|village)$"]{near};'
         ");out body geom;"
     )
+
+
+def near_alignment(layer: GroundLayer, alignment: Alignment, reach_m: float = 1500.0) -> GroundLayer:
+    """Keep the features that come within reach of the centre line."""
+    cells = max(1, int(reach_m // 400) + 1)
+    kept = []
+    for f in layer.features:
+        for lon, lat in f.coords:
+            hit = alignment.locate(lon, lat, reach=cells)
+            if hit is not None and hit[1] <= reach_m:
+                kept.append(f)
+                break
+    return GroundLayer(features=kept, source=layer.source, fetched_at=layer.fetched_at, attribution=layer.attribution)
 
 
 def fetch_overpass(alignment: Alignment, endpoint: str | None = None, timeout: float = 150.0) -> GroundLayer:
@@ -139,14 +178,15 @@ def fetch_overpass(alignment: Alignment, endpoint: str | None = None, timeout: f
     endpoint = endpoint or os.environ.get("DHARATAL_OVERPASS_URL")
     if not endpoint:
         raise RuntimeError("No Overpass server is configured (DHARATAL_OVERPASS_URL).")
+    mode = os.environ.get("DHARATAL_GROUND_QUERY", "box")
     response = httpx.post(
         endpoint,
-        data={"data": overpass_query(alignment)},
+        data={"data": overpass_query(alignment, mode=mode)},
         headers={"User-Agent": "dharatal-dpr-review/0.1"},
         timeout=timeout,
     )
     response.raise_for_status()
-    return from_overpass_json(response.json())
+    return near_alignment(from_overpass_json(response.json()), alignment)
 
 
 def find_crossings(alignment: Alignment, layer: GroundLayer, own_ref: str | None = None) -> list[dict[str, Any]]:

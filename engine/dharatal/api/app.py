@@ -232,13 +232,20 @@ def page_image(rid: str, doc_id: str, page: int) -> Response:
     os.makedirs(cache, exist_ok=True)
     out = os.path.join(cache, f"{doc_id}-{page}.png")
     if not os.path.exists(out):
-        import pdfplumber
+        import pypdfium2
 
-        source = os.path.normpath(os.path.join(r["folder"], doc.get("path") or doc["name"]))
-        if not source.startswith(os.path.abspath(r["folder"])):
+        folder = os.path.abspath(r["folder"])
+        source = os.path.abspath(os.path.join(folder, doc.get("path") or doc["name"]))
+        if os.path.commonpath([folder, source]) != folder or not os.path.isfile(source):
             raise HTTPException(404, "Page not found")
-        with pdfplumber.open(source) as pdf:
-            pdf.pages[page - 1].to_image(resolution=110).save(out, format="PNG")
+        # pdfium draws drawing volumes of several hundred megabytes, and files that pdfminer cannot parse.
+        pdf = pypdfium2.PdfDocument(source)
+        try:
+            pdf[page - 1].render(scale=110 / 72).to_pil().save(out, format="PNG")
+        except Exception:
+            raise HTTPException(404, "Page could not be drawn")
+        finally:
+            pdf.close()
     return FileResponse(out, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
 
 
