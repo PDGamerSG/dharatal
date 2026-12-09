@@ -1,0 +1,46 @@
+# What a complete DPR submission contains. A requirement is met by a document
+# of the given kind, or by a chapter heading that matches `chapter` in any
+# report of the package.
+pack: completeness-nh-dpr
+version: "2026.12"
+basis:
+  ref: "IRC:SP:19 (Manual for Survey, Investigation and Preparation of Road Projects) and the Authority's terms of reference for DPR consultancy (DPR and technical-schedule stages)"
+  status: to_verify
+required_documents:
+  - {kind: main_report, label: "Main Report", severity: critical}
+  - {kind: schedule_a, label: "Schedule A (Site of the Project)", severity: critical}
+  - {kind: schedule_b, label: "Schedule B (Development of the Project Highway)", severity: critical}
+  - {kind: schedule_c, label: "Schedule C (Project Facilities)", severity: major}
+  - {kind: schedule_d, label: "Schedule D (Specifications and Standards)", severity: major}
+  - {kind: cost_estimate, label: "Cost Estimate and Bill of Quantities", severity: critical}
+  - {kind: drawings, label: "Drawings volume (Plan and Profile, GADs)", severity: major, chapter: 'plan\s+(and|&)\s+profile|general\s+arrangement\s+drawing'}
+  - {kind: tcs, label: "Typical Cross Sections", severity: major, chapter: 'typical\s+cross[\s-]*sections?'}
+  - {kind: traffic_report, label: "Traffic survey and analysis", severity: major, chapter: 'traffic\s+(surveys?|stud(y|ies)|analysis|demand)'}
+  - {kind: pavement_report, label: "Pavement design and materials", severity: major, chapter: 'pavement\s+design|material\s+(survey|investigation)'}
+  - {kind: geotech_report, label: "Geotechnical investigation", severity: major, chapter: 'geo[\s-]*technical|sub[\s-]*soil\s+investigation'}
+  - {kind: hydrology_report, label: "Hydrology and drainage", severity: major, chapter: 'hydrolog|drainage\s+(design|stud)'}
+  - {kind: environment_report, label: "Environmental and social assessment", severity: major, chapter: 'environment(al)?\s+(impact|assessment|screening)|social\s+(impact|assessment)'}
+  - {kind: safety_audit, label: "Road Safety Audit", severity: major, chapter: 'road\s+safety\s+audit'}
+  - {kind: land_plan, label: "Land Acquisition Plan", severity: minor, chapter: 'land\s+acquisition'}
+  - {kind: utility, label: "Utility Relocation Plan", severity: minor, chapter: 'utilit(y|ies)\s+(relocation|shifting)'}
+  - {kind: alignment, label: "Digital alignment (KML/KMZ)", severity: advisory}
+main_report_sections:
+  - {label: "Executive Summary", pattern: 'executive\s+summary'}
+  - {label: "Project description", pattern: 'project\s+(description|background|highway)|introduction'}
+  - {label: "Traffic surveys and analysis", pattern: 'traffic'}
+  - {label: "Engineering surveys and investigations", pattern: 'survey|investigation'}
+  - {label: "Design standards", pattern: 'design\s+(standards?|basis|criteria)'}
+  - {label: "Improvement proposals", pattern: 'improvement\s+proposal|proposed\s+(improvement|development)'}
+  - {label: "Pavement design", pattern: 'pavement'}
+  - {label: "Structures", pattern: 'structures?|bridges?'}
+  - {label: "Environmental and social aspects", pattern: 'environment|social'}
+  - {label: "Cost estimate", pattern: 'cost\s+estimate|project\s+cost'}
+  - {label: "Economic and financial analysis", pattern: 'economic|financial'}
+placeholders:
+  - 'Error!\s*Reference\s+source\s+not\s+found'
+  - 'Error!\s*Bookmark\s+not\s+defined'
+  - '\bX{4,}\b'
+  - '\?{3,}'
+  - '\bto\s+be\s+(updated|inserted|filled|provided\s+later)\b'
+  - '\blorem\s+ipsum\b'
+  - '\bTBD\b'

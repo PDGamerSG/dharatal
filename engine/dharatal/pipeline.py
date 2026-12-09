@@ -1,0 +1,248 @@
+"""Runs a review: read the submission, extract records, run every check, assemble the result."""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+from collections import Counter
+from dataclasses import asdict
+from datetime import datetime, timezone
+from typing import Any, Callable
+
+from . import __version__
+from .checks import arithmetic, code, completeness, crossdoc, ground
+from .checks.base import DEFAULT_TOLERANCES, ReviewContext
+from .extract.narrative import infer_context, records_from_text
+from .extract.tables import records_from_table
+from .geo.alignment import read_alignment
+from .geo.ground import GroundLayer, fetch_overpass
+from .ingest import list_files, read_document
+from .ingest.classify import DOC_KINDS
+from .models import SEVERITIES, Document, Record
+
+CHECK_GROUPS = [arithmetic.ALL, crossdoc.ALL, code.ALL, completeness.ALL, ground.ALL]
+Progress = Callable[[str, float], None]
+
+
+def _load_sidecar(folder: str, name: str) -> dict[str, Any] | None:
+    path = os.path.join(folder, name)
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    return None
+
+
+def extract_records(docs: list[Document]) -> tuple[list[Record], dict[str, Counter]]:
+    records: list[Record] = []
+    table_kinds: dict[str, Counter] = {}
+    for doc in docs:
+        kinds: Counter = Counter()
+        ltable: dict[int, int] = {}
+        for table in doc.tables:
+            ltable[table.index] = ltable.get(table.index - 1, table.index) if table.continued else table.index
+            kind, recs = records_from_table(doc, table)
+            kinds[kind or "unrecognised"] += 1
+            for r in recs:
+                r.ltable = ltable[table.index]
+                for s in r.sources.values():
+                    s.doc_kind = doc.kind
+            records += recs
+        records += records_from_text(doc)
+        table_kinds[doc.id] = kinds
+    return records, table_kinds
+
+
+def _project_limits(records: list[Record]) -> tuple[float | None, float | None]:
+    """Start and end chainage from the stretch tables of Schedule B (or any schedule)."""
+    for wanted in ("schedule_b", None):
+        rows = [
+            r
+            for r in records
+            if r.kind == "segment"
+            and not r.is_total
+            and r.group in ("tcs", "lane_configuration")
+            and (wanted is None or r.doc_kind == wanted)
+            and r.get("ch_from") is not None
+            and r.get("ch_to") is not None
+        ]
+        if rows:
+            return min(r.get("ch_from") for r in rows), max(r.get("ch_to") for r in rows)
+    return None, None
+
+
+def run_review(
+    folder: str,
+    particulars: dict[str, Any] | None = None,
+    tolerances: dict[str, float] | None = None,
+    allow_network: bool = False,
+    progress: Progress | None = None,
+) -> dict[str, Any]:
+    """Review the DPR submission in ``folder`` and return a JSON-ready result."""
+    started = time.time()
+    say = progress or (lambda message, fraction: None)
+    files = list_files(folder)
+    docs: list[Document] = []
+    for i, path in enumerate(files):
+        say(f"Reading {os.path.basename(path)}", 0.05 + 0.55 * i / max(1, len(files)))
+        docs.append(read_document(path, f"d{i + 1:02d}"))
+
+    # Ids follow what a document is, not the order of the files, so that an
+    # observation keeps its id when the consultant renames a file.
+    seen: Counter = Counter()
+    for doc in sorted(docs, key=lambda d: (d.kind, d.name)):
+        seen[doc.kind] += 1
+        doc.id = doc.kind if seen[doc.kind] == 1 else f"{doc.kind}-{seen[doc.kind]}"
+        for table in doc.tables:
+            table.doc_id = doc.id
+
+    say("Extracting records", 0.62)
+    records, table_kinds = extract_records(docs)
+
+    given = dict(_load_sidecar(folder, "project.json") or {})
+    given.update({k: v for k, v in (particulars or {}).items() if v not in (None, "")})
+    ctx_auto = infer_context(docs, records)
+    parts: dict[str, Any] = {**ctx_auto, **given}
+    if "terrain" not in parts:
+        parts["terrain"] = "plain_rolling"
+        parts["terrain_assumed"] = True
+    start, end = _project_limits(records)
+    if parts.get("start_chainage_km") is not None:
+        start = float(parts["start_chainage_km"]) * 1000.0
+        if parts.get("length_km"):
+            end = start + float(parts["length_km"]) * 1000.0
+    parts["start_chainage_m"], parts["end_chainage_m"] = start, end
+
+    alignment = None
+    for doc in docs:
+        if doc.kind == "alignment":
+            alignment = read_alignment(doc.path, start_chainage=start or 0.0, name=doc.name)
+            if alignment is not None:
+                if parts.get("alignment_reversed"):
+                    alignment = type(alignment)(
+                        points=list(reversed(alignment.points)), start_chainage=start or 0.0, name=doc.name
+                    )
+                doc.meta["alignment_length_m"] = round(alignment.length_m, 1)
+                break
+
+    layer = None
+    ground_note = None
+    side = _load_sidecar(folder, "ground_layer.json")
+    if side is not None:
+        layer = GroundLayer.from_dict(side)
+    elif alignment is not None and allow_network and os.environ.get("DHARATAL_OVERPASS_URL"):
+        say("Fetching ground features", 0.7)
+        try:
+            layer = fetch_overpass(alignment)
+            layer.save(os.path.join(folder, "ground_layer.json"))
+        except Exception as exc:
+            ground_note = f"Ground layer could not be fetched: {type(exc).__name__}"
+
+    ctx = ReviewContext(
+        docs=docs,
+        records=records,
+        particulars=parts,
+        tolerances={**DEFAULT_TOLERANCES, **(tolerances or {})},
+        alignment=alignment,
+        ground=layer,
+    )
+    n_checks = sum(len(g) for g in CHECK_GROUPS)
+    done = 0
+    for group in CHECK_GROUPS:
+        for check in group:
+            say(f"Checking: {check.__name__.replace('_', ' ')}", 0.72 + 0.25 * done / n_checks)
+            check(ctx)
+            done += 1
+
+    order = {s: i for i, s in enumerate(SEVERITIES)}
+    ctx.observations.sort(key=lambda o: (order[o.severity], o.chainage if o.chainage is not None else 1e12, o.check_id))
+    for n, o in enumerate(ctx.observations, start=1):
+        o.subject = o.subject or o.title
+
+    per_doc_records = Counter(r.doc_id for r in records)
+    documents = []
+    for d in docs:
+        unread = [p.number for p in d.pages if d.format == "pdf" and not p.machine_readable]
+        documents.append(
+            {
+                "id": d.id,
+                "name": d.name,
+                "path": os.path.relpath(d.path, folder),
+                "kind": d.kind,
+                "kind_label": DOC_KINDS.get(d.kind, d.kind),
+                "format": d.format,
+                "sha256": d.sha256,
+                "pages": len(d.pages),
+                "sheets": d.sheets,
+                "tables": len(d.tables),
+                "tables_by_kind": dict(table_kinds.get(d.id, {})),
+                "records": per_doc_records.get(d.id, 0),
+                "unread_pages": unread,
+                "page_sizes": [[round(p.width, 1), round(p.height, 1)] for p in d.pages] if d.format == "pdf" else [],
+                "error_cells": len(d.error_cells),
+                "meta": d.meta,
+            }
+        )
+    pages_total = sum(len(d.pages) for d in docs if d.format == "pdf")
+    pages_unread = sum(len(x["unread_pages"]) for x in documents)
+    tables_total = sum(len(d.tables) for d in docs)
+    tables_used = tables_total - sum(k.get("unrecognised", 0) for k in table_kinds.values())
+
+    say("Done", 1.0)
+    return {
+        "engine": {"name": "dharatal", "version": __version__},
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "duration_s": round(time.time() - started, 2),
+        "project": {k: v for k, v in parts.items() if k not in ("completeness_matrix",)},
+        "completeness": parts.get("completeness_matrix", []),
+        "documents": documents,
+        "coverage": {
+            "files": len(docs),
+            "pdf_pages": pages_total,
+            "pdf_pages_read": pages_total - pages_unread,
+            "sheets": sum(len(d.sheets) for d in docs),
+            "tables": tables_total,
+            "tables_understood": tables_used,
+            "records": len(records),
+            "records_by_kind": dict(Counter(r.kind for r in records)),
+            "checks_run": sum(1 for r in ctx.runs if not r.skipped_reason),
+            "checks_skipped": sum(1 for r in ctx.runs if r.skipped_reason),
+            "items_examined": sum(r.examined for r in ctx.runs),
+        },
+        "summary": {
+            "total": len(ctx.observations),
+            "by_severity": {s: sum(1 for o in ctx.observations if o.severity == s) for s in SEVERITIES},
+            "by_category": dict(Counter(o.category for o in ctx.observations)),
+        },
+        "observations": [o.to_dict() for o in ctx.observations],
+        "checks": [asdict(r) for r in ctx.runs],
+        "entities": sorted(ctx.entities, key=lambda e: e["chainage"]),
+        "junctions": [
+            {"chainage": r.get("chainage"), "label": str(r.get("junction_type") or r.get("cross_road") or "Junction"), "doc_name": r.doc_name}
+            for r in ctx.of_kind("junction")
+            if r.get("chainage") is not None
+        ],
+        "crossings": ctx.crossings,
+        "alignment": alignment.to_dict() if alignment is not None else None,
+        "ground": (
+            {
+                "source": layer.source,
+                "fetched_at": layer.fetched_at,
+                "attribution": layer.attribution,
+                "features": len(layer.features),
+                "lines": [
+                    {"kind": f.kind, "subtype": f.subtype, "name": f.name or f.ref,
+                     "coords": [[round(x, 5), round(y, 5)] for x, y in f.coords[:: max(1, len(f.coords) // 60)]]}
+                    for f in layer.features
+                    if f.kind != "place"
+                ],
+                "places": [
+                    {"name": f.name, "subtype": f.subtype, "lon": f.coords[0][0], "lat": f.coords[0][1]}
+                    for f in layer.features
+                    if f.kind == "place" and f.name
+                ],
+            }
+            if layer is not None
+            else {"note": ground_note or "No ground layer for this corridor."}
+        ),
+    }

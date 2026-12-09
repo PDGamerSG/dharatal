@@ -1,0 +1,260 @@
+# Starter rule pack for National Highway DPRs.
+#
+# Each rule states one checkable requirement and the clause it relies upon.
+# `status` says how far the limit has been confirmed:
+#   cross_checked - the value was compared with a publicly available copy or
+#                   summary of the code on the date in `checked_on`
+#   to_verify     - written from engineering practice; confirm against the
+#                   Authority's licensed copy before the rule is relied upon
+# Where the exact clause number was not confirmed, `ref` names the section
+# and subject only. No rule is a substitute for the code. The Authority's domain expert owns
+# this file: change a limit here, not in the program.
+pack: irc-nh-core
+version: "2026.12"
+checked_on: "2026-12-09"
+rules:
+  # ---- Horizontal alignment -------------------------------------------------
+  - id: GEO-01
+    title: Horizontal curve radius below the absolute minimum
+    target: curve
+    need: [radius]
+    applies: {terrain: [plain_rolling]}
+    test: "radius >= 250"
+    severity: critical
+    message: "Radius {radius} m at {chainage} is below the absolute minimum of 250 m for plain and rolling terrain."
+    clause:
+      code: "IRC:SP:84-2019"
+      ref: "Table 2.6"
+      text: "Minimum radius of horizontal curves, plain and rolling terrain: desirable 400 m, absolute 250 m."
+    status: cross_checked
+    action: "Redesign the curve to at least 250 m radius. If the site does not allow it, record the deviation with reasons and obtain approval."
+  - id: GEO-02
+    title: Horizontal curve radius below the desirable minimum
+    target: curve
+    need: [radius]
+    applies: {terrain: [plain_rolling]}
+    where: "radius >= 250"
+    test: "radius >= 400"
+    severity: minor
+    message: "Radius {radius} m at {chainage} is below the desirable minimum of 400 m."
+    clause:
+      code: "IRC:SP:84-2019"
+      ref: "Section 2 (Geometric Design), Table 2.6"
+      text: "Radius shall not be less than the desirable minimum, except for sections indicated in Schedule B where the absolute minimum applies."
+    status: cross_checked
+    action: "Confirm that this curve is listed in Schedule B as a section where the absolute minimum radius applies."
+  - id: GEO-03
+    title: Horizontal curve radius below the absolute minimum (mountainous or steep terrain)
+    target: curve
+    need: [radius]
+    applies: {terrain: [mountainous, steep]}
+    test: "radius >= 75"
+    severity: critical
+    message: "Radius {radius} m at {chainage} is below the absolute minimum of 75 m for mountainous and steep terrain."
+    clause:
+      code: "IRC:SP:84-2019"
+      ref: "Table 2.6"
+      text: "Minimum radius of horizontal curves, mountainous and steep terrain: desirable 150 m, absolute 75 m."
+    status: cross_checked
+    action: "Redesign the curve, or record the deviation with reasons and obtain approval."
+  - id: GEO-04
+    title: Curve radius too small for its own design speed
+    target: curve
+    need: [radius, design_speed]
+    test: "radius >= design_speed * design_speed / (127 * (0.07 + 0.15)) - 1"
+    severity: major
+    message: "Radius {radius} m at {chainage} is less than the radius needed for {design_speed} km/h with 7% superelevation and side friction 0.15."
+    clause:
+      code: "IRC:73-1980"
+      ref: "Horizontal alignment: radius of curves"
+      text: "R = V^2 / 127 (e + f), with e not more than 7% and f = 0.15."
+    status: to_verify
+    action: "Increase the radius, or lower the design speed of the curve and list it as a deviation with speed-limit signs."
+  - id: GEO-05
+    title: Superelevation above the maximum
+    target: curve
+    need: [superelevation]
+    applies: {terrain: [plain_rolling]}
+    test: "superelevation <= 7"
+    severity: major
+    message: "Superelevation {superelevation}% at {chainage} is above the maximum of 7%."
+    clause:
+      code: "IRC:SP:73-2018 / IRC:SP:84-2019"
+      ref: "Section 2 (Geometric Design): superelevation"
+      text: "Superelevation shall be limited to 7% where the radius is less than the desirable minimum, and to 5% where it is more."
+    status: cross_checked
+    action: "Limit superelevation to 7% and recheck the radius for the design speed."
+  - id: GEO-06
+    title: Design speed of a curve below the minimum for the terrain
+    target: curve
+    need: [design_speed]
+    applies: {terrain: [plain_rolling]}
+    test: "design_speed >= 80"
+    severity: major
+    message: "Design speed {design_speed} km/h at {chainage} is below the minimum of 80 km/h for plain and rolling terrain."
+    clause:
+      code: "IRC:SP:73-2018 / IRC:SP:84-2019"
+      ref: "Table 2.1"
+      text: "Design speed, plain and rolling terrain: ruling 100 km/h, minimum 80 km/h."
+    status: cross_checked
+    action: "Confirm that this location is an approved deviation in Schedule D. Otherwise redesign for at least 80 km/h."
+
+  # ---- Vertical alignment ---------------------------------------------------
+  - id: GEO-07
+    title: Gradient steeper than the limiting gradient
+    target: gradient
+    need: [gradient]
+    applies: {terrain: [plain_rolling]}
+    test: "abs(gradient) <= 3.3"
+    severity: major
+    message: "Gradient {gradient}% from {ch_from} to {ch_to} is steeper than the limiting gradient of 3.3%."
+    clause:
+      code: "IRC:SP:73-2018 / IRC:SP:84-2019"
+      ref: "Section 2 (Geometric Design): gradients"
+      text: "Gradients, plain and rolling terrain: ruling 2.5%, limiting 3.3%."
+    status: cross_checked
+    action: "Flatten the grade to 3.3% or less, or record the deviation with reasons and obtain approval."
+  - id: GEO-08
+    title: Gradient steeper than the ruling gradient
+    target: gradient
+    need: [gradient]
+    applies: {terrain: [plain_rolling]}
+    where: "abs(gradient) <= 3.3"
+    test: "abs(gradient) <= 2.5"
+    severity: advisory
+    message: "Gradient {gradient}% from {ch_from} to {ch_to} is steeper than the ruling gradient of 2.5%."
+    clause:
+      code: "IRC:SP:73-2018 / IRC:SP:84-2019"
+      ref: "Section 2 (Geometric Design): gradients"
+      text: "The ruling gradient shall be adopted as far as possible. The limiting gradient is for difficult situations and short lengths."
+    status: cross_checked
+    action: "Confirm that the length at this gradient is short and that a flatter grade is not practicable."
+
+  # ---- Structures -----------------------------------------------------------
+  - id: STR-01
+    title: Vertical clearance of a vehicular underpass below 5.5 m
+    target: structure
+    where: "type == 'vup'"
+    need: [vertical_clearance]
+    test: "vertical_clearance >= 5.5"
+    severity: critical
+    message: "Vertical clearance {vertical_clearance} m of the VUP at {chainage} is below 5.5 m."
+    clause:
+      code: "IRC:SP:84-2019"
+      ref: "Section 2 (Geometric Design): clearances at underpasses"
+      text: "Vehicular Underpass: vertical clearance 5.5 m, lateral clearance 20 m."
+    status: cross_checked
+    action: "Raise the vertical clearance to 5.5 m and revise the profile and the GAD."
+  - id: STR-02
+    title: Vertical clearance of a light vehicular underpass below 4.0 m
+    target: structure
+    where: "type == 'lvup' or type == 'svup'"
+    need: [vertical_clearance]
+    test: "vertical_clearance >= 4.0"
+    severity: critical
+    message: "Vertical clearance {vertical_clearance} m of the underpass at {chainage} is below 4.0 m."
+    clause:
+      code: "IRC:SP:84-2019"
+      ref: "Section 2 (Geometric Design): clearances at underpasses"
+      text: "Light Vehicular Underpass: vertical clearance 4 m, lateral clearance 12 m. Smaller Vehicular Underpass: 4 m and 7 m."
+    status: cross_checked
+    action: "Raise the vertical clearance to 4.0 m and revise the profile and the GAD."
+  - id: STR-03
+    title: Lateral clearance of an underpass below the minimum
+    target: structure
+    where: "type == 'vup' or type == 'lvup' or type == 'svup'"
+    need: [lateral_clearance]
+    test: "lateral_clearance >= (20 if type == 'vup' else (12 if type == 'lvup' else 7))"
+    severity: major
+    message: "Lateral clearance {lateral_clearance} m of the underpass at {chainage} is below the minimum for its type."
+    clause:
+      code: "IRC:SP:84-2019"
+      ref: "Section 2 (Geometric Design): clearances at underpasses"
+      text: "Lateral clearance: VUP 20 m, LVUP 12 m, SVUP 7 m."
+    status: cross_checked
+    action: "Increase the clear span of the underpass, or change its type and confirm that the cross road allows it."
+  - id: STR-04
+    title: Structure listed as a minor bridge is longer than 60 m
+    target: structure
+    where: "type == 'minor_bridge'"
+    need: [length]
+    test: "length <= 60"
+    severity: major
+    message: "The minor bridge at {chainage} has a total length of {length} m. A bridge longer than 60 m is a major bridge."
+    clause:
+      code: "IRC:5-2015"
+      ref: "Definitions"
+      text: "Minor bridge: total length up to 60 m. Major bridge: total length above 60 m."
+    status: to_verify
+    action: "Reclassify the structure as a major bridge. Correct the counts, the investigations required and the cost."
+  - id: STR-05
+    title: Structure listed as a major bridge is 60 m or shorter
+    target: structure
+    where: "type == 'major_bridge'"
+    need: [length]
+    test: "length > 60"
+    severity: minor
+    message: "The major bridge at {chainage} has a total length of {length} m. A bridge of 60 m or less is a minor bridge."
+    clause:
+      code: "IRC:5-2015"
+      ref: "Definitions"
+      text: "Minor bridge: total length up to 60 m. Major bridge: total length above 60 m."
+    status: to_verify
+    action: "Reclassify the structure, or correct its span arrangement."
+  - id: STR-06
+    title: Structure listed as a culvert is longer than 6 m
+    target: structure
+    where: "type == 'box_culvert' or type == 'slab_culvert' or type == 'culvert'"
+    need: [length]
+    test: "length <= 6"
+    severity: minor
+    message: "The culvert at {chainage} has a total length of {length} m. A cross-drainage structure longer than 6 m is a bridge."
+    clause:
+      code: "IRC:5-2015"
+      ref: "Definitions"
+      text: "Culvert: a cross-drainage structure with a total length of 6 m or less between the inner faces of the dirt walls."
+    status: to_verify
+    action: "Reclassify the structure as a minor bridge. Correct the counts and the cost."
+
+  # ---- Project parameters ---------------------------------------------------
+  - id: PAR-01
+    title: Design speed of the project below the minimum for the terrain
+    target: param
+    param: design_speed_kmph
+    applies: {terrain: [plain_rolling]}
+    test: "value >= 80"
+    severity: major
+    message: "A design speed of {value} km/h is stated. The minimum for plain and rolling terrain is 80 km/h."
+    clause:
+      code: "IRC:SP:73-2018 / IRC:SP:84-2019"
+      ref: "Table 2.1"
+      text: "Design speed, plain and rolling terrain: ruling 100 km/h, minimum 80 km/h."
+    status: cross_checked
+    action: "Confirm that the lower speed applies only at approved deviations listed in Schedule D."
+  - id: PAR-02
+    title: Two-lane carriageway width is not 7.0 m
+    target: param
+    param: carriageway_width_m
+    applies: {lanes: [2]}
+    test: "abs(value - 7.0) < 0.01 or value >= 10"
+    severity: minor
+    message: "A carriageway width of {value} m is stated. A two-lane carriageway is 7.0 m (two lanes of 3.5 m)."
+    clause:
+      code: "IRC:SP:73-2018"
+      ref: "Section 2 (Geometric Design): lane width"
+      text: "Standard lane width 3.5 m. Two-lane carriageway 7.0 m."
+    status: cross_checked
+    action: "Correct the carriageway width, or state clearly that the figure includes paved shoulders."
+  - id: PAR-03
+    title: Pavement design life below 20 years
+    target: param
+    param: design_life_years
+    test: "value >= 20"
+    severity: major
+    message: "A pavement design life of {value} years is stated. National Highways are designed for 20 years."
+    clause:
+      code: "IRC:37-2018"
+      ref: "Design period"
+      text: "Design period for National Highways: 20 years."
+    status: to_verify
+    action: "Redesign the pavement for a 20-year period, or state the approval for stage construction."
