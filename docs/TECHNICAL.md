@@ -299,6 +299,27 @@ The graph follows each review, decision and deletion in the background. A failur
 is off unless `NEO4J_URI`, `NEO4J_USERNAME` and `NEO4J_PASSWORD` are set. The CI runs the graph tests against a
 Neo4j service.
 
+### Asking the review graph
+
+`ask.py` answers questions about the graph, on the review's **Ask** tab and on the Insights page (across all
+projects). A question can be typed or spoken; speech is turned into English text by Sarvam `saaras:v4` in
+translate mode, so an officer can ask in Hindi or another Indian language.
+
+| Kind | How it is answered |
+|---|---|
+| Suggested question (seven) | A fixed Cypher query. No model. Works whenever the graph is on. |
+| Free question | The language model (`sarvam-105b`) writes one Cypher query from the graph schema. |
+
+Safeguards for a free question:
+
+1. The query must start with `MATCH`, `OPTIONAL MATCH`, `WITH` or `UNWIND`, must return something, and must not
+   contain `CREATE`, `MERGE`, `DELETE`, `SET`, `REMOVE`, `DROP`, `LOAD`, `FOREACH`, `CALL` or an
+   access-control word outside a string value. Only one statement is allowed.
+2. It runs in a read-only transaction with an 8 second limit and returns at most 100 rows.
+3. If Neo4j rejects it, the error goes back to the model once for a corrected query.
+4. The rows are shown as returned, with the query. A one-paragraph answer is drafted from the rows and kept only
+   if every number in it appears in the rows or the question; otherwise the answer is the row count.
+
 ## 3. Performance and accuracy assessment
 
 ### Method

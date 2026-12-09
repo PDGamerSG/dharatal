@@ -323,6 +323,25 @@ export interface Insights {
   clauses: { clause: string; status: string; findings: number; projects: number }[]
 }
 
+export interface AskSuggestion {
+  id: string
+  question: string
+  scope: "review" | "all"
+}
+
+export interface AskAnswer {
+  question: string
+  source: "suggested" | "model"
+  cypher: string
+  columns: string[]
+  rows: unknown[][]
+  truncated: boolean
+  answer: string
+  answer_accepted: boolean
+  answer_note: string
+  note: string
+}
+
 export interface Health {
   ok: boolean
   version: string
@@ -377,10 +396,16 @@ export const api = {
     call<Translation>(`/reviews/${rid}/observations/${oid}/translation`, json({ lang })),
   speech: async (rid: string, oid: string, lang: string) =>
     (await send(`/reviews/${rid}/observations/${oid}/speech`, json({ lang }))).blob(),
-  transcribe: (audio: Blob, lang: string) => {
+  askSuggestions: (review?: string) =>
+    call<{ enabled: boolean; free_questions: boolean; suggestions: AskSuggestion[] }>(
+      `/ask/suggestions${review ? `?review=${review}` : ""}`,
+    ),
+  ask: (body: { review?: string; question?: string; suggestion?: string; lang?: string }) => call<AskAnswer>("/ask", json(body)),
+  transcribe: (audio: Blob, lang: string, english = false) => {
     const form = new FormData()
     form.append("file", audio, audio.type.includes("ogg") ? "remark.ogg" : audio.type.includes("mp4") ? "remark.m4a" : "remark.webm")
     form.append("lang", lang)
+    if (english) form.append("english", "true")
     return call<{ transcript: string; language: string }>("/transcribe", { method: "POST", body: form })
   },
   projects: () => call<Project[]>("/projects"),
