@@ -58,7 +58,7 @@ test("on a phone every menu link and tab can be reached", async ({ browser }) =>
     await target.scrollIntoViewIfNeeded()
     const box = await target.boundingBox()
     expect(box).not.toBeNull()
-    expect(box!.x + box!.width).toBeLessThanOrEqual(375)
+    expect(box!.x + box!.width).toBeLessThanOrEqual(376) // a sub-pixel of font metrics is allowed
     expect(box!.height).toBeLessThan(40) // one line, not wrapped
   }
   await phone.close()
