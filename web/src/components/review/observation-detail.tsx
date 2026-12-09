@@ -4,6 +4,7 @@ import { ExternalLinkIcon, FileTextIcon, MapPinIcon, MousePointerClickIcon, Shee
 
 import { EvidencePage } from "@/components/review/evidence-page"
 import { DictateButton, LanguagePanel } from "@/components/review/language-panel"
+import { ReplyNote } from "@/components/review/replies"
 import { DecisionBadge, SeverityBadge } from "@/components/marks"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -227,6 +228,8 @@ function Detail({ reviewId, observation, documents, languageModel, languages, on
       )}
 
       {languages && <LanguagePanel reviewId={reviewId} observationId={o.id} />}
+
+      {o.reply && <ReplyNote reply={o.reply} />}
 
       <Separator />
 

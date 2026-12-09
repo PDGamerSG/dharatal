@@ -1,6 +1,7 @@
 import { GitCompareArrowsIcon } from "lucide-react"
 
 import { SeverityDot } from "@/components/marks"
+import { ComplianceCheck } from "@/components/review/replies"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -107,6 +108,12 @@ export function Changes({
           <Column title="still open" lead="Raised earlier and found again. Officer decisions carry over." items={data.persisting} tone="muted" />
           <Column title="new" lead="Not in the earlier submission. A correction can introduce an error." items={data.new} tone="critical" />
         </div>
+      )}
+      {data && other && (
+        <section className="flex flex-col gap-2">
+          <h3 className="text-base font-semibold">The consultant's replies against this submission</h3>
+          <ComplianceCheck reviewId={review.id} earlierId={other} />
+        </section>
       )}
     </div>
   )

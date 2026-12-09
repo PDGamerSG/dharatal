@@ -77,6 +77,8 @@ The demo loads a synthetic DPR with 33 planted errors (R1) and a resubmission th
 | ![Corridor map with crossings and their status](docs/img/corridor-map.png) | ![Changes between two submissions](docs/img/changes.png) |
 | The alignment over map features. A red ring is a crossing with no structure in the DPR. | Resolved, still open and new observations between R1 and R2. |
 
+The consultant answers in the exported register (a reply and a position for each observation). **Import replies** reads it back, and the Changes tab of the resubmission lists every observation claimed as complied that the checks still find.
+
 For work on the workbench, run `npm run dev` in `web/`. The dev server proxies `/api` to port 8000.
 
 ## Deployment

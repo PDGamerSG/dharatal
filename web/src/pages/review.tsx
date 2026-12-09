@@ -5,6 +5,7 @@ import { DownloadIcon } from "lucide-react"
 
 import { AskPanel } from "@/components/ask-panel"
 import { Changes } from "@/components/review/changes"
+import { UploadReplies } from "@/components/review/replies"
 import { CorridorMap } from "@/components/review/corridor-map"
 import { CorridorStrip } from "@/components/review/corridor-strip"
 import { useLanguages } from "@/components/review/language-panel"
@@ -63,7 +64,7 @@ function Workbench({ rid }: { rid: string }) {
   const [params, setParams] = useSearchParams()
   const tab = (TABS as readonly string[]).includes(params.get("tab") ?? "") ? (params.get("tab") as Tab) : "observations"
 
-  const { data: review, error, loading, setData } = useLoad(() => api.review(rid), `review:${rid}`)
+  const { data: review, error, loading, setData, reload } = useLoad(() => api.review(rid), `review:${rid}`)
   const projectId = review?.project_id
   const { data: project } = useLoad(
     () => (projectId ? api.project(projectId) : Promise.resolve(null)),
@@ -229,6 +230,7 @@ function Workbench({ rid }: { rid: string }) {
                 </SelectContent>
               </Select>
             )}
+            <UploadReplies reviewId={rid} onDone={() => void reload()} />
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="outline" />}>
                 <DownloadIcon data-icon="inline-start" />

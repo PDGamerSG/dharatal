@@ -28,6 +28,11 @@ CREATE TABLE IF NOT EXISTS decision_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT, project_id TEXT NOT NULL, observation_id TEXT NOT NULL,
     status TEXT NOT NULL, remark TEXT, officer TEXT, decided_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS replies (
+    project_id TEXT NOT NULL, review_id TEXT NOT NULL, observation_id TEXT NOT NULL,
+    position TEXT, reply TEXT, received_at TEXT NOT NULL,
+    PRIMARY KEY (project_id, review_id, observation_id)
+);
 CREATE TABLE IF NOT EXISTS translations (
     key TEXT PRIMARY KEY, lang TEXT NOT NULL, source TEXT NOT NULL, text TEXT NOT NULL, created_at TEXT NOT NULL
 );
@@ -81,7 +86,7 @@ class Store:
         return [self.project(r["id"]) for r in self._all("SELECT id FROM projects ORDER BY created_at DESC")]
 
     def delete_project(self, pid: str) -> None:
-        for table in ("decision_log", "decisions", "reviews"):
+        for table in ("decision_log", "decisions", "replies", "reviews"):
             self._run(f"DELETE FROM {table} WHERE project_id=?", (pid,))
         self._run("DELETE FROM projects WHERE id=?", (pid,))
 
@@ -116,10 +121,13 @@ class Store:
         if with_result and raw:
             result = json.loads(raw)
             decisions = self.decisions(r["project_id"])
+            replies = self.latest_replies(r["project_id"], r["revision"])
             for o in result["observations"]:
                 d = decisions.get(o["id"])
                 if d:
                     o["status"], o["remark"], o["officer"], o["decided_at"] = d["status"], d["remark"], d["officer"], d["decided_at"]
+                if o["id"] in replies:
+                    o["reply"] = replies[o["id"]]
             r["result"] = result
         elif raw:
             summary = json.loads(raw)["summary"]
@@ -211,3 +219,28 @@ class Store:
             "referred": sum(c["referred"] for c in out),
             "precision": round(accepted / (accepted + rejected), 3) if accepted + rejected else None,
         }
+
+    # ---- consultant replies ----
+    def save_replies(self, pid: str, rid: str, replies: list[dict[str, Any]]) -> int:
+        at = now()
+        with self._lock:
+            self._db.execute("DELETE FROM replies WHERE review_id=?", (rid,))
+            self._db.executemany(
+                "INSERT OR REPLACE INTO replies VALUES (?,?,?,?,?,?)",
+                [(pid, rid, r["observation_id"], r["position"], r["reply"], at) for r in replies],
+            )
+            self._db.commit()
+        return len(replies)
+
+    def replies(self, rid: str) -> dict[str, dict[str, Any]]:
+        return {r["observation_id"]: dict(r) for r in self._all("SELECT * FROM replies WHERE review_id=?", (rid,))}
+
+    def latest_replies(self, pid: str, up_to_revision: int) -> dict[str, dict[str, Any]]:
+        """The latest reply to each observation, given to this review or an earlier one of the project."""
+        rows = self._all(
+            "SELECT p.*, r.revision FROM replies p JOIN reviews r ON r.id = p.review_id "
+            "WHERE p.project_id=? AND r.revision <= ? ORDER BY r.revision",
+            (pid, up_to_revision),
+        )
+        return {row["observation_id"]: {"position": row["position"], "reply": row["reply"], "to_revision": row["revision"],
+                                        "received_at": row["received_at"]} for row in rows}

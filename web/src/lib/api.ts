@@ -51,6 +51,43 @@ export interface Observation {
   remark?: string
   officer?: string
   decided_at?: string
+  reply?: ConsultantReply
+}
+
+export type ReplyPosition = "complied" | "partly_complied" | "not_agreed" | "clarified"
+
+export interface ConsultantReply {
+  position: ReplyPosition
+  reply: string
+  to_revision: number
+  received_at: string
+}
+
+export type ComplianceOutcome =
+  | "verified"
+  | "not_borne_out"
+  | "still_open"
+  | "disputed"
+  | "resolved_anyway"
+  | "no_reply"
+  | "resolved_without_reply"
+
+export interface Compliance {
+  from: { id: string; revision: number; label: string }
+  to: { id: string; revision: number; label: string }
+  replies: number
+  counts: Partial<Record<ComplianceOutcome, number>>
+  rows: {
+    id: string
+    check_id: string
+    severity: Severity
+    title: string
+    chainage: number | null
+    position: ReplyPosition | null
+    reply: string
+    still_found: boolean
+    outcome: ComplianceOutcome
+  }[]
 }
 
 export interface DocumentInfo {
@@ -458,6 +495,15 @@ export const api = {
       json(body),
     ),
   compare: (rid: string, other: string) => call<Comparison>(`/reviews/${rid}/compare/${other}`),
+  compliance: (rid: string, earlier: string) => call<Compliance>(`/reviews/${rid}/compliance/${earlier}`),
+  uploadReplies: (rid: string, file: File) => {
+    const form = new FormData()
+    form.append("file", file)
+    return call<{ imported: number; unknown: number; by_position: Partial<Record<ReplyPosition, number>> }>(
+      `/reviews/${rid}/replies`,
+      { method: "POST", body: form },
+    )
+  },
   wording: (rid: string, oid: string) =>
     call<{ accepted: boolean; wording: string | null; reason: string }>(
       `/reviews/${rid}/observations/${oid}/wording`,
