@@ -50,7 +50,7 @@ def _header(ws, titles: list[str], widths: list[int]) -> None:
     ws.freeze_panes = ws.cell(row=ws.max_row + 1, column=1)
 
 
-def write_register(result: dict[str, Any], path: str) -> None:
+def write_register(result: dict[str, Any], path: str, log: dict[str, Any] | None = None) -> None:
     wb = Workbook()
     ws = wb.active
     ws.title = "Summary"
@@ -77,6 +77,13 @@ def write_register(result: dict[str, Any], path: str) -> None:
     ]
     for sev, n in result["summary"]["by_severity"].items():
         rows.append((f"  {sev.capitalize()}", n))
+    if log is not None:
+        rows += [
+            ("", ""),
+            ("Officer decisions logged", log["entries"]),
+            ("Decision log chain", "intact" if log["ok"] else f"BROKEN at entry {log['broken_at']}"),
+            ("Decision log head (SHA-256)", log["head"] or "-"),
+        ]
     for r in rows:
         ws.append(r)
     ws["A1"].font = Font(bold=True, size=14)

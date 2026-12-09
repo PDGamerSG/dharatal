@@ -249,6 +249,7 @@ export interface Project {
   particulars: Record<string, string | number | boolean>
   created_at: string
   reviews: ReviewRow[]
+  log_check?: LogCheck
   decision_log?: {
     id: number
     observation_id: string
@@ -257,6 +258,15 @@ export interface Project {
     officer: string
     decided_at: string
   }[]
+}
+
+export interface LogCheck {
+  ok: boolean
+  entries: number
+  chained: number
+  broken_at: number | null
+  decided_at: string | null
+  head: string | null
 }
 
 export interface Brief {

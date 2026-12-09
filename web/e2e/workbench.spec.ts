@@ -42,6 +42,10 @@ test("an observation shows its cited page and takes the officer's decision", asy
   await expect(page.getByText("Accepted", { exact: true }).first()).toBeVisible()
   await page.reload()
   await expect(page.getByText(/Accepted by GM \(Tech\)/)).toBeVisible()
+
+  const review = await (await page.request.get(`/api/reviews/${r1}/status`)).json()
+  await page.goto(`/projects/${review.project_id}`)
+  await expect(page.getByText(/Hash chain intact: 1 entry/)).toBeVisible()
 })
 
 test("filters narrow the list by severity", async ({ page }) => {

@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
-import { Trash2Icon } from "lucide-react"
+import { ShieldAlertIcon, ShieldCheckIcon, Trash2Icon } from "lucide-react"
 
 import { DecisionBadge } from "@/components/marks"
 import { UploadDialog } from "@/components/project-form"
@@ -196,7 +196,25 @@ export function ProjectPage() {
 
       {project.decision_log && project.decision_log.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-base font-semibold">Decision log</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-base font-semibold">Decision log</h2>
+            {project.log_check &&
+              (project.log_check.ok ? (
+                <Badge variant="settled" title={`Chain head ${project.log_check.head ?? ""}`}>
+                  <ShieldCheckIcon data-icon="inline-start" />
+                  Hash chain intact: {project.log_check.chained} {project.log_check.chained === 1 ? "entry" : "entries"}
+                </Badge>
+              ) : (
+                <Badge variant="destructive">
+                  <ShieldAlertIcon data-icon="inline-start" />
+                  Hash chain broken at entry {project.log_check.broken_at}: the log was changed outside the workbench
+                </Badge>
+              ))}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Every decision carries the hash of the one before it. The exported register records the latest hash, so a later change to
+            the log shows.
+          </p>
           <div className="rounded-lg border bg-sheet">
             <Table>
               <TableHeader>

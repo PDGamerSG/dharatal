@@ -222,7 +222,16 @@ def project(pid: str) -> dict[str, Any]:
     if p is None:
         raise HTTPException(404, "Project not found")
     p["decision_log"] = store.decision_log(pid)[:200]
+    p["log_check"] = store.verify_log(pid)
     return p
+
+
+@app.get("/api/projects/{pid}/decision-log/verify")
+def verify_decision_log(pid: str) -> dict[str, Any]:
+    """Recompute the hash chain of the project's decision log."""
+    if store.project(pid) is None:
+        raise HTTPException(404, "Project not found")
+    return store.verify_log(pid)
 
 
 @app.delete("/api/projects/{pid}")
@@ -428,7 +437,7 @@ def export(rid: str, kind: str, lang_code: str = Query("en-IN", alias="lang")) -
     with tempfile.TemporaryDirectory() as tmp:
         if kind == "register.xlsx":
             path = os.path.join(tmp, "register.xlsx")
-            write_register(result, path)
+            write_register(result, path, store.verify_log(r["project_id"]))
             media = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             name = f"{stem}-observation-register.xlsx"
         elif kind == "letter.docx":
