@@ -29,6 +29,10 @@ function Section({ title, lead, children }: { title: string; lead: string; child
   )
 }
 
+function plural(n: number, word: string): string {
+  return `${n.toLocaleString("en-IN")} ${word}${n === 1 ? "" : "s"}`
+}
+
 function None({ children }: { children: React.ReactNode }) {
   return <p className="rounded-lg border bg-sheet px-3 py-2 text-sm text-muted-foreground">{children}</p>
 }
@@ -100,7 +104,8 @@ export function InsightsPage() {
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <Badge variant="settled">Neo4j connected</Badge>
           <span className="text-muted-foreground">
-            {s.projects} projects, {s.reviews} reviews, {s.findings} findings, {s.structures} structures
+            {plural(s.projects ?? 0, "project")}, {plural(s.reviews ?? 0, "review")}, {plural(s.findings ?? 0, "finding")},{" "}
+            {plural(s.structures ?? 0, "structure")}
             {s.last_sync ? `. Last update ${when(s.last_sync)}` : ""}.
           </span>
           {s.last_error && <Badge variant="major">Last update failed: {s.last_error}</Badge>}

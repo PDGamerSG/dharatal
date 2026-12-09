@@ -32,15 +32,25 @@ The consultant-side use matters for adoption. A tool that only the reviewer hold
 10. **Exports.** Observation register (Excel), observation letter with a column for the consultant's reply (Word), full result (JSON).
 11. **Optional language-model wording.** Rewrites one finding as letter prose. The wording is discarded if it contains any number that is not in the finding. Off by default; works with a model hosted inside the Authority's network.
 12. **Seeded-error benchmark.** A generator writes a consistent synthetic DPR and a copy with 33 known errors. The benchmark reports recall, false alarms and whether the evidence points to the right document.
+13. **Quantity take-off (4).** Pavement layer quantities against the pavement design, against each other, against the prime coat and against the road's length and lanes, per abstract.
+14. **Cost of an omission.** Crossings without a structure priced at the DPR's own rates.
+15. **Indian languages (Sarvam AI).** Findings in ten Indian languages, read-out, dictated remarks, bilingual letter, note and site sheet; numbers guarded.
+16. **Scanned pages (Sarvam Vision).** OCR of pages without a text layer; their tables join the checks.
+17. **Review graph (Neo4j).** Findings carried over, checks failing across projects and consultants, structure traces, a network view, and questions in plain words turned into read-only Cypher.
+18. **Officer agreement.** Precision of each check as officers judge it, with their rejection remarks.
+19. **Consultant's replies.** Returned registers read back; claims of compliance checked against the resubmission.
+20. **Note for approval and site verification sheet.** One page for the approving officer; a field sheet for ground findings.
+21. **Tamper-evident decision log.** Hash chain over every decision, verified on the project page.
+22. **Deployment.** Docker image, Render Blueprint with a private Neo4j service, Compose file, password sign-in, a services page that tests each connection, and end-to-end tests in CI.
 
 ### Next, in order
 
-1. **Calibration on more real DPRs.** The engine now runs end to end on the hackathon sample. Next: DPRs from other consultants, and officer-confirmed precision from the decision log.
-2. **Drawings.** OCR for scanned pages; title-block reading for GADs and plan-and-profile sheets; structure particulars from GAD text.
+1. **Calibration on more real DPRs.** The engine runs end to end on the hackathon sample, and officer agreement per check is now measured from the decision log. Next: DPRs from other consultants.
+2. **Drawings.** Scanned pages are read; next, title-block reading for GADs and plan-and-profile sheets, and structure particulars from GAD text.
 3. **Elevation data.** Terrain classification and gradient plausibility from a digital elevation model along the alignment.
 4. **Authoritative layers.** Replace open map data with PM GatiShakti layers (drainage, railways, forest and protected-area boundaries, utilities).
 5. **Rule pack growth.** Six-lane manual, expressway manual, hill roads, bridge codes, MoRTH circulars; each circular as a dated rule so that a DPR is checked against the rules in force on its date.
-6. **Quantity take-off.** Recompute pavement and earthwork quantities from cross-section lengths and compare with the BOQ.
+6. **Quantity take-off.** Pavement quantities are checked; next, earthwork from cross-section lengths and levels.
 7. **Rates.** Compare BOQ rates with the applicable Schedule of Rates.
 8. **Integration.** Submit and return observations through Data Lake; single sign-on; role-based access.
 

@@ -46,6 +46,16 @@ and classified road that the alignment crosses with no matching structure in the
 5. **Revision comparison.** When the consultant resubmits, the observations are sorted into resolved, still open
    and new. Officer decisions carry over.
 6. **Drafts for issue.** An Excel register and a Word letter to the consultant. Rejected observations are left out.
+   A note for approval for the officer who decides, and a site verification sheet for the engineer who checks the
+   ground findings.
+7. **The weight of an omission.** A crossing with no structure is priced at the DPR's own BOQ rates.
+8. **The consultant's replies, checked.** The returned register is read back; every reply of "complied" that the
+   checks still find in the resubmission is listed.
+9. **Indian languages.** Each finding in Hindi or nine other Indian languages, read aloud, and remarks by
+   dictation; bilingual letter and note. Translations are kept only where every number is unchanged.
+10. **Patterns across projects.** A review graph shows findings carried over without correction, checks that fail
+    across projects and consultants, and answers questions in plain words.
+11. **A log that shows tampering.** Officer decisions are hash-chained; the register records the chain's head.
 
 Every finding is marked as machine-generated and waits for the officer's decision. The tool assists the reviewer.
 It does not approve or reject a DPR.
@@ -71,8 +81,11 @@ It does not approve or reject a DPR.
 A wrong observation costs the officer time and costs the tool its credibility. So the findings are computed, not
 generated: every number in an observation is read from the document or recomputed from it. Document intelligence
 does the reading (layout analysis, table structure, header understanding, document classification). A language
-model is optional and limited to wording an observation for the letter. Its output is rejected if it contains any
-number that is not in the facts of the observation. The system runs fully without it, on an air-gapped machine.
+model is optional and limited to language: wording an observation for the letter, translating it, reading it
+aloud, taking dictation, reading scanned pages, and turning a question into a read-only graph query. Each output
+is guarded: a wording or translation is rejected if its numbers differ from the facts, a query that is not
+read-only is refused and runs in a read-only transaction, and an answer keeps only numbers from the rows. The
+system runs fully without any of it, on an air-gapped machine.
 
 ## 5. Technology stack
 
@@ -84,6 +97,9 @@ number that is not in the facts of the observation. The system runs fully withou
 | Ground data | A plain file per project; optional fetch from an Overpass server | Any source can fill the file: open map data, Survey of India, GatiShakti layers. |
 | Service | FastAPI, SQLite | One process, one file. Moves to PostgreSQL without a change of design. |
 | Workbench | React, TypeScript, Tailwind, shadcn/ui | Served by the same process. |
+| Review graph | Neo4j 2025 (Cypher), Neo4j Visualization Library | Findings, documents, checks, clauses, structures, crossings and consultants as one graph: questions across reviews and projects. A projection of the store, rebuilt at any time. |
+| Indian languages | Sarvam AI: Mayura (translation), Bulbul (speech), Saaras (dictation), Sarvam Vision (scanned pages), Sarvam-105B (wording and questions) | Made for Indian languages; every output checked for numbers. Off by default. |
+| Hosting | Docker; Render Blueprint (web service with disk, private Neo4j service) | One step to deploy; runs the same on one machine with Compose. |
 | Outputs | XLSX register, DOCX letter, JSON | The formats a project office already uses. |
 
 ## 6. Intended application

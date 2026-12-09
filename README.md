@@ -15,6 +15,19 @@ Every finding is an observation with its evidence (document, page, table, row, v
 
 ![The review workbench: corridor strip, observation list, and the cited page with the row outlined](docs/img/workbench.png)
 
+## What the officer gets
+
+| | |
+|---|---|
+| **Review** | 51 checks over every row of every table: arithmetic, the estimate's formulas, the pavement quantity take-off, agreement between volumes, the IRC and MoRTH rule pack, completeness, and the crossings of the alignment on the ground. Each finding cites the page, table, row or cell, and the workbench opens the page with the row outlined. Scanned pages are read by Sarvam Vision. |
+| **Weight** | A crossing with no structure is priced at the DPR's own rates: what it would cost as a change of scope. |
+| **Decide** | Accept, reject (with a remark) or refer each finding, typed or dictated. The decision log is hash-chained, so a later edit shows. |
+| **Resubmission** | Resolved, still open and new findings; the consultant's replies read back from the returned register, and every "complied" that the checks still find. |
+| **Issue** | Observation register (Excel), letter to the consultant, note for approval and site verification sheet (Word), each optionally bilingual. |
+| **Languages** | Every finding in Hindi or nine other Indian languages, read aloud, with numbers guarded (Sarvam AI). |
+| **Across projects** | A Neo4j review graph: findings carried over without correction, checks that fail across projects and consultants, structures traced through every list, and questions in plain words (Ask). |
+| **Trust** | Officer agreement per check from the decision log; a seeded-error benchmark; a coverage statement of what was and was not read. |
+
 ## Results on the seeded-error benchmark
 
 | Measure | Value |
@@ -99,6 +112,11 @@ With a Sarvam AI key (`SARVAM_API_KEY`), the workbench shows each observation in
 
 With Neo4j (`NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`), every review is also written as a graph of findings, documents, checks, clauses, structures, crossings and consultants. The **Insights** page shows findings carried over from one submission to the next without correction, the checks that fail across projects and for the same consultant, and the clauses relied upon most. Each review gets a **Links** tab: the review as a network, the documents that hold the findings, and a trace of every structure through the lists that name it. An **Ask** tab answers questions about the review, typed or spoken in English or an Indian language: suggested questions run fixed queries, and free questions are turned into a read-only Cypher query by Sarvam's model, with the rows shown as the answer. See [The review graph](docs/TECHNICAL.md#the-review-graph-neo4j) and [Asking the review graph](docs/TECHNICAL.md#asking-the-review-graph).
 
+| | |
+|---|---|
+| ![Links tab: the review as a network from the Neo4j graph, with documents ranked by findings and a structure traced through its lists](docs/img/links.png) | ![Insights: officer agreement, findings carried over without correction, checks that fail most often](docs/img/insights.png) |
+| Links: findings, documents, checks and structures of one review. | Insights across reviews and projects. |
+
 ## Data policy
 
 The sample DPR that NHAI provides for the hackathon must not be shared or published. **It is not in this repository**, and `.gitignore` keeps `data/` out. Everything here runs on synthetic documents written by `dharatal synth`. The demo corridor uses open map data (© OpenStreetMap contributors, ODbL) for the centre line of an existing road and the features near it.
@@ -110,11 +128,15 @@ engine/dharatal/
   ingest/      PDF, XLSX and alignment readers; table normaliser; document classifier
   extract/     tables to typed records with provenance; parameters from text
   frames.py    existing chainage and design chainage, and the conversion between them
-  checks/      arithmetic, workbook formulas, cross-document, code, completeness, ground
+  checks/      arithmetic, workbook formulas, quantity take-off, cross-document, code, completeness, ground
   geo/         alignment geometry, ground features, crossings
   packs/       editable YAML: header vocabulary, parameters, rule pack, completeness
   export/      observation register (XLSX), observation letter (DOCX)
   synth/       synthetic DPR generator with seeded errors
+  lang.py      Indian languages through Sarvam AI (translation, read-out, dictation) with a number guard
+  ocr.py       scanned pages through Sarvam Vision
+  graph.py     Neo4j review graph;  ask.py  questions to it
+  costing.py   cost of an omitted structure at the DPR's rates;  replies.py  the consultant's replies
   api/         HTTP API
   benchmark.py seeded-error benchmark
 web/           review workbench (React)
