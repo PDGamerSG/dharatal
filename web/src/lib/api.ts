@@ -438,6 +438,7 @@ export interface Services {
   language_model: { configured: boolean; provider: string | null; probe?: unknown }
   graph: GraphStatus & { probe?: unknown }
   ground: { online: boolean }
+  integration?: { configured: boolean; signed: boolean; delivered: number; failed: number; last_error: string | null; api_tokens: number }
 }
 
 export interface Health {
