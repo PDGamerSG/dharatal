@@ -21,6 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from .. import __version__, ask as asking, graph, lang, llm, ocr, replies as replying
 from ..checks.code import load_rules
 from ..export.letter import write_letter
+from ..export.site import write_site_sheet
 from ..export.note import paragraphs as note_paragraphs, write_note
 from ..export.register import write_register
 from ..extract.lexicon import load_pack
@@ -511,6 +512,19 @@ def export(rid: str, kind: str, lang_code: str = Query("en-IN", alias="lang")) -
             write_approval_note(r, path, lang_code)
             media = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             name = f"{stem}-note-for-approval{'-' + lang_code.split('-')[0] if lang_code != 'en-IN' else ''}.docx"
+        elif kind == "site-visit.docx":
+            path = os.path.join(tmp, "site.docx")
+            translate = None
+            if lang_code != "en-IN":
+                _language_or_422(lang_code)
+
+                def translate(text: str, _code: str = lang_code) -> str | None:
+                    out = _language_call(lang.translate, text, _code, store)
+                    return out["text"] if out["accepted"] else None
+
+            write_site_sheet(result, store.project(r["project_id"]), path, translate, lang.LANGUAGES.get(lang_code))
+            media = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            name = f"{stem}-site-verification{'-' + lang_code.split('-')[0] if lang_code != 'en-IN' else ''}.docx"
         elif kind == "letter.docx":
             path = os.path.join(tmp, "letter.docx")
             write_letter(result, path, translations=translations, language=lang.LANGUAGES.get(lang_code))

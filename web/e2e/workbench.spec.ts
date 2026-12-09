@@ -70,6 +70,7 @@ test("the register, the letter and the bilingual letter export", async ({ page }
   await page.goto(`/reviews/${r1}`)
   await page.getByRole("button", { name: "Export" }).click()
   await expect(page.getByRole("menuitem", { name: /Bilingual letter \(English and हिन्दी\)/ })).toBeVisible()
+  await expect(page.getByRole("menuitem", { name: "Site verification sheet (English and हिन्दी)" })).toBeVisible()
   const download = page.waitForEvent("download")
   await page.getByRole("menuitem", { name: /Observation register/ }).click()
   expect((await download).suggestedFilename()).toMatch(/observation-register\.xlsx$/)
@@ -81,6 +82,7 @@ test("the register, the letter and the bilingual letter export", async ({ page }
 
   for (const [path, type] of [
     ["note.docx?lang=hi-IN", "wordprocessingml"],
+    ["site-visit.docx?lang=hi-IN", "wordprocessingml"],
     ["letter.docx", "wordprocessingml"],
     ["letter.docx?lang=hi-IN", "wordprocessingml"],
     ["result.json", "json"],

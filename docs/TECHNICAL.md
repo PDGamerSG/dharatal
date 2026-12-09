@@ -420,6 +420,14 @@ cost is a range from the cheapest to the dearest structure that would serve (str
 minor bridge; river: minor to major bridge; railway: RUB to ROB). The observation names the BOQ item behind each
 figure, and the review states the total. Nothing is priced when the estimate has no item for the structure.
 
+### Site verification sheet
+
+Ground findings rest on open map data and must be verified on site. `site-visit.docx` (`export/site.py`) lists
+them in order of chainage for the engineer who goes there: chainage, coordinates and a map link, the feature on the
+map, the structure the DPR lists nearby, what to check, the cost if the structure is missed, and blank columns for
+what was seen and the photographs. With a second language each instruction is followed by its translation, kept
+only where every number is unchanged.
+
 ## 3. Performance and accuracy assessment
 
 ### Method
