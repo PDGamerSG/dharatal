@@ -315,7 +315,7 @@ function Workbench({ rid }: { rid: string }) {
       />
 
       <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="gap-4">
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto [scrollbar-width:none]">
           <TabsTrigger value="observations">Observations</TabsTrigger>
           <TabsTrigger value="map">Corridor map</TabsTrigger>
           <TabsTrigger value="coverage">Coverage</TabsTrigger>

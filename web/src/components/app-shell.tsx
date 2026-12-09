@@ -10,7 +10,7 @@ function TopLink({ to, children }: { to: string; children: ReactNode }) {
       to={to}
       className={({ isActive }) =>
         cn(
-          "rounded-sm px-2 py-1 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+          "shrink-0 rounded-sm px-2 py-1 text-sm whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
           isActive && "text-foreground",
         )
       }
@@ -24,8 +24,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col">
       <header className="border-b bg-sheet">
-        <div className="mx-auto flex h-13 w-full max-w-[1480px] items-center gap-6 px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <div className="mx-auto flex h-13 w-full max-w-[1480px] items-center gap-3 px-4 sm:gap-6 sm:px-6">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
             <KmStone />
             <span className="flex items-baseline gap-2">
               <span className="text-lg leading-none font-bold tracking-tight">Dharatal</span>
@@ -34,7 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </span>
             </span>
           </Link>
-          <nav aria-label="Main" className="flex items-center gap-1">
+          <nav aria-label="Main" className="-mr-4 flex min-w-0 items-center gap-1 overflow-x-auto pr-4 [scrollbar-width:none] sm:mr-0 sm:pr-0">
             <TopLink to="/">Projects</TopLink>
             <TopLink to="/insights">Insights</TopLink>
             <TopLink to="/rules">Rule pack</TopLink>
