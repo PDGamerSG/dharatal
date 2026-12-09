@@ -159,3 +159,55 @@ class Store:
 
     def put_translation(self, key: str, lang: str, source: str, text: str) -> None:
         self._run("INSERT OR REPLACE INTO translations VALUES (?,?,?,?,?)", (key, lang, source, text, now()))
+
+    # ---- officer feedback ----
+    def check_feedback(self, recent: int = 5) -> dict[str, Any]:
+        """How officers decided the findings of each check, across every project.
+
+        A rejection is an officer saying the finding does not hold, so the share of
+        accepted findings among accepted and rejected ones is the check's precision as
+        the officers see it. Recent rejection remarks show what to change in the check.
+        """
+        checks: dict[str, dict[str, Any]] = {}
+        for p in self._all("SELECT id, name FROM projects"):
+            decisions = self.decisions(p["id"])
+            if not decisions:
+                continue
+            seen: dict[str, dict[str, Any]] = {}
+            for r in self._all("SELECT result FROM reviews WHERE project_id=? AND result IS NOT NULL ORDER BY revision", (p["id"],)):
+                for o in json.loads(r["result"])["observations"]:
+                    seen[o["id"]] = o
+            for oid, d in decisions.items():
+                o = seen.get(oid)
+                if o is None or d["status"] == "pending_review":
+                    continue
+                c = checks.setdefault(o["check_id"], {"check_id": o["check_id"], "category": o["category"], "accepted": 0,
+                                                       "rejected": 0, "referred": 0, "projects": set(), "rejections": []})
+                c[d["status"]] += 1
+                c["projects"].add(p["id"])
+                if d["status"] == "rejected":
+                    c["rejections"].append({"project": p["name"], "title": o["title"], "remark": d["remark"],
+                                            "officer": d["officer"], "decided_at": d["decided_at"]})
+        out = []
+        for c in checks.values():
+            judged = c["accepted"] + c["rejected"]
+            precision = c["accepted"] / judged if judged else None
+            c["rejections"].sort(key=lambda x: x["decided_at"], reverse=True)
+            out.append({
+                **{k: c[k] for k in ("check_id", "category", "accepted", "rejected", "referred")},
+                "decided": judged + c["referred"],
+                "projects": len(c["projects"]),
+                "precision": None if precision is None else round(precision, 3),
+                "needs_attention": precision is not None and judged >= 3 and precision < 0.5,
+                "recent_rejections": c["rejections"][:recent],
+            })
+        out.sort(key=lambda c: (c["precision"] if c["precision"] is not None else 2, -c["decided"]))
+        accepted = sum(c["accepted"] for c in out)
+        rejected = sum(c["rejected"] for c in out)
+        return {
+            "checks": out,
+            "accepted": accepted,
+            "rejected": rejected,
+            "referred": sum(c["referred"] for c in out),
+            "precision": round(accepted / (accepted + rejected), 3) if accepted + rejected else None,
+        }
