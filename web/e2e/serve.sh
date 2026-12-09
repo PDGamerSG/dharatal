@@ -13,7 +13,7 @@ mkdir -p "$WORK"
 find "$WORK" -mindepth 1 -maxdepth 1 -exec rm -r {} +
 "$PY/dharatal" synth "$WORK/upload" >/dev/null
 # A scanned annexure (an image, no text layer) for the OCR path.
-"$PY/python" -c "import sys; sys.path.insert(0, '$ROOT/engine'); from tests.test_ocr import _scanned_pdf; _scanned_pdf(sys.argv[1])" "$WORK/upload/Annexure 7 scanned.pdf"
+"$PY/python" "$HERE/scan_pdf.py" "$WORK/upload/Annexure 7 scanned.pdf"
 
 "$PY/python" "$ROOT/engine/tests/sarvam_stub.py" "$STUB_PORT" &
 STUB=$!
