@@ -1,4 +1,5 @@
-import { readdirSync } from "node:fs"
+import { execFileSync } from "node:child_process"
+import { readdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 import { expect, test, type Page } from "@playwright/test"
@@ -121,6 +122,25 @@ test("the coverage tab shows the quantity take-off", async ({ page }) => {
   const table = page.getByTestId("takeoff")
   await expect(table.getByRole("row")).toHaveCount(5)
   await expect(table.getByText("Bituminous Concrete (BC)")).toBeVisible()
+})
+
+test("the consultant's returned register is checked against the resubmission", async ({ page }) => {
+  const diff = await (await page.request.get(`/api/reviews/${r2}/compare/${r1}`)).json()
+  const claims = { [diff.resolved[0].id]: "Complied", [diff.persisting[0].id]: "Complied", [diff.persisting[1].id]: "Not agreed" }
+  const work = join(import.meta.dirname, ".work")
+  writeFileSync(join(work, "register.xlsx"), await (await page.request.get(`/api/reviews/${r1}/export/register.xlsx`)).body())
+  const python = process.env.DHARATAL_PY ? join(process.env.DHARATAL_PY, "python") : join(import.meta.dirname, "../../engine/.venv/bin/python")
+  execFileSync(python, [join(import.meta.dirname, "fill_replies.py"), join(work, "register.xlsx"), join(work, "returned.xlsx"), JSON.stringify(claims)])
+
+  await page.goto(`/reviews/${r1}`)
+  await page.getByLabel("Consultant's returned register").setInputFiles(join(work, "returned.xlsx"))
+  await expect(page.getByText("3 replies imported")).toBeVisible()
+
+  await page.goto(`/reviews/${r2}?tab=changes`)
+  const check = page.getByTestId("compliance")
+  await expect(check.getByText("1 claimed complied but found again.")).toBeVisible()
+  await expect(check.getByRole("heading", { name: "1 not agreed, found again" })).toBeVisible()
+  await expect(check.getByRole("heading", { name: "1 claim borne out" })).toBeVisible()
 })
 
 test("a new project takes an upload and reviews it", async ({ page }) => {

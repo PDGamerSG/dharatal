@@ -89,8 +89,8 @@ def write_register(result: dict[str, Any], path: str) -> None:
         ws,
         ["No", "Id", "Severity", "Category", "Check", "Chainage", "Observation", "Detail", "Evidence",
          "Requirement relied upon", "Requirement text", "Clause status", "Suggested compliance action",
-         "Confidence", "Officer decision", "Officer remarks", "Consultant's reply"],
-        [5, 14, 10, 15, 9, 11, 48, 60, 70, 34, 50, 14, 50, 11, 16, 30, 30],
+         "Confidence", "Officer decision", "Officer remarks", "Consultant's reply", "Consultant's position"],
+        [5, 14, 10, 15, 9, 11, 48, 60, 70, 34, 50, 14, 50, 11, 16, 30, 40, 18],
     )
     for n, o in enumerate(result["observations"], start=1):
         ws.append(
@@ -112,6 +112,7 @@ def write_register(result: dict[str, Any], path: str) -> None:
                 o.get("status", "pending_review").replace("_", " "),
                 o.get("remark", ""),
                 "",
+                "",
             ]
         )
         row = ws.max_row
@@ -122,7 +123,10 @@ def write_register(result: dict[str, Any], path: str) -> None:
         dv = DataValidation(type="list", formula1='"pending review,accepted,rejected,referred"', allow_blank=True)
         ws.add_data_validation(dv)
         dv.add(f"O2:O{ws.max_row}")
-    ws.auto_filter.ref = f"A1:Q{ws.max_row}"
+        positions = DataValidation(type="list", formula1='"Complied,Partly complied,Not agreed,Clarified"', allow_blank=True)
+        ws.add_data_validation(positions)
+        positions.add(f"R2:R{ws.max_row}")
+    ws.auto_filter.ref = f"A1:R{ws.max_row}"
 
     ws = wb.create_sheet("Checks run")
     _header(ws, ["Check", "What it verifies", "Category", "Items examined", "Observations", "Not run because"], [10, 70, 16, 15, 14, 60])

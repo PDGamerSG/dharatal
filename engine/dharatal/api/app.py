@@ -18,7 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from .. import __version__, ask as asking, graph, lang, llm
+from .. import __version__, ask as asking, graph, lang, llm, replies as replying
 from ..checks.code import load_rules
 from ..export.letter import write_letter
 from ..export.register import write_register
@@ -339,6 +339,46 @@ def compare(rid: str, other: str) -> dict[str, Any]:
         "persisting": [brief(o) for i, o in b.items() if i in a],
         "new": [brief(o) for i, o in b.items() if i not in a],
     }
+
+
+@app.post("/api/reviews/{rid}/replies")
+async def upload_replies(rid: str, file: UploadFile = File(...)) -> dict[str, Any]:
+    """The consultant's returned register: replies and positions to the observations of this review."""
+    r = _review_or_404(rid)
+    if "result" not in r:
+        raise HTTPException(409, "Review is not complete")
+    if not (file.filename or "").lower().endswith((".xlsx", ".xlsm")):
+        raise HTTPException(422, "Upload the observation register as an Excel workbook (.xlsx)")
+    with tempfile.NamedTemporaryFile(suffix=".xlsx", delete=False) as tmp:
+        shutil.copyfileobj(file.file, tmp)
+    try:
+        found = replying.read_replies(tmp.name)
+    except replying.ReplyError as exc:
+        raise HTTPException(422, str(exc))
+    finally:
+        os.unlink(tmp.name)
+    known = {o["id"] for o in r["result"]["observations"]}
+    kept = [x for x in found if x["observation_id"] in known]
+    if not kept:
+        raise HTTPException(422, "No reply in the file matches an observation of this review. Use the register exported from it.")
+    store.save_replies(r["project_id"], rid, kept)
+    by: dict[str, int] = {}
+    for x in kept:
+        by[x["position"]] = by.get(x["position"], 0) + 1
+    return {"imported": len(kept), "unknown": len(found) - len(kept), "by_position": by}
+
+
+@app.get("/api/reviews/{rid}/compliance/{earlier}")
+def compliance(rid: str, earlier: str) -> dict[str, Any]:
+    """Whether the replies to the earlier review are borne out by this one."""
+    new, old = _review_or_404(rid), _review_or_404(earlier)
+    if "result" not in new or "result" not in old:
+        raise HTTPException(409, "Both reviews must be complete")
+    if new["project_id"] != old["project_id"] or old["revision"] >= new["revision"]:
+        raise HTTPException(422, "Compare a review with an earlier review of the same project")
+    out = replying.compliance(old["result"], new["result"], store.replies(earlier))
+    return {"from": {"id": old["id"], "revision": old["revision"], "label": old["label"]},
+            "to": {"id": new["id"], "revision": new["revision"], "label": new["label"]}, **out}
 
 
 @app.get("/api/reviews/{rid}/pages/{doc_id}/{page}.png")

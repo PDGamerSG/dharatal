@@ -352,6 +352,24 @@ three or more decisions and agreement under one half is marked **Needs attention
 rejection remarks, so that the rule, the tolerance or the header vocabulary can be changed where it misfires.
 The Insights page lists all checks; the Rule pack page shows the counts under each rule.
 
+### The consultant's replies
+
+The observation register has two columns for the consultant: the reply, and the position taken (Complied, Partly
+complied, Not agreed, Clarified; a list in the cell). The consultant returns the register with the resubmission.
+**Import replies** on the earlier review reads it back by observation identifier (`replies.py`; common wordings
+such as "Partially complied" or "Noted" are understood). The reply then shows on the observation in every later
+review, and the **Changes** tab of the resubmission checks each claim against what the checks found:
+
+| Reply | Found again | Outcome |
+|---|---|---|
+| Complied | Yes | **Claimed complied, found again**: the claim is not borne out |
+| Complied or partly complied | No | Claim borne out |
+| Partly complied | Yes | Partly complied, found again |
+| Not agreed or clarified | Yes | Not agreed, found again: the officer decides |
+| None | Yes | No reply, found again |
+
+Because an observation keeps its identifier from one submission to the next, this needs no matching by text.
+
 ## 3. Performance and accuracy assessment
 
 ### Method
