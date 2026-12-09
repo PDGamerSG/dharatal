@@ -3,8 +3,8 @@
   "name": "dharatal",
   "version": "0.1.0"
  },
- "generated_at": "2026-12-09T22:49:43Z",
- "duration_s": 0.51,
+ "generated_at": "2026-12-09T23:16:59Z",
+ "duration_s": 0.49,
  "project": {
   "nh_number": "753B",
   "nh_mentions": {
@@ -165,7 +165,7 @@
    "kind": "cost_estimate",
    "kind_label": "Cost Estimate / BOQ",
    "format": "xlsx",
-   "sha256": "61c9de97e09d5c1357fbbb11ed2b004bb7524994cc0dc5ba4fd21f4ef90bf93b",
+   "sha256": "247c312f17aaa5d887f5cad113ab95da612739461b1b97737609d890d06efb50",
    "pages": 3,
    "sheets": [
     "Abstract",
@@ -191,7 +191,7 @@
    "kind": "curve_report",
    "kind_label": "Alignment / Curve Report",
    "format": "xlsx",
-   "sha256": "7f8db1dbaab2b24cd71f827a22361a7ebe7fdba53118718f6b15972ed3b1de68",
+   "sha256": "67d19ec94e3ade5235e1a7b55380c739b43f3728e25aed631744978f65b18ce4",
    "pages": 2,
    "sheets": [
     "Horizontal Curves",
@@ -215,7 +215,7 @@
    "kind": "main_report",
    "kind_label": "Main Report",
    "format": "pdf",
-   "sha256": "f996ea4370b8992c64f943dcca68a173269c1966979d5aacb0277a3f741cf977",
+   "sha256": "8971e4b66d0faee61aa06b72f3be507f2c214b1db3fd787d1d9d8487f02c959b",
    "pages": 4,
    "sheets": [],
    "tables": 6,
@@ -256,7 +256,7 @@
    "kind": "schedule_a",
    "kind_label": "Schedule A (Site of the Project)",
    "format": "pdf",
-   "sha256": "78f20dc8423f86cc904f4c08bb3c8c90ce8cf3c5db41b166fd57559d7eb35388",
+   "sha256": "6695780790aada2ff22d8d80f80fd057adc92b25d18e6550ce04852de1dc5cf5",
    "pages": 1,
    "sheets": [],
    "tables": 1,
@@ -283,7 +283,7 @@
    "kind": "schedule_b",
    "kind_label": "Schedule B (Development of the Project Highway)",
    "format": "pdf",
-   "sha256": "a4724a8e038108c088ec69c6fd1f082e1bcc305bf838af5219d4ef38bba8f0d6",
+   "sha256": "d8b894c049b1599a359e67f2ca4ddb1cc26e6817ffaeec2d2f8eca0b13334570",
    "pages": 3,
    "sheets": [],
    "tables": 8,
@@ -322,7 +322,7 @@
    "kind": "schedule_c",
    "kind_label": "Schedule C (Project Facilities)",
    "format": "pdf",
-   "sha256": "103d722f9b0e32561f1326135b188445e77232535ad91fc542890547f56edeaa",
+   "sha256": "63bf5bbb4be2f8ef7e64407b0f3b4abc5cb011c512b7c092905a61b4671d4850",
    "pages": 1,
    "sheets": [],
    "tables": 1,
@@ -349,7 +349,7 @@
    "kind": "schedule_d",
    "kind_label": "Schedule D (Specifications and Standards)",
    "format": "pdf",
-   "sha256": "a7376603749e711c1db5ea316fa85bd90ccd58b77b88a9ef41e25004b631dc22",
+   "sha256": "cafeb81ef3d1395ef23151f957f99d26f97e97ef6769b07c0b2478156ed83159",
    "pages": 1,
    "sheets": [],
    "tables": 0,
@@ -407,6 +407,11 @@
    "ground": 3,
    "arithmetic": 10,
    "completeness": 3
+  },
+  "omission_cost": {
+   "crossings": 2,
+   "low": 66127500,
+   "high": 270142500
   }
  },
  "observations": [
@@ -456,7 +461,8 @@
    "confidence": 0.95,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "fe4202f1261a",
@@ -499,7 +505,8 @@
    "confidence": 0.95,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "89ebacfbd2b4",
@@ -566,7 +573,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "f3e7c1cb3ec9",
@@ -574,7 +582,7 @@
    "category": "ground",
    "severity": "critical",
    "title": "No cross-drainage structure within 150 m of the river crossing at 51+307.60 (unnamed river)",
-   "detail": "Open map data shows the river 'unnamed river' crossing the submitted alignment at 51+307.60. The nearest bridge or culvert in the structure lists is 492.40 m away, at 51+800. A watercourse without a structure blocks drainage and damages the embankment.",
+   "detail": "Open map data shows the river 'unnamed river' crossing the submitted alignment at 51+307.60. The nearest bridge or culvert in the structure lists is 492.40 m away, at 51+800. A watercourse without a structure blocks drainage and damages the embankment. At the DPR's own rates the structure costs about \u20b9 6.46 crore as a minor bridge to \u20b9 20.55 crore as a major bridge; found during construction it becomes a change of scope.",
    "evidence": [
     {
      "label": "Watercourse on the ground",
@@ -633,7 +641,35 @@
    "confidence": 0.7,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": {
+    "low": 64642500,
+    "high": 205500000,
+    "options": [
+     {
+      "structure": "minor bridge",
+      "cost": 64642500.0,
+      "item": "Minor bridges, superstructure and substructure, complete",
+      "rate": 61200.0,
+      "unit": "sqm",
+      "how": "4,225 sqm for 4 minor bridges listed, 1,056.2 sqm each, at 61,200 per sqm",
+      "doc_name": "Cost Estimate and BOQ.xlsx",
+      "sheet": "BOQ",
+      "page": null
+     },
+     {
+      "structure": "major bridge",
+      "cost": 205500000.0,
+      "item": "Major bridges, superstructure and substructure, complete",
+      "rate": 68500.0,
+      "unit": "sqm",
+      "how": "6,000 sqm for 2 major bridges listed, 3,000 sqm each, at 68,500 per sqm",
+      "doc_name": "Cost Estimate and BOQ.xlsx",
+      "sheet": "BOQ",
+      "page": null
+     }
+    ]
+   }
   },
   {
    "id": "73ed3a6072b5",
@@ -729,7 +765,8 @@
    "confidence": 0.75,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "18998bd98414",
@@ -820,7 +857,8 @@
    "confidence": 0.95,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "1a436d60d05e",
@@ -892,7 +930,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "80b9f3a3f31f",
@@ -964,7 +1003,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "851962ffcf29",
@@ -1026,7 +1066,8 @@
    "confidence": 0.95,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "c790451ad30a",
@@ -1034,7 +1075,7 @@
    "category": "ground",
    "severity": "major",
    "title": "No cross-drainage structure within 100 m of the stream crossing at 10+181.30 (unnamed stream)",
-   "detail": "Open map data shows the stream 'unnamed stream' crossing the submitted alignment at 10+181.30. The nearest bridge or culvert in the structure lists is 818.70 m away, at 11+000. A watercourse without a structure blocks drainage and damages the embankment.",
+   "detail": "Open map data shows the stream 'unnamed stream' crossing the submitted alignment at 10+181.30. The nearest bridge or culvert in the structure lists is 818.70 m away, at 11+000. A watercourse without a structure blocks drainage and damages the embankment. At the DPR's own rates the structure costs about \u20b9 0.15 crore as a pipe culvert to \u20b9 6.46 crore as a minor bridge; found during construction it becomes a change of scope.",
    "evidence": [
     {
      "label": "Watercourse on the ground",
@@ -1093,7 +1134,35 @@
    "confidence": 0.6,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": {
+    "low": 1485000,
+    "high": 64642500,
+    "options": [
+     {
+      "structure": "pipe culvert",
+      "cost": 1485000.0,
+      "item": "Pipe culverts, NP4 pipe of 1.2 m diameter, complete",
+      "rate": 1485000.0,
+      "unit": "nos",
+      "how": "rate per number 1,485,000",
+      "doc_name": "Cost Estimate and BOQ.xlsx",
+      "sheet": "BOQ",
+      "page": null
+     },
+     {
+      "structure": "minor bridge",
+      "cost": 64642500.0,
+      "item": "Minor bridges, superstructure and substructure, complete",
+      "rate": 61200.0,
+      "unit": "sqm",
+      "how": "4,225 sqm for 4 minor bridges listed, 1,056.2 sqm each, at 61,200 per sqm",
+      "doc_name": "Cost Estimate and BOQ.xlsx",
+      "sheet": "BOQ",
+      "page": null
+     }
+    ]
+   }
   },
   {
    "id": "ac0e6770c04d",
@@ -1165,7 +1234,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "f7122f3737e0",
@@ -1232,7 +1302,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "af724d62db07",
@@ -1304,7 +1375,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "9fec27a09446",
@@ -1371,7 +1443,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "26bbc0bd4c82",
@@ -1467,7 +1540,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "7c2ebdc30d15",
@@ -1534,7 +1608,8 @@
    "confidence": 0.65,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "3f5c8ac48bd1",
@@ -1577,7 +1652,8 @@
    "confidence": 0.95,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "67280da7967e",
@@ -1644,7 +1720,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "8eedfcc52ead",
@@ -1706,7 +1783,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "970781a41cf6",
@@ -1749,7 +1827,8 @@
    "confidence": 0.95,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "2c3053e8ed11",
@@ -1859,7 +1938,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "3dbd0177e2e1",
@@ -1931,7 +2011,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "268ee9700b52",
@@ -2012,7 +2093,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "dbb359ca7509",
@@ -2093,7 +2175,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "6e30f6031c23",
@@ -2155,7 +2238,8 @@
    "confidence": 0.8,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "54b07845148b",
@@ -2198,7 +2282,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "fe6f7ae4efe7",
@@ -2241,7 +2326,8 @@
    "confidence": 0.9,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "19873eaf639d",
@@ -2289,7 +2375,8 @@
    "confidence": 0.95,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "6870dde2a0fb",
@@ -2356,7 +2443,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "e9d4458acb25",
@@ -2452,7 +2540,8 @@
    "confidence": 0.75,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "2fd551c70ece",
@@ -2548,7 +2637,8 @@
    "confidence": 0.9,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "63282cff8ad8",
@@ -2620,7 +2710,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "ce2f94c34fae",
@@ -2692,7 +2783,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "3be2cda80c14",
@@ -2764,7 +2856,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "6ab15144c1fc",
@@ -2836,7 +2929,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "88e6292248a3",
@@ -2908,7 +3002,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "0bc508f490c0",
@@ -2980,7 +3075,8 @@
    "confidence": 0.8,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "3a8dc617ea5a",
@@ -3023,7 +3119,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "df8a3ec08aa4",
@@ -3085,7 +3182,8 @@
    "confidence": 0.9,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "e8031a50cc66",
@@ -3147,7 +3245,8 @@
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "0b72b539957b",
@@ -3243,7 +3342,8 @@
    "confidence": 0.6,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "e4404a693edb",
@@ -3339,7 +3439,8 @@
    "confidence": 0.6,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "b6a4a1baf1be",
@@ -3435,7 +3536,8 @@
    "confidence": 0.6,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   },
   {
    "id": "8314bc4250e8",
@@ -3478,7 +3580,8 @@
    "confidence": 0.5,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
+   "wording": null,
+   "cost": null
   }
  ],
  "checks": [

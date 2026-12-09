@@ -21,6 +21,7 @@ test("the demo project loads two reviewed submissions", async ({ page }) => {
   await page.getByRole("button", { name: "Load demo project" }).first().click()
   await expect(page).toHaveURL(/\/reviews\/[a-f0-9]+/, { timeout: 60_000 })
   await expect(page.getByText(/44 observations: 5 critical, 30 major, 8 minor, 1 advisory/)).toBeVisible()
+  await expect(page.getByText(/2 crossings without a structure would cost ₹ [\d.,]+ crore to ₹ [\d.,]+ crore at the DPR's own rates/)).toBeVisible()
 
   const projects = await (await page.request.get("/api/projects")).json()
   const reviews = projects[0].reviews

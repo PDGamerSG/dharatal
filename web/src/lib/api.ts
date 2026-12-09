@@ -52,6 +52,13 @@ export interface Observation {
   officer?: string
   decided_at?: string
   reply?: ConsultantReply
+  cost?: OmissionCost | null
+}
+
+export interface OmissionCost {
+  low: number
+  high: number
+  options: { structure: string; cost: number; item: string; rate: number; unit: string; how: string; doc_name: string }[]
 }
 
 export type ReplyPosition = "complied" | "partly_complied" | "not_agreed" | "clarified"
@@ -204,6 +211,7 @@ export interface ReviewResult {
     total: number
     by_severity: Partial<Record<Severity, number>>
     by_category: Partial<Record<Category, number>>
+    omission_cost?: { crossings: number; low: number; high: number } | null
   }
   observations: Observation[]
   checks: CheckRun[]

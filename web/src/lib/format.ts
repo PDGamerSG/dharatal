@@ -62,3 +62,8 @@ export function titleCase(value: string): string {
   const text = value.replace(/_/g, " ")
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
+
+/** Rupees in crore, as estimates are read in India. */
+export function crore(value: number): string {
+  return `₹ ${(value / 1e7).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} crore`
+}
