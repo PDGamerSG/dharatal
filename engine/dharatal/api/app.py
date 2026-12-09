@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import hmac
 import os
 import re
 import shutil
@@ -11,7 +13,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from fastapi import Body, FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -40,6 +42,23 @@ app.add_middleware(
     allow_headers=["*"],
 )
 store = Store(DATA_DIR)
+
+
+@app.middleware("http")
+async def password_gate(request: Request, call_next):
+    """With DHARATAL_PASSWORD set, every page and call except the health check asks for it (HTTP Basic)."""
+    password = os.environ.get("DHARATAL_PASSWORD")
+    if not password or request.url.path == "/api/health":
+        return await call_next(request)
+    header = request.headers.get("authorization", "")
+    if header.lower().startswith("basic "):
+        try:
+            _, _, given = base64.b64decode(header[6:]).decode("utf-8").partition(":")
+        except Exception:
+            given = ""
+        if hmac.compare_digest(given.encode(), password.encode()):
+            return await call_next(request)
+    return Response("Sign in to Dharatal.", status_code=401, headers={"WWW-Authenticate": 'Basic realm="Dharatal", charset="UTF-8"'})
 _SAFE = re.compile(r"[^A-Za-z0-9 ._()&+\-]")
 
 
@@ -255,7 +274,7 @@ def demo() -> dict[str, Any]:
     """A synthetic DPR with seeded errors, and a resubmission in which some are corrected."""
     p = store.create_project(
         "Demo: synthetic DPR on the open-map centre line of NH-753B",
-        {"nh_number": "753B", "lanes": 4, "terrain": "plain_rolling"},
+        {"nh_number": "753B", "lanes": 4, "terrain": "plain_rolling", "consultant": "Demo Consultants (synthetic)"},
     )
     first = store.create_review(p["id"], "R1: first submission (synthetic, seeded errors)")
     generate(first["folder"], seeded=True)
@@ -441,6 +460,23 @@ def structure_trace(rid: str, entity_id: str) -> dict[str, Any]:
 @app.get("/api/rules")
 def rules() -> dict[str, Any]:
     return {"rules": load_rules(), "completeness": load_pack("completeness_nh_dpr.yaml")}
+
+
+@app.on_event("startup")
+def prepare() -> None:
+    """On a fresh server: load the demo project if asked to, and fill an empty graph from the store."""
+
+    def work() -> None:
+        if os.environ.get("DHARATAL_DEMO_ON_START") == "1" and not store.projects():
+            demo()
+        if graph.configured():
+            try:
+                if graph.status().get("reviews") == 0 and any(r["status"] == "done" for p in store.projects() for r in p["reviews"]):
+                    graph_sync()
+            except Exception as exc:
+                _graph_state["last_error"] = f"{type(exc).__name__}: {exc}"[:300]
+
+    threading.Thread(target=work, daemon=True).start()
 
 
 if os.path.isdir(WEB_DIR):

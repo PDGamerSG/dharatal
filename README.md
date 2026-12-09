@@ -73,6 +73,10 @@ The demo loads a synthetic DPR with 30 planted errors (R1) and a resubmission th
 
 For work on the workbench, run `npm run dev` in `web/`. The dev server proxies `/api` to port 8000.
 
+## Deployment
+
+`render.yaml` deploys the workbench and a private Neo4j service on Render; `docker compose up --build` runs the same pair on one machine. See [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Reviewing a real submission
 
 Put the files of the submission in one folder (PDF, XLSX, KML or KMZ; sub-folders are read) and run `dharatal review <folder>`, or upload them in the workbench. A zip of the files can be uploaded as it is.
@@ -116,6 +120,7 @@ samples/       sample outputs from the synthetic package
 - [Technical documentation](docs/TECHNICAL.md): architecture, validation logic, accuracy assessment, limitations, further development.
 - [Benchmark](docs/BENCHMARK.md): the seeded errors and what each one raised.
 - [Sample outputs](samples/README.md): observation register, observation letter and the full result for the synthetic package.
+- [Deployment](docs/DEPLOY.md): Render Blueprint, Compose, settings.
 - [Research notes](docs/RESEARCH.md): the problem statement, past hackathons, other entries, NHAI's systems.
 - [Product plan](docs/PRODUCT_PLAN.md): users, scope, integrations, roadmap, risks.
 

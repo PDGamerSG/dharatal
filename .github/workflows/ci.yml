@@ -54,3 +54,18 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the service image
+        run: docker build -t dharatal:ci .
+      - name: Build the graph image
+        run: docker build -t dharatal-neo4j:ci deploy/neo4j
+      - name: Start the image and check health
+        run: |
+          docker run -d --name app -p 10000:10000 dharatal:ci
+          for i in $(seq 1 30); do curl -sf localhost:10000/api/health && exit 0; sleep 2; done
+          docker logs app
+          exit 1

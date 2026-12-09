@@ -1,0 +1,38 @@
+# Local stand-in for the Render Blueprint: the workbench and its Neo4j review graph.
+#   docker compose up --build      then open http://localhost:8000
+# Put SARVAM_API_KEY (and DHARATAL_PASSWORD if you want a sign-in) in .env first.
+
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:10000"
+    environment:
+      DHARATAL_DEMO_ON_START: "1"
+      NEO4J_HOST: neo4j
+      NEO4J_USERNAME: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-dharatal-local}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      DHARATAL_PASSWORD: ${DHARATAL_PASSWORD:-}
+    volumes:
+      - app-data:/var/data
+    depends_on:
+      neo4j:
+        condition: service_healthy
+
+  neo4j:
+    build: deploy/neo4j
+    environment:
+      GRAPH_PASSWORD: ${NEO4J_PASSWORD:-dharatal-local}
+      NEO4J_server_memory_heap_max__size: 1G
+    volumes:
+      - neo4j-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$$GRAPH_PASSWORD\" 'RETURN 1'"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+volumes:
+  app-data:
+  neo4j-data:
