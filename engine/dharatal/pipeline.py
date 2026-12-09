@@ -10,7 +10,7 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from typing import Any, Callable
 
-from . import __version__
+from . import __version__, ocr
 from .checks import arithmetic, code, completeness, crossdoc, ground, quantity, workbook
 from .checks.base import DEFAULT_TOLERANCES, ReviewContext
 from .extract.narrative import infer_context, records_from_text
@@ -19,7 +19,7 @@ from .frames import resolve_frames
 from .geo.alignment import Alignment, calibrate, read_alignment, read_chainage_labels
 from .geo.ground import GroundLayer, fetch_overpass
 from .ingest import list_files, read_document
-from .ingest.classify import DOC_KINDS
+from .ingest.classify import DOC_KINDS, classify
 from .models import SEVERITIES, Document, Record
 
 CHECK_GROUPS = [arithmetic.ALL, workbook.ALL, quantity.ALL, crossdoc.ALL, code.ALL, completeness.ALL, ground.ALL]
@@ -69,6 +69,14 @@ def run_review(
     for i, path in enumerate(files):
         say(f"Reading {os.path.basename(path)}", 0.05 + 0.55 * i / max(1, len(files)))
         docs.append(read_document(path, f"d{i + 1:02d}"))
+
+    ocr_info = None
+    if ocr.configured():
+        say("Reading scanned pages", 0.6)
+        ocr_info = ocr.read_scanned_pages(docs, lambda message: say(message, 0.6))
+        for doc in docs:
+            if doc.meta.get("ocr_pages") and doc.kind in ("unknown", "other"):
+                doc.kind = classify(doc)
 
     # Ids follow what a document is, not the order of the files, so that an
     # observation keeps its id when the consultant renames a file.
@@ -208,6 +216,8 @@ def run_review(
             "checks_run": sum(1 for r in ctx.runs if not r.skipped_reason),
             "checks_skipped": sum(1 for r in ctx.runs if r.skipped_reason),
             "items_examined": sum(r.examined for r in ctx.runs),
+            "pdf_pages_ocr": sum(len(d.meta.get("ocr_pages", [])) for d in docs),
+            "ocr": ocr_info,
         },
         "summary": {
             "total": len(ctx.observations),

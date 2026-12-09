@@ -15,7 +15,10 @@ import re
 import sys
 import wave
 
-from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
+import zipfile
+
+from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi.responses import Response
 
 app = FastAPI()
 calls: list[str] = []
@@ -102,6 +105,52 @@ def chat(body: dict, authorization: str | None = Header(None)) -> dict:
         return _reply(f"The graph returned {n} rows for this question.")
     title = facts.splitlines()[0].removeprefix("Finding: ")
     return {"choices": [{"message": {"content": f"<think>planning</think>It is observed that: {title}"}}]}
+
+
+# A scanned annexure as Sarvam Vision would return it: a heading, a sentence and a pipe table.
+OCR_MARKDOWN = """## Annexure 7: Scanned list of minor bridges
+
+The design speed adopted for the project highway is 80 km/h.
+
+**Table 7.1: Minor bridges (scanned)**
+
+| S. No. | Design Chainage (km) | Type of Structure | Span Arrangement (m) | Total Length (m) |
+|---|---|---|---|---|
+| 1 | 1+550 | Minor Bridge | 3 x 25.0 | 75.0 |
+| 2 | 9+990 | Minor Bridge | 2 x 15.0 | 30.0 |
+"""
+jobs: dict[str, int] = {}
+
+
+@app.post("/doc-ai/v1/job/parse")
+async def ocr_parse(file: UploadFile = File(...), language: str = Form(...), output_format: str = Form(...),
+                    api_subscription_key: str | None = Header(None)) -> dict:
+    _check(api_subscription_key)
+    calls.append("ocr")
+    job = f"job{len(jobs) + 1}"
+    jobs[job] = len(await file.read())
+    return {"job_id": job, "status": "pending"}
+
+
+@app.get("/doc-ai/v1/job/{job}/status")
+def ocr_status(job: str, api_subscription_key: str | None = Header(None)) -> dict:
+    _check(api_subscription_key)
+    return {"job_id": job, "status": "completed", "usage": {"pages_total": 1, "pages_processed": 1}}
+
+
+@app.get("/doc-ai/v1/job/{job}/download-url")
+def ocr_download_url(job: str, request: Request, api_subscription_key: str | None = Header(None)) -> dict:
+    _check(api_subscription_key)
+    return {"method": "GET", "url": str(request.base_url) + f"files/{job}.zip", "expires_at": "", "headers": {}}
+
+
+@app.get("/files/{job}.zip")
+def ocr_file(job: str) -> Response:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("document.md", OCR_MARKDOWN)
+        zf.writestr("manifest.json", "{}")
+    return Response(buf.getvalue(), media_type="application/zip")
 
 
 if __name__ == "__main__":

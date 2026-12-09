@@ -3,10 +3,31 @@ import { CheckIcon, MinusIcon, XIcon } from "lucide-react"
 
 import { SeverityBadge } from "@/components/marks"
 import { Badge } from "@/components/ui/badge"
-import { type ChartConfig, ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import type { ReviewResult } from "@/lib/api"
-import { CATEGORIES, CATEGORY_HINT, CATEGORY_LABEL, SEVERITIES, SEVERITY_LABEL, titleCase } from "@/lib/format"
+import {
+  CATEGORIES,
+  CATEGORY_HINT,
+  CATEGORY_LABEL,
+  SEVERITIES,
+  SEVERITY_LABEL,
+  titleCase,
+} from "@/lib/format"
 
 const chartConfig = {
   critical: { label: SEVERITY_LABEL.critical, color: "var(--critical)" },
@@ -15,7 +36,15 @@ const chartConfig = {
   advisory: { label: SEVERITY_LABEL.advisory, color: "var(--advisory)" },
 } satisfies ChartConfig
 
-function Section({ title, lead, children }: { title: string; lead: string; children: React.ReactNode }) {
+function Section({
+  title,
+  lead,
+  children,
+}: {
+  title: string
+  lead: string
+  children: React.ReactNode
+}) {
   return (
     <section className="flex flex-col gap-3">
       <div className="flex max-w-3xl flex-col gap-1">
@@ -31,9 +60,13 @@ function Section({ title, lead, children }: { title: string; lead: string; child
 export function Coverage({ result }: { result: ReviewResult }) {
   const c = result.coverage
   const data = CATEGORIES.map((category) => {
-    const row: Record<string, string | number> = { category: CATEGORY_LABEL[category] }
+    const row: Record<string, string | number> = {
+      category: CATEGORY_LABEL[category],
+    }
     for (const severity of SEVERITIES) {
-      row[severity] = result.observations.filter((o) => o.category === category && o.severity === severity).length
+      row[severity] = result.observations.filter(
+        (o) => o.category === category && o.severity === severity
+      ).length
     }
     return row
   })
@@ -46,15 +79,40 @@ export function Coverage({ result }: { result: ReviewResult }) {
         lead="Each observation belongs to one kind of check. Ground checks need the alignment; code checks need the rule pack."
       >
         <div className="rounded-lg border bg-sheet p-4">
-          <ChartContainer config={chartConfig} className="aspect-auto h-64 w-full">
-            <BarChart accessibilityLayer data={data} layout="vertical" margin={{ left: 12, right: 12 }}>
+          <ChartContainer
+            config={chartConfig}
+            className="aspect-auto h-64 w-full"
+          >
+            <BarChart
+              accessibilityLayer
+              data={data}
+              layout="vertical"
+              margin={{ left: 12, right: 12 }}
+            >
               <CartesianGrid horizontal={false} />
-              <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} />
-              <YAxis type="category" dataKey="category" tickLine={false} axisLine={false} width={120} />
+              <XAxis
+                type="number"
+                allowDecimals={false}
+                tickLine={false}
+                axisLine={false}
+              />
+              <YAxis
+                type="category"
+                dataKey="category"
+                tickLine={false}
+                axisLine={false}
+                width={120}
+              />
               <ChartTooltip content={<ChartTooltipContent />} />
               <ChartLegend content={<ChartLegendContent />} />
               {SEVERITIES.map((severity) => (
-                <Bar key={severity} dataKey={severity} stackId="a" fill={`var(--color-${severity})`} isAnimationActive={false} />
+                <Bar
+                  key={severity}
+                  dataKey={severity}
+                  stackId="a"
+                  fill={`var(--color-${severity})`}
+                  isAnimationActive={false}
+                />
               ))}
             </BarChart>
           </ChartContainer>
@@ -63,7 +121,7 @@ export function Coverage({ result }: { result: ReviewResult }) {
 
       <Section
         title="What was read"
-        lead={`${c.pdf_pages_read} of ${c.pdf_pages} PDF pages and ${c.sheets} sheets were read in ${c.files} files. ${c.tables_understood} of ${c.tables} tables were understood and gave ${c.records.toLocaleString("en-IN")} records. ${unread > 0 ? `${unread} pages had no readable text and need a manual look.` : "No page was left unread."}`}
+        lead={`${c.pdf_pages_read} of ${c.pdf_pages} PDF pages and ${c.sheets} sheets were read in ${c.files} files. ${c.tables_understood} of ${c.tables} tables were understood and gave ${c.records.toLocaleString("en-IN")} records. ${c.pdf_pages_ocr ? `${c.pdf_pages_ocr} scanned pages were read by OCR (Sarvam Vision). ` : ""}${unread > 0 ? `${unread} pages had no readable text and need a manual look.` : "No page was left unread."}`}
       >
         <div className="rounded-lg border bg-sheet">
           <Table>
@@ -80,14 +138,34 @@ export function Coverage({ result }: { result: ReviewResult }) {
             <TableBody>
               {result.documents.map((d) => (
                 <TableRow key={d.id}>
-                  <TableCell className="max-w-sm font-medium whitespace-normal">{d.name}</TableCell>
+                  <TableCell className="max-w-sm font-medium whitespace-normal">
+                    {d.name}
+                  </TableCell>
                   <TableCell>{d.kind_label}</TableCell>
                   <TableCell className="text-right">{d.pages || ""}</TableCell>
                   <TableCell className="text-right">{d.tables || ""}</TableCell>
-                  <TableCell className="text-right">{d.records || ""}</TableCell>
+                  <TableCell className="text-right">
+                    {d.records || ""}
+                  </TableCell>
                   <TableCell className="whitespace-normal">
-                    {d.unread_pages.length > 0 && <Badge variant="major">Pages {d.unread_pages.join(", ")}</Badge>}
-                    {d.error_cells > 0 && <Badge variant="major">{d.error_cells} formula error{d.error_cells === 1 ? "" : "s"}</Badge>}
+                    {d.unread_pages.length > 0 && (
+                      <Badge variant="major">
+                        Pages {d.unread_pages.join(", ")}
+                      </Badge>
+                    )}
+                    {(d.meta?.ocr_pages?.length ?? 0) > 0 && (
+                      <Badge variant="outline">
+                        Read by OCR: page
+                        {d.meta!.ocr_pages!.length === 1 ? "" : "s"}{" "}
+                        {d.meta!.ocr_pages!.join(", ")}
+                      </Badge>
+                    )}
+                    {d.error_cells > 0 && (
+                      <Badge variant="major">
+                        {d.error_cells} formula error
+                        {d.error_cells === 1 ? "" : "s"}
+                      </Badge>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
@@ -115,17 +193,27 @@ export function Coverage({ result }: { result: ReviewResult }) {
               {result.checks.map((check) => (
                 <TableRow key={check.check_id}>
                   <TableCell className="max-w-md whitespace-normal">
-                    <span className="mr-2 text-muted-foreground">{check.check_id}</span>
+                    <span className="mr-2 text-muted-foreground">
+                      {check.check_id}
+                    </span>
                     {check.title}
                   </TableCell>
-                  <TableCell title={CATEGORY_HINT[check.category]}>{CATEGORY_LABEL[check.category]}</TableCell>
+                  <TableCell title={CATEGORY_HINT[check.category]}>
+                    {CATEGORY_LABEL[check.category]}
+                  </TableCell>
                   <TableCell className="text-right">{check.examined}</TableCell>
-                  <TableCell className="text-right">{check.flagged || ""}</TableCell>
+                  <TableCell className="text-right">
+                    {check.flagged || ""}
+                  </TableCell>
                   <TableCell className="max-w-xs whitespace-normal">
                     {check.skipped_reason ? (
-                      <span className="text-muted-foreground">{check.skipped_reason}</span>
+                      <span className="text-muted-foreground">
+                        {check.skipped_reason}
+                      </span>
                     ) : check.examined === 0 ? (
-                      <span className="text-muted-foreground">Nothing to examine in this submission.</span>
+                      <span className="text-muted-foreground">
+                        Nothing to examine in this submission.
+                      </span>
                     ) : check.flagged > 0 ? (
                       <Badge variant="major">Observations raised</Badge>
                     ) : (
@@ -155,7 +243,9 @@ export function Coverage({ result }: { result: ReviewResult }) {
             <TableBody>
               {result.completeness.map((item) => (
                 <TableRow key={item.kind}>
-                  <TableCell className="font-medium whitespace-normal">{item.label}</TableCell>
+                  <TableCell className="font-medium whitespace-normal">
+                    {item.label}
+                  </TableCell>
                   <TableCell>
                     <SeverityBadge severity={item.severity} />
                   </TableCell>
@@ -163,7 +253,9 @@ export function Coverage({ result }: { result: ReviewResult }) {
                     {item.found ? (
                       <span className="flex items-center gap-1.5">
                         <CheckIcon className="size-4 text-settled" />
-                        {item.found === "document" ? "Separate document" : titleCase(item.found)}
+                        {item.found === "document"
+                          ? "Separate document"
+                          : titleCase(item.found)}
                       </span>
                     ) : (
                       <span className="flex items-center gap-1.5 text-critical">
