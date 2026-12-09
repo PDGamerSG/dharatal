@@ -73,7 +73,13 @@ test("the register, the letter and the bilingual letter export", async ({ page }
   await page.getByRole("menuitem", { name: /Observation register/ }).click()
   expect((await download).suggestedFilename()).toMatch(/observation-register\.xlsx$/)
 
+  const note = page.waitForEvent("download")
+  await page.getByRole("button", { name: "Export" }).click()
+  await page.getByRole("menuitem", { name: "Note for approval (Word)" }).click()
+  expect((await note).suggestedFilename()).toMatch(/note-for-approval\.docx$/)
+
   for (const [path, type] of [
+    ["note.docx?lang=hi-IN", "wordprocessingml"],
     ["letter.docx", "wordprocessingml"],
     ["letter.docx?lang=hi-IN", "wordprocessingml"],
     ["result.json", "json"],
