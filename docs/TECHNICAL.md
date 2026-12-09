@@ -264,6 +264,41 @@ The English text governs, and the letter says so.
 The layer is off unless `SARVAM_API_KEY` is set. `DHARATAL_SARVAM_URL` points it at another host, such as a
 proxy inside the Authority's network. Text sent for translation is the observation, not the DPR.
 
+### The review graph (Neo4j)
+
+The SQLite store holds the record of each review. `graph.py` projects every finished review into Neo4j, so that
+questions which need many reviews or many links at once can be asked in one query:
+
+```
+(:Consultant)-[:PREPARED]->(:Project)-[:HAS_REVIEW]->(:Review)
+(:Review)-[:INCLUDES]->(:Document)
+(:Review)-[:RAISED]->(:Finding)-[:FAILS]->(:Check)
+(:Finding)-[:UNDER]->(:Clause)
+(:Finding)-[:CITES {page, sheet, cell, row, value}]->(:Document)
+(:Review)-[:PROPOSES]->(:Structure)-[:LISTED_IN {page, sheet, row, span}]->(:Document)
+(:Finding)-[:CONCERNS]->(:Structure)
+(:Review)-[:CROSSES]->(:Crossing)-[:SERVED_BY]->(:Structure)
+```
+
+A finding is one node per project, keyed by its stable observation identifier. A defect that the consultant
+leaves in R2 is the same node as in R1, with two `RAISED` edges. A finding concerns a structure when it lies
+within 60 m of it and cites a document that lists it (or is a ground finding).
+
+| Question | Where |
+|---|---|
+| Findings carried from an earlier submission into the latest one without correction | Insights page |
+| Checks that fail on most projects | Insights page |
+| Checks that fail again on more than one project of the same consultant | Insights page |
+| Code clauses behind most findings, and whether they are verified | Insights page |
+| Documents that hold most findings of a review | Review, **Links** tab |
+| One structure: every list it is in, the crossing it serves, every finding about it | Review, **Links** tab |
+| Findings, documents, checks and structures of a review as a network | Review, **Links** tab (Neo4j Visualization Library) |
+
+The graph follows each review, decision and deletion in the background. A failure there never stops a review;
+`GET /api/graph/status` reports it, and `POST /api/graph/sync` rebuilds the whole graph from the store. The graph
+is off unless `NEO4J_URI`, `NEO4J_USERNAME` and `NEO4J_PASSWORD` are set. The CI runs the graph tests against a
+Neo4j service.
+
 ## 3. Performance and accuracy assessment
 
 ### Method

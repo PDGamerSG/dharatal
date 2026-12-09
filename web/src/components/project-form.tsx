@@ -37,6 +37,7 @@ export function NewProjectDialog() {
   const [busy, setBusy] = useState(false)
   const [name, setName] = useState("")
   const [nh, setNh] = useState("")
+  const [consultant, setConsultant] = useState("")
   const [terrain, setTerrain] = useState("plain_rolling")
   const [lanes, setLanes] = useState("4")
   const [missing, setMissing] = useState(false)
@@ -49,7 +50,13 @@ export function NewProjectDialog() {
     }
     setBusy(true)
     try {
-      const project = await api.createProject({ name: name.trim(), nh_number: nh.trim(), terrain, lanes: Number(lanes) })
+      const project = await api.createProject({
+        name: name.trim(),
+        nh_number: nh.trim(),
+        consultant: consultant.trim(),
+        terrain,
+        lanes: Number(lanes),
+      })
       toast.success("Project created")
       setOpen(false)
       navigate(`/projects/${project.id}`)
@@ -88,6 +95,16 @@ export function NewProjectDialog() {
               <FieldLabel htmlFor="project-nh">National Highway number</FieldLabel>
               <Input id="project-nh" value={nh} placeholder="753B" onChange={(event) => setNh(event.target.value)} />
               <FieldDescription>Used to catch text copied from another project's DPR.</FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="project-consultant">DPR consultant</FieldLabel>
+              <Input
+                id="project-consultant"
+                value={consultant}
+                placeholder="Firm that prepared the DPR"
+                onChange={(event) => setConsultant(event.target.value)}
+              />
+              <FieldDescription>Optional. Insights show which checks fail again for the same consultant.</FieldDescription>
             </Field>
             <div className="grid grid-cols-2 gap-4">
               <Field>
