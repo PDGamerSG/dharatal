@@ -83,6 +83,10 @@ For the ground checks the engine needs the alignment (KML or KMZ in the submissi
 
 With a Sarvam AI key (`SARVAM_API_KEY`), the workbench shows each observation in Hindi or nine other Indian languages, reads it aloud, takes the officer's remark by dictation, and exports a bilingual observation letter. A translation is kept only if it holds every number of the English text and no other; the English governs. See [Indian languages](docs/TECHNICAL.md#indian-languages-sarvam-ai).
 
+## Review graph
+
+With Neo4j (`NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`), every review is also written as a graph of findings, documents, checks, clauses, structures, crossings and consultants. The **Insights** page shows findings carried over from one submission to the next without correction, the checks that fail across projects and for the same consultant, and the clauses relied upon most. Each review gets a **Links** tab: the review as a network, the documents that hold the findings, and a trace of every structure through the lists that name it. See [The review graph](docs/TECHNICAL.md#the-review-graph-neo4j).
+
 ## Data policy
 
 The sample DPR that NHAI provides for the hackathon must not be shared or published. **It is not in this repository**, and `.gitignore` keeps `data/` out. Everything here runs on synthetic documents written by `dharatal synth`. The demo corridor uses open map data (© OpenStreetMap contributors, ODbL) for the centre line of an existing road and the features near it.

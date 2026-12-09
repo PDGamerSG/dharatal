@@ -268,12 +268,68 @@ export interface Translation {
   note: string
 }
 
+export interface GraphStatus {
+  enabled: boolean
+  connected: boolean
+  projects?: number
+  reviews?: number
+  findings?: number
+  structures?: number
+  error?: string
+  last_error?: string | null
+  last_sync?: string | null
+}
+
+export interface GraphNode {
+  id: string
+  type: "document" | "finding" | "check" | "structure"
+  label: string
+  ref: string
+  severity?: Severity
+  status?: Decision
+  chainage?: number | null
+}
+
+export interface ReviewGraph {
+  documents: { doc_id: string; name: string; kind: string; findings: number; serious: number; structures: number }[]
+  structures: { entity_id: string; label: string; chainage: number | null; findings: number; documents: number }[]
+  network: { nodes: GraphNode[]; edges: { from: string; to: string; type: string }[] }
+}
+
+export interface StructureTrace {
+  label: string
+  type: string
+  chainage: number | null
+  scope: string
+  listed: { doc_id: string; name: string; page: number | null; sheet: string | null; row: number | null; span: string | null; chainage: number | null }[]
+  findings: { id: string; check_id: string; severity: Severity; title: string; status: Decision }[]
+  crossings: { kind: string; subtype: string; name: string; chainage: number }[]
+}
+
+export interface Insights {
+  recurring_checks: { check_id: string; category: Category; projects: number; findings: number; serious: number; example: string }[]
+  carried_over: {
+    project_id: string
+    project: string
+    observation_id: string
+    check_id: string
+    severity: Severity
+    title: string
+    chainage: number | null
+    status: Decision
+    revisions: number
+  }[]
+  consultants: { consultant: string; projects: number; findings: number; repeated: string[] }[]
+  clauses: { clause: string; status: string; findings: number; projects: number }[]
+}
+
 export interface Health {
   ok: boolean
   version: string
   language_model: boolean
   language_model_provider: string | null
   languages: boolean
+  graph: boolean
 }
 
 export class ApiError extends Error {
@@ -352,6 +408,11 @@ export const api = {
       { method: "POST" },
     ),
   rules: () => call<RulePack>("/rules"),
+  graphStatus: () => call<GraphStatus>("/graph/status"),
+  graphSync: () => call<GraphStatus & { reviews: number }>("/graph/sync", { method: "POST" }),
+  insights: () => call<Insights>("/graph/insights"),
+  reviewGraph: (rid: string) => call<ReviewGraph>(`/reviews/${rid}/graph`),
+  structure: (rid: string, entityId: string) => call<StructureTrace>(`/reviews/${rid}/structures/${encodeURIComponent(entityId)}`),
   pageUrl: (rid: string, docId: string, page: number) => `/api/reviews/${rid}/pages/${docId}/${page}.png`,
   exportUrl: (rid: string, kind: "register.xlsx" | "letter.docx" | "result.json", lang?: string) =>
     `/api/reviews/${rid}/export/${kind}${lang && lang !== "en-IN" ? `?lang=${encodeURIComponent(lang)}` : ""}`,

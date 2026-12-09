@@ -16,14 +16,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from .. import __version__, lang, llm
+from .. import __version__, graph, lang, llm
 from ..checks.code import load_rules
 from ..export.letter import write_letter
 from ..export.register import write_register
 from ..extract.lexicon import load_pack
 from ..ingest import SUPPORTED
 from ..pipeline import run_review
-from ..store import Store
+from ..store import Store, now as store_now
 from ..synth import generate
 
 REPO = Path(__file__).resolve().parents[3]
@@ -55,6 +55,36 @@ def _review_or_404(rid: str, with_result: bool = True) -> dict[str, Any]:
     return review
 
 
+_graph_state: dict[str, Any] = {"last_error": None, "last_sync": None}
+
+
+def _to_graph(fn, *args: Any, wait: bool = False) -> None:
+    """Mirror a change into the review graph. The graph is a projection: a failure is reported, never fatal."""
+    if not graph.configured():
+        return
+
+    def work() -> None:
+        try:
+            fn(*args)
+            _graph_state["last_error"] = None
+            _graph_state["last_sync"] = store_now()
+        except Exception as exc:
+            _graph_state["last_error"] = f"{type(exc).__name__}: {exc}"[:300]
+
+    if wait:
+        work()
+    else:
+        threading.Thread(target=work, daemon=True).start()
+
+
+def _sync_review(rid: str) -> None:
+    review = store.review(rid)
+    if not review or "result" not in review:
+        return
+    project = store.project(review["project_id"])
+    graph.sync_review(project, review, review["result"], store.decisions(review["project_id"]))
+
+
 def _start(rid: str, folder: str, particulars: dict[str, Any], wait: bool = False) -> None:
     def work() -> None:
         try:
@@ -67,6 +97,8 @@ def _start(rid: str, folder: str, particulars: dict[str, Any], wait: bool = Fals
             store.set_result(rid, result)
         except Exception as exc:  # report the failure to the officer, do not hide it
             store.set_progress(rid, "failed", 1.0, f"{type(exc).__name__}: {exc}")
+            return
+        _to_graph(_sync_review, rid, wait=wait)
 
     store.set_progress(rid, "running", 0.01, "Starting")
     if wait:
@@ -83,6 +115,7 @@ def health() -> dict[str, Any]:
         "language_model": llm.configured(),
         "language_model_provider": llm.provider(),
         "languages": lang.configured(),
+        "graph": graph.configured(),
     }
 
 
@@ -154,7 +187,7 @@ def create_project(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
         raise HTTPException(422, "A project name is required")
     particulars = {
         k: payload[k]
-        for k in ("nh_number", "lanes", "terrain", "start_chainage_km", "length_km", "alignment_reversed")
+        for k in ("nh_number", "lanes", "terrain", "start_chainage_km", "length_km", "alignment_reversed", "consultant")
         if payload.get(k) not in (None, "")
     }
     return store.create_project(name, particulars)
@@ -175,6 +208,7 @@ def delete_project(pid: str) -> dict[str, bool]:
         raise HTTPException(404, "Project not found")
     shutil.rmtree(os.path.join(DATA_DIR, "submissions", pid), ignore_errors=True)
     store.delete_project(pid)
+    _to_graph(graph.delete_project, pid)
     return {"ok": True}
 
 
@@ -258,6 +292,8 @@ def decide(rid: str, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
             out.append(store.decide(r["project_id"], str(oid), status, remark, str(payload.get("officer", "")).strip() or "Reviewing officer"))
         except ValueError as exc:
             raise HTTPException(422, str(exc))
+    for d in out:
+        _to_graph(graph.set_status, r["project_id"], d["observation_id"], d["status"])
     return {"decisions": out}
 
 
@@ -351,6 +387,55 @@ def wording(rid: str, oid: str) -> dict[str, Any]:
     if obs is None:
         raise HTTPException(404, "Observation not found")
     return llm.reword(obs)
+
+
+def _graph_call(fn, *args: Any) -> Any:
+    if not graph.configured():
+        raise HTTPException(503, "The review graph is off (set NEO4J_URI).")
+    try:
+        return fn(*args)
+    except graph.GraphError as exc:
+        raise HTTPException(503, str(exc))
+
+
+@app.get("/api/graph/status")
+def graph_status() -> dict[str, Any]:
+    return {**graph.status(), **_graph_state}
+
+
+@app.post("/api/graph/sync")
+def graph_sync() -> dict[str, Any]:
+    """Rebuild the graph from the store: every complete review of every project."""
+    if not graph.configured():
+        raise HTTPException(503, "The review graph is off (set NEO4J_URI).")
+    synced = 0
+    for p in store.projects():
+        for r in p["reviews"]:
+            if r["status"] == "done":
+                _graph_call(_sync_review, r["id"])
+                synced += 1
+    _graph_state.update(last_error=None, last_sync=store_now())
+    return {"reviews": synced, **graph.status()}
+
+
+@app.get("/api/graph/insights")
+def graph_insights(project: str | None = None) -> dict[str, Any]:
+    return _graph_call(graph.insights, 12, project)
+
+
+@app.get("/api/reviews/{rid}/graph")
+def review_graph(rid: str) -> dict[str, Any]:
+    _review_or_404(rid, with_result=False)
+    return {**_graph_call(graph.review_overview, rid), "network": _graph_call(graph.review_network, rid)}
+
+
+@app.get("/api/reviews/{rid}/structures/{entity_id}")
+def structure_trace(rid: str, entity_id: str) -> dict[str, Any]:
+    _review_or_404(rid, with_result=False)
+    trace = _graph_call(graph.structure_trace, rid, entity_id)
+    if trace is None:
+        raise HTTPException(404, "Structure not found in the graph")
+    return trace
 
 
 @app.get("/api/rules")

@@ -38,8 +38,10 @@ import { useWorkbench } from "@/lib/store"
 
 // The coverage tab carries the chart library; load it when the tab opens.
 const Coverage = lazy(() => import("@/components/review/coverage").then((m) => ({ default: m.Coverage })))
+// The links tab carries the graph renderer.
+const Links = lazy(() => import("@/components/review/links").then((m) => ({ default: m.Links })))
 
-const TABS = ["observations", "map", "coverage", "changes"] as const
+const TABS = ["observations", "map", "coverage", "changes", "links"] as const
 type Tab = (typeof TABS)[number]
 
 const DECIDED: Record<Decision, string> = {
@@ -292,6 +294,7 @@ function Workbench({ rid }: { rid: string }) {
           <TabsTrigger value="map">Corridor map</TabsTrigger>
           <TabsTrigger value="coverage">Coverage</TabsTrigger>
           <TabsTrigger value="changes">Changes</TabsTrigger>
+          {health?.graph && <TabsTrigger value="links">Links</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="observations">
@@ -353,6 +356,20 @@ function Workbench({ rid }: { rid: string }) {
         <TabsContent value="changes">
           <Changes review={review} earlier={earlier} other={compareWith} onOther={setOther} />
         </TabsContent>
+
+        {health?.graph && (
+          <TabsContent value="links">
+            <Suspense fallback={<Skeleton className="h-[520px]" />}>
+              <Links
+                reviewId={rid}
+                onOpenObservation={(id) => {
+                  select(id)
+                  setTab("observations")
+                }}
+              />
+            </Suspense>
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   )
