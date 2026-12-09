@@ -18,7 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from .. import __version__, ask as asking, graph, lang, llm, replies as replying
+from .. import __version__, ask as asking, graph, lang, llm, ocr, replies as replying
 from ..checks.code import load_rules
 from ..export.letter import write_letter
 from ..export.register import write_register
@@ -135,6 +135,7 @@ def health() -> dict[str, Any]:
         "language_model_provider": llm.provider(),
         "languages": lang.configured(),
         "graph": graph.configured(),
+        "ocr": ocr.configured(),
     }
 
 

@@ -48,6 +48,7 @@ docker compose up --build   # http://localhost:8000
 | `DHARATAL_PASSWORD` | unset | Ask for a password (HTTP Basic) on every page and call except `/api/health` |
 | `DHARATAL_DEMO_ON_START` | unset | `1` loads the demo project when the store is empty |
 | `SARVAM_API_KEY` | unset | Turns on the Indian-language features and Sarvam wording |
+| `DHARATAL_OCR`, `DHARATAL_OCR_MAX_PAGES` | unset, `25` | `sarvam` reads scanned pages with Sarvam Vision, up to the page limit per review |
 | `NEO4J_URI` or `NEO4J_HOST` | unset | Turns on the review graph. `NEO4J_HOST` means `bolt://<host>:7687` |
 | `NEO4J_USERNAME`, `NEO4J_PASSWORD`, `NEO4J_DATABASE` | `neo4j`, empty, `neo4j` | Graph credentials |
 | `DHARATAL_OVERPASS_URL`, `DHARATAL_GROUND` | unset | Fetch the ground layer from an Overpass server (`DHARATAL_GROUND=online`) |

@@ -174,6 +174,10 @@ test("a new project takes an upload and reviews it", async ({ page }) => {
     .toBe(1)
   await page.getByRole("button", { name: "Open review" }).click()
   await expect(page.getByText(/\d+ observations:/)).toBeVisible()
+  // The scanned annexure was read by OCR, and its bridge list was compared with Schedule B.
+  await expect(page.getByRole("checkbox", { name: /Minor bridge at 9\+990 is in Annexure 7 scanned\.pdf but not in Schedule B/ })).toBeVisible()
+  await page.getByRole("tab", { name: "Coverage" }).click()
+  await expect(page.getByText("Read by OCR: page 1")).toBeVisible()
 })
 
 test.describe("with the Neo4j review graph", () => {

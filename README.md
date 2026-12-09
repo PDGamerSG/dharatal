@@ -93,7 +93,7 @@ For the ground checks the engine needs the alignment (KML or KMZ in the submissi
 
 ## Indian languages
 
-With a Sarvam AI key (`SARVAM_API_KEY`), the workbench shows each observation in Hindi or nine other Indian languages, reads it aloud, takes the officer's remark by dictation, and exports a bilingual observation letter. A translation is kept only if it holds every number of the English text and no other; the English governs. See [Indian languages](docs/TECHNICAL.md#indian-languages-sarvam-ai).
+With a Sarvam AI key (`SARVAM_API_KEY`), the workbench shows each observation in Hindi or nine other Indian languages, reads it aloud, takes the officer's remark by dictation, and exports a bilingual observation letter. A translation is kept only if it holds every number of the English text and no other; the English governs. See [Indian languages](docs/TECHNICAL.md#indian-languages-sarvam-ai). With `DHARATAL_OCR=sarvam`, scanned pages are read by Sarvam Vision and their tables join the checks ([Scanned pages](docs/TECHNICAL.md#scanned-pages-sarvam-vision)).
 
 ## Review graph
 
@@ -136,7 +136,7 @@ samples/       sample outputs from the synthetic package
 
 - The checks were developed on synthetic documents and calibrated on one real DPR. Layouts of other consultants will need additions to the header vocabulary.
 - Tables in very large drawing PDFs are not read. The result says which documents were read as text only.
-- Scanned pages and drawings without a text layer are not read. They are listed for manual review.
+- Scanned pages are read only with Sarvam Vision turned on (`DHARATAL_OCR=sarvam`); otherwise, and for drawing volumes, they are listed for manual review.
 - Code limits in the starter rule pack must be verified against licensed copies of the codes before operational use. Each rule shows its status.
 - Ground findings rest on open map data. They are leads for site verification, not facts.
 

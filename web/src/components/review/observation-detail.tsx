@@ -175,6 +175,11 @@ function Detail({ reviewId, observation, documents, languageModel, languages, on
           })}
         </ul>
 
+        {current?.kind === "document" && current.page && doc?.meta?.ocr_pages?.includes(current.page) && (
+          <p className="text-xs text-muted-foreground">
+            This page is a scan. Its text was read by OCR (Sarvam Vision): check the value against the image.
+          </p>
+        )}
         {current?.kind === "document" && doc?.format === "pdf" && current.page && (
           <EvidencePage key={`${doc.id}:${current.page}`} reviewId={reviewId} document={doc} page={current.page} marks={samePage} focus={current} />
         )}

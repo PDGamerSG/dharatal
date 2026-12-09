@@ -380,6 +380,22 @@ exported observation register records the number of entries and the latest hash,
 also fixes the end of the log: removing the last entries changes the head. Entries written before the chain
 existed are kept and reported as not chained.
 
+### Scanned pages (Sarvam Vision)
+
+A page without a text layer is a scan. Without OCR the review lists it for manual reading (CP-05). With
+`DHARATAL_OCR=sarvam` and `SARVAM_API_KEY`, `ocr.py` sends each such page, on its own, to Sarvam's Document AI
+parse job and takes back Markdown that keeps the reading order and the tables:
+
+- the text becomes the page's text, for parameters, counts and placeholder text;
+- each Markdown table goes through the same table normaliser as a PDF table, so a scanned schedule gives records
+  like a typed one and takes part in the cross-document, code and ground checks;
+- a document that could not be classified from its first pages is classified again from the OCR text.
+
+Pages read this way are listed on the coverage tab, and an observation whose evidence is on such a page says
+that the value came from OCR and must be checked against the image, which the evidence viewer shows. The layer is
+off by default because the page leaves the machine. Drawing volumes are not sent, and at most
+`DHARATAL_OCR_MAX_PAGES` pages (25) are read per review.
+
 ## 3. Performance and accuracy assessment
 
 ### Method

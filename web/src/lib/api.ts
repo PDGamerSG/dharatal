@@ -105,6 +105,7 @@ export interface DocumentInfo {
   unread_pages: number[]
   page_sizes: [number, number][]
   error_cells: number
+  meta?: { ocr_pages?: number[] }
 }
 
 export interface CheckRun {
@@ -197,6 +198,7 @@ export interface ReviewResult {
     checks_run: number
     checks_skipped: number
     items_examined: number
+    pdf_pages_ocr?: number
   }
   summary: {
     total: number
@@ -427,6 +429,7 @@ export interface Health {
   language_model_provider: string | null
   languages: boolean
   graph: boolean
+  ocr?: boolean
 }
 
 export class ApiError extends Error {
