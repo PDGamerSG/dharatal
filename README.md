@@ -13,6 +13,8 @@ The third test is what other DPR checkers do not do. A DPR can agree with itself
 
 Every finding is an observation with its evidence (document, page, table, row, value), the requirement relied upon, a severity (Critical, Major, Minor, Advisory) and a suggested compliance action. Every finding is machine-generated and marked for review by the officer. The tool assists the reviewer. It does not decide.
 
+![The review workbench: corridor strip, observation list, and the cited page with the row outlined](docs/img/workbench.png)
+
 ## Results on the seeded-error benchmark
 
 | Measure | Value |
@@ -58,6 +60,15 @@ cd ../engine && .venv/bin/dharatal serve
 
 Open http://127.0.0.1:8000 and choose **Load demo project**.
 
+The demo loads a synthetic DPR with 30 planted errors (R1) and a resubmission that corrects ten of them (R2).
+
+| | |
+|---|---|
+| ![Corridor map with crossings and their status](docs/img/corridor-map.png) | ![Changes between two submissions](docs/img/changes.png) |
+| The alignment over map features. A red ring is a crossing with no structure in the DPR. | Resolved, still open and new observations between R1 and R2. |
+
+For work on the workbench, run `npm run dev` in `web/`. The dev server proxies `/api` to port 8000.
+
 ## Reviewing a real submission
 
 Put the files of the submission in one folder (PDF, XLSX, KML or KMZ; sub-folders are read) and run `dharatal review <folder>`, or upload them in the workbench. A zip of the files can be uploaded as it is.
@@ -88,6 +99,10 @@ samples/       sample outputs from the synthetic package
 
 ## Documentation
 
+- [Concept note](docs/CONCEPT_NOTE.md): the solution, methodology, technology stack and intended application.
+- [Technical documentation](docs/TECHNICAL.md): architecture, validation logic, accuracy assessment, limitations, further development.
+- [Benchmark](docs/BENCHMARK.md): the seeded errors and what each one raised.
+- [Sample outputs](samples/README.md): observation register, observation letter and the full result for the synthetic package.
 - [Research notes](docs/RESEARCH.md): the problem statement, past hackathons, other entries, NHAI's systems.
 - [Product plan](docs/PRODUCT_PLAN.md): users, scope, integrations, roadmap, risks.
 

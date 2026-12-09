@@ -34,6 +34,10 @@ const STATUS = {
   not_checked: { label: "Not checked", variant: "outline" },
 } as const
 
+function kindLabel(c: Crossing): string {
+  return c.kind === "waterway" ? titleCase(c.subtype) : `${titleCase(c.subtype)} ${c.kind}`
+}
+
 function niceLength(metres: number): number {
   const steps = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]
   return steps.filter((s) => s <= metres).at(-1) ?? 50
@@ -301,10 +305,8 @@ export function CorridorMap({ result, focus }: Props) {
                 >
                   <TableCell className="align-top font-medium">{chainage(c.chainage)}</TableCell>
                   <TableCell className="align-top whitespace-normal">
-                    {c.name || c.ref || titleCase(c.subtype)}
-                    <div className="text-xs text-muted-foreground">
-                      {titleCase(c.subtype)} {c.kind === "waterway" ? "" : c.kind}
-                    </div>
+                    {c.name || c.ref || kindLabel(c)}
+                    {(c.name || c.ref) && <div className="text-xs text-muted-foreground">{kindLabel(c)}</div>}
                   </TableCell>
                   <TableCell className="align-top whitespace-normal">
                     <Badge variant={STATUS[c.status].variant}>{STATUS[c.status].label}</Badge>
