@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { toast } from "sonner"
-import { ChevronRightIcon, MessageSquareTextIcon, SendIcon } from "lucide-react"
+import { ChevronRightIcon, MessageSquareTextIcon, SendIcon, Volume2Icon } from "lucide-react"
 
 import { DictateButton } from "@/components/review/language-panel"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -32,6 +32,19 @@ function heading(column: string): string {
 /** Questions to the Neo4j review graph: suggested ones, or free ones that the language model turns into a read-only query. */
 export function AskPanel({ reviewId }: { reviewId?: string }) {
   const { language } = useWorkbench()
+  const { data: health } = useLoad(api.health, "health")
+  const [speaking, setSpeaking] = useState(false)
+
+  async function listen(text: string, lang: string) {
+    setSpeaking(true)
+    try {
+      await new Audio(URL.createObjectURL(await api.speak(text, lang))).play()
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "The read-out failed")
+    } finally {
+      setSpeaking(false)
+    }
+  }
   const { data: setup, error: setupError } = useLoad(() => api.askSuggestions(reviewId), `ask:${reviewId ?? "all"}`)
   const [question, setQuestion] = useState("")
   const [busy, setBusy] = useState<string | null>(null)
@@ -138,7 +151,21 @@ export function AskPanel({ reviewId }: { reviewId?: string }) {
         <div className="flex flex-col gap-3 rounded-lg border bg-sheet p-4" data-testid="ask-answer">
           <div className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">{answer.question}</span>
-            <p className="text-sm/relaxed font-medium">{answer.answer}</p>
+            <div className="flex items-start gap-2">
+              <p className="text-sm/relaxed font-medium">{answer.answer}</p>
+              {health?.languages && (
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  disabled={speaking}
+                  aria-label="Listen to the answer"
+                  onClick={() => listen(answer.answer, answer.answer_accepted ? language : "en-IN")}
+                >
+                  {speaking ? <Spinner data-icon="inline-start" /> : <Volume2Icon data-icon="inline-start" />}
+                  Listen
+                </Button>
+              )}
+            </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="outline">{answer.source === "suggested" ? "Fixed query" : "Query written by the language model"}</Badge>
               {!answer.answer_accepted && answer.source === "model" && <Badge variant="major">{answer.answer_note}</Badge>}

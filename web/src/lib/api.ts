@@ -501,6 +501,7 @@ export const api = {
       `/ask/suggestions${review ? `?review=${review}` : ""}`,
     ),
   ask: (body: { review?: string; question?: string; suggestion?: string; lang?: string }) => call<AskAnswer>("/ask", json(body)),
+  speak: async (text: string, lang: string) => (await send("/speech", json({ text, lang }))).blob(),
   transcribe: (audio: Blob, lang: string, english = false) => {
     const form = new FormData()
     form.append("file", audio, audio.type.includes("ogg") ? "remark.ogg" : audio.type.includes("mp4") ? "remark.m4a" : "remark.webm")

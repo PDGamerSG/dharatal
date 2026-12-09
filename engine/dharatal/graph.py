@@ -23,6 +23,10 @@ Model::
     (:Finding)-[:CONCERNS]->(:Structure)
     (:Review)-[:CROSSES]->(:Crossing)-[:SERVED_BY]->(:Structure)
 
+A finding also carries the cost of an omitted structure at the DPR's rates
+(``cost_low``, ``cost_high``) and the consultant's latest reply
+(``reply_position``, ``reply_to_revision``) when there is one.
+
 A finding keeps one node per project (keyed by its stable observation id), so
 a defect raised in R1 and again in R2 is one node with two RAISED edges.
 
@@ -173,6 +177,8 @@ def rows(project: dict[str, Any], review: dict[str, Any], result: dict[str, Any]
             "key": key, "oid": o["id"], "check_id": o["check_id"], "category": o["category"], "severity": o["severity"],
             "title": o["title"], "chainage": o.get("chainage"), "status": o.get("status", "pending_review"),
             "clause": req.get("ref"), "clause_text": req.get("text"), "clause_status": req.get("status"),
+            "cost_low": (o.get("cost") or {}).get("low"), "cost_high": (o.get("cost") or {}).get("high"),
+            "reply_position": (o.get("reply") or {}).get("position"), "reply_to_revision": (o.get("reply") or {}).get("to_revision"),
         })
         cited = set()
         for e in o.get("evidence", []):
@@ -255,7 +261,9 @@ def sync_review(project: dict[str, Any], review: dict[str, Any], result: dict[st
             "MATCH (r:Review {id: $rid}) UNWIND $rows AS f "
             "MERGE (n:Finding {key: f.key}) "
             "SET n.oid = f.oid, n.project_id = $pid, n.check_id = f.check_id, n.category = f.category, n.severity = f.severity, "
-            "    n.title = f.title, n.chainage = f.chainage, n.status = f.status "
+            "    n.title = f.title, n.chainage = f.chainage, n.status = f.status, "
+            "    n.cost_low = f.cost_low, n.cost_high = f.cost_high, "
+            "    n.reply_position = f.reply_position, n.reply_to_revision = f.reply_to_revision "
             "CREATE (r)-[:RAISED]->(n) "
             "MERGE (c:Check {id: f.check_id}) ON CREATE SET c.category = f.category "
             "MERGE (n)-[:FAILS]->(c) "
