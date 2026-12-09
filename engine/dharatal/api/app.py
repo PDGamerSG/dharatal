@@ -21,6 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from .. import __version__, ask as asking, graph, lang, llm, ocr, replies as replying
 from ..checks.code import load_rules
 from ..export.letter import write_letter
+from ..export.note import paragraphs as note_paragraphs, write_note
 from ..export.register import write_register
 from ..extract.lexicon import load_pack
 from ..ingest import SUPPORTED
@@ -441,6 +442,11 @@ def export(rid: str, kind: str, lang_code: str = Query("en-IN", alias="lang")) -
             write_register(result, path, store.verify_log(r["project_id"]))
             media = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             name = f"{stem}-observation-register.xlsx"
+        elif kind == "note.docx":
+            path = os.path.join(tmp, "note.docx")
+            write_approval_note(r, path, lang_code)
+            media = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            name = f"{stem}-note-for-approval{'-' + lang_code.split('-')[0] if lang_code != 'en-IN' else ''}.docx"
         elif kind == "letter.docx":
             path = os.path.join(tmp, "letter.docx")
             write_letter(result, path, translations=translations, language=lang.LANGUAGES.get(lang_code))
@@ -451,6 +457,26 @@ def export(rid: str, kind: str, lang_code: str = Query("en-IN", alias="lang")) -
         with open(path, "rb") as fh:
             data = fh.read()
     return Response(data, media_type=media, headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+def write_approval_note(r: dict[str, Any], path: str, lang_code: str) -> None:
+    """The note for approval of review ``r``, compared with the submission before it when there is one."""
+    project = store.project(r["project_id"])
+    earlier = [x for x in project["reviews"] if x["status"] == "done" and x["revision"] < r["revision"]]
+    change = claims = None
+    if earlier:
+        old = store.review(earlier[-1]["id"])
+        change = compare(r["id"], old["id"])
+        claims = replying.compliance(old["result"], r["result"], store.replies(old["id"]))
+    parts = note_paragraphs(r["result"], r, project, change, claims)
+    translate = None
+    if lang_code != "en-IN":
+        _language_or_422(lang_code)
+        texts = list(dict.fromkeys(t for k, t in parts if k != "note"))
+        done = _language_call(lang.translate_result, {"observations": [{"id": str(i), "title": t, "detail": t, "action": ""} for i, t in enumerate(texts)]}, lang_code, store)
+        table = {t: done[str(i)]["fields"]["title"] for i, t in enumerate(texts) if "title" not in done[str(i)]["rejected"]}
+        translate = table.get
+    write_note(parts, path, translate, lang.LANGUAGES.get(lang_code))
 
 
 @app.post("/api/reviews/{rid}/observations/{oid}/wording")

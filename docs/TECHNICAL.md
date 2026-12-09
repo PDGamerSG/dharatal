@@ -396,6 +396,16 @@ that the value came from OCR and must be checked against the image, which the ev
 off by default because the page leaves the machine. Drawing volumes are not sent, and at most
 `DHARATAL_OCR_MAX_PAGES` pages (25) are read per review.
 
+### Note for approval
+
+The observation letter goes to the consultant. The note for approval (`note.docx`, `export/note.py`) goes up the
+file to the officer who decides on the DPR: the scope of the review, the observations and the reviewing officer's
+decisions, the critical observations, what changed since the previous submission and whether the consultant's
+replies are borne out, and a drafted recommendation. The recommendation follows a stated rule: the DPR is
+returned while any critical or major observation is accepted or awaits a decision. With a second language
+(`?lang=hi-IN`) each paragraph is followed by its translation, kept only where it holds every number of the
+English.
+
 ## 3. Performance and accuracy assessment
 
 ### Method

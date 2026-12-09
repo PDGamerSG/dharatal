@@ -249,6 +249,14 @@ function Workbench({ rid }: { rid: string }) {
                       Bilingual letter (English and {languageName})
                     </DropdownMenuItem>
                   )}
+                  <DropdownMenuItem render={<a href={api.exportUrl(rid, "note.docx")} download />}>
+                    Note for approval (Word)
+                  </DropdownMenuItem>
+                  {health?.languages && language !== "en-IN" && (
+                    <DropdownMenuItem render={<a href={api.exportUrl(rid, "note.docx", language)} download />}>
+                      Note for approval (English and {languageName})
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem render={<a href={api.exportUrl(rid, "result.json")} download />}>
                     Full result (JSON)
                   </DropdownMenuItem>

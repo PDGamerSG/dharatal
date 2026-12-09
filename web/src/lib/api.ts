@@ -530,6 +530,6 @@ export const api = {
   reviewGraph: (rid: string) => call<ReviewGraph>(`/reviews/${rid}/graph`),
   structure: (rid: string, entityId: string) => call<StructureTrace>(`/reviews/${rid}/structures/${encodeURIComponent(entityId)}`),
   pageUrl: (rid: string, docId: string, page: number) => `/api/reviews/${rid}/pages/${docId}/${page}.png`,
-  exportUrl: (rid: string, kind: "register.xlsx" | "letter.docx" | "result.json", lang?: string) =>
+  exportUrl: (rid: string, kind: "register.xlsx" | "letter.docx" | "note.docx" | "result.json", lang?: string) =>
     `/api/reviews/${rid}/export/${kind}${lang && lang !== "en-IN" ? `?lang=${encodeURIComponent(lang)}` : ""}`,
 }
