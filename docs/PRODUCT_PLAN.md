@@ -20,10 +20,10 @@ The consultant-side use matters for adoption. A tool that only the reviewer hold
 
 ### Built in this prototype
 
-1. **Reader.** PDF text and tables with their position on the page; Excel workbooks with cell addresses and formula-error cells; KML and KMZ alignments. Documents are classified (Schedule A to D, Main Report, estimate, curve report and others).
+1. **Reader.** PDF text and tables with their position on the page, including headings over many rows and tables that continue over pages; Excel workbooks with cell addresses, formulas, formula-error cells and hidden sheets; KML and KMZ alignments with their chainage labels. Documents are classified (Schedule A to D, Main Report, estimate, curve report and others).
 2. **Records with provenance.** Tables become typed records: structures, cross-section stretches, junctions, facilities, BOQ items, curves, gradients, pavement layers, counts. Each value keeps its document, page, table, row and position. Column headings are mapped through an editable vocabulary file.
-3. **Checks against the DPR itself (14).** Stretch arithmetic and continuity, totals, quantity x rate, duplicates, span arithmetic, workbook errors, chainage limits and sequence, parameter conflicts, structure reconciliation across documents, count against list, cross-section lengths, foreign highway numbers.
-4. **Checks against the codes (17 rules).** A YAML rule pack. Each rule has an expression, a severity, the clause it relies upon and a verification status. Rules run in a sandboxed evaluator.
+3. **Checks against the DPR itself (19).** Stretch arithmetic and continuity, totals, quantity x rate, duplicates, span arithmetic, workbook errors, chainage limits and sequence, parameter conflicts, structure reconciliation across documents, count against list, cross-section lengths, foreign highway numbers. Workbook formula audit: typed totals, short sums, label and formula percentages, hidden sheets, typed amounts. Existing and design chainage are told apart and converted.
+4. **Checks against the codes (19 rules).** A YAML rule pack. Each rule has an expression, a severity, the clause it relies upon and a verification status. Rules run in a sandboxed evaluator.
 5. **Checks against the ground (4).** Watercourse crossings without a cross-drainage structure, railway crossings without an ROB or RUB, classified-road crossings without a junction or grade separator, and alignment length against stated length.
 6. **Completeness (5).** Required volumes, Main Report chapters, blank or undecided schedule cells, placeholder text, and pages that could not be read by machine.
 7. **Coverage statement.** Every check reports how many items it examined, not only what it flagged. Pages without a text layer are listed for manual review. This answers the notice's point that review today is sample-based: the tool states exactly what it did and did not examine.
@@ -35,7 +35,7 @@ The consultant-side use matters for adoption. A tool that only the reviewer hold
 
 ### Next, in order
 
-1. **Calibration on the NH-753B sample.** Tune the header vocabulary and table reader on the real schedules and report; record officer-confirmed precision.
+1. **Calibration on more real DPRs.** The engine now runs end to end on the hackathon sample. Next: DPRs from other consultants, and officer-confirmed precision from the decision log.
 2. **Drawings.** OCR for scanned pages; title-block reading for GADs and plan-and-profile sheets; structure particulars from GAD text.
 3. **Elevation data.** Terrain classification and gradient plausibility from a digital elevation model along the alignment.
 4. **Authoritative layers.** Replace open map data with PM GatiShakti layers (drainage, railways, forest and protected-area boundaries, utilities).

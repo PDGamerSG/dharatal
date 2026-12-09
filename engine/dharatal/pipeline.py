@@ -11,17 +11,18 @@ from datetime import datetime, timezone
 from typing import Any, Callable
 
 from . import __version__
-from .checks import arithmetic, code, completeness, crossdoc, ground
+from .checks import arithmetic, code, completeness, crossdoc, ground, workbook
 from .checks.base import DEFAULT_TOLERANCES, ReviewContext
 from .extract.narrative import infer_context, records_from_text
 from .extract.tables import records_from_table
-from .geo.alignment import read_alignment
+from .frames import resolve_frames
+from .geo.alignment import Alignment, calibrate, read_alignment, read_chainage_labels
 from .geo.ground import GroundLayer, fetch_overpass
 from .ingest import list_files, read_document
 from .ingest.classify import DOC_KINDS
 from .models import SEVERITIES, Document, Record
 
-CHECK_GROUPS = [arithmetic.ALL, crossdoc.ALL, code.ALL, completeness.ALL, ground.ALL]
+CHECK_GROUPS = [arithmetic.ALL, workbook.ALL, crossdoc.ALL, code.ALL, completeness.ALL, ground.ALL]
 Progress = Callable[[str, float], None]
 
 
@@ -51,24 +52,6 @@ def extract_records(docs: list[Document]) -> tuple[list[Record], dict[str, Count
         records += records_from_text(doc)
         table_kinds[doc.id] = kinds
     return records, table_kinds
-
-
-def _project_limits(records: list[Record]) -> tuple[float | None, float | None]:
-    """Start and end chainage from the stretch tables of Schedule B (or any schedule)."""
-    for wanted in ("schedule_b", None):
-        rows = [
-            r
-            for r in records
-            if r.kind == "segment"
-            and not r.is_total
-            and r.group in ("tcs", "lane_configuration")
-            and (wanted is None or r.doc_kind == wanted)
-            and r.get("ch_from") is not None
-            and r.get("ch_to") is not None
-        ]
-        if rows:
-            return min(r.get("ch_from") for r in rows), max(r.get("ch_to") for r in rows)
-    return None, None
 
 
 def run_review(
@@ -106,24 +89,40 @@ def run_review(
     if "terrain" not in parts:
         parts["terrain"] = "plain_rolling"
         parts["terrain_assumed"] = True
-    start, end = _project_limits(records)
+    chainages = resolve_frames(records)
+    design = chainages.extents.get("design") or (chainages.extents.get("existing") if chainages.identical else None)
+    start, end = design if design else (None, None)
     if parts.get("start_chainage_km") is not None:
         start = float(parts["start_chainage_km"]) * 1000.0
         if parts.get("length_km"):
             end = start + float(parts["length_km"]) * 1000.0
     parts["start_chainage_m"], parts["end_chainage_m"] = start, end
+    parts["chainages"] = chainages.to_dict()
 
     alignment = None
     for doc in docs:
-        if doc.kind == "alignment":
-            alignment = read_alignment(doc.path, start_chainage=start or 0.0, name=doc.name)
-            if alignment is not None:
-                if parts.get("alignment_reversed"):
-                    alignment = type(alignment)(
-                        points=list(reversed(alignment.points)), start_chainage=start or 0.0, name=doc.name
-                    )
-                doc.meta["alignment_length_m"] = round(alignment.length_m, 1)
-                break
+        if doc.kind != "alignment":
+            continue
+        alignment = read_alignment(doc.path, start_chainage=start or 0.0, name=doc.name)
+        if alignment is None:
+            continue
+        fit = calibrate(alignment, read_chainage_labels(doc.path))
+        reverse = bool(parts.get("alignment_reversed"))
+        if fit is not None:
+            # The file carries its own chainage labels: they place the line better than a table does.
+            reverse = fit["reverse"]
+            doc.meta["chainage_labels"] = fit
+        if reverse or fit is not None:
+            alignment = Alignment(
+                points=list(reversed(alignment.points)) if reverse else alignment.points,
+                start_chainage=fit["start_chainage"] if fit is not None else (start or 0.0),
+                name=doc.name,
+            )
+        doc.meta["alignment_length_m"] = round(alignment.length_m, 1)
+        if start is None:
+            parts["start_chainage_m"], parts["end_chainage_m"] = alignment.start_chainage, alignment.end_chainage
+            parts["limits_from"] = "alignment file"
+        break
 
     layer = None
     ground_note = None
@@ -145,6 +144,7 @@ def run_review(
         tolerances={**DEFAULT_TOLERANCES, **(tolerances or {})},
         alignment=alignment,
         ground=layer,
+        chainages=chainages,
     )
     n_checks = sum(len(g) for g in CHECK_GROUPS)
     done = 0
@@ -218,9 +218,9 @@ def run_review(
         "checks": [asdict(r) for r in ctx.runs],
         "entities": sorted(ctx.entities, key=lambda e: e["chainage"]),
         "junctions": [
-            {"chainage": r.get("chainage"), "label": str(r.get("junction_type") or r.get("cross_road") or "Junction"), "doc_name": r.doc_name}
+            {"chainage": ctx.pos(r, "design"), "label": str(r.get("junction_type") or r.get("cross_road") or "Junction"), "doc_name": r.doc_name}
             for r in ctx.of_kind("junction")
-            if r.get("chainage") is not None
+            if ctx.pos(r, "design") is not None
         ],
         "crossings": ctx.crossings,
         "alignment": alignment.to_dict() if alignment is not None else None,

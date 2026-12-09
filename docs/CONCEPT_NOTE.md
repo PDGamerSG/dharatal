@@ -104,7 +104,9 @@ observation identifiers make resubmission review a diff.
 
 **Feasibility.** A working prototype is in this repository. On synthetic DPR packages with 120 seeded errors it
 detects all 120 and raises nothing on the clean packages; a review takes under a second
-([BENCHMARK.md](BENCHMARK.md)). It needs no GPU, no licence fee and no internet connection.
+([BENCHMARK.md](BENCHMARK.md)). It also reviews the sample DPR that NHAI provided end to end: 14 files, about
+650 pages and 84 worksheets in about 90 seconds ([TECHNICAL.md](TECHNICAL.md), section 3). It needs no GPU, no
+licence fee and no internet connection.
 
 **Scalability and sustainability.** Rules, vocabulary and completeness lists are data files under version control.
 The engine is stateless per review. Integration points with Data Lake, Bhoomirashi, PM GatiShakti and the
@@ -116,8 +118,8 @@ outputs and source code are in the repository.
 ## 8. Limits, stated plainly
 
 - The benchmark uses synthetic documents. Accuracy on real DPRs must be measured on findings that an officer
-  confirms or rejects. The prototype is ready to be run on the sample DPR that NHAI provides; that material is not
-  in this repository because the notice forbids sharing it.
+  confirms or rejects. The prototype was calibrated on the sample DPR that NHAI provides. That material, and
+  every finding on it, stays out of this repository because the notice forbids sharing it.
 - Scanned pages without a text layer are reported as unread. OCR is the next step.
 - Drawings are read for their text and tables only. Geometry inside a drawing (a plan and profile sheet) is not
   interpreted.

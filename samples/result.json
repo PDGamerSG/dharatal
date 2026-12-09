@@ -3,8 +3,8 @@
   "name": "dharatal",
   "version": "0.1.0"
  },
- "generated_at": "2026-12-09T18:59:38Z",
- "duration_s": 0.5,
+ "generated_at": "2026-12-09T20:34:10Z",
+ "duration_s": 0.49,
  "project": {
   "nh_number": "753B",
   "nh_mentions": {
@@ -17,7 +17,21 @@
   "name": "Synthetic DPR: four-laning on the open-map centre line of NH-753B (with seeded errors)",
   "synthetic": true,
   "start_chainage_m": 0.0,
-  "end_chainage_m": 57008.0
+  "end_chainage_m": 57008.0,
+  "chainages": {
+   "identical": true,
+   "pairs": 0,
+   "rows_with_both": 8,
+   "spread_m": 0.0,
+   "extents": {
+    "existing": null,
+    "design": [
+     0.0,
+     57008.0
+    ]
+   }
+  },
+  "declared_deviations": 0
  },
  "completeness": [
   {
@@ -151,7 +165,7 @@
    "kind": "cost_estimate",
    "kind_label": "Cost Estimate / BOQ",
    "format": "xlsx",
-   "sha256": "7f0c46c6db04ec5da54b9ea74a415b7b6001f7ccc40e2ba8b50d384ad31c32cd",
+   "sha256": "9f739ab30edf6f7e45146bfd07174dcea0bff07865e1787b359916601112794c",
    "pages": 3,
    "sheets": [
     "Abstract",
@@ -177,7 +191,7 @@
    "kind": "curve_report",
    "kind_label": "Alignment / Curve Report",
    "format": "xlsx",
-   "sha256": "f9943badd442b72abc8ef8b5cf729753aa7980b96c977fa7b7e3324a4df1edbe",
+   "sha256": "54416274a4627b2fdefc49a557b0fb7e1b09c1eb1260a31b55dae65d0e927a3c",
    "pages": 2,
    "sheets": [
     "Horizontal Curves",
@@ -201,7 +215,7 @@
    "kind": "main_report",
    "kind_label": "Main Report",
    "format": "pdf",
-   "sha256": "0fdc43ef8a25df78c7af4fe3d346bd04c098fa590e74ae64b2619efaf3bd7757",
+   "sha256": "f4db6a74b84e3b25fb7cfe03686c6017c720ca05ab22041d9030d7fa5644d40d",
    "pages": 4,
    "sheets": [],
    "tables": 6,
@@ -231,7 +245,9 @@
     ]
    ],
    "error_cells": 0,
-   "meta": {}
+   "meta": {
+    "running_lines": 0
+   }
   },
   {
    "id": "schedule_a",
@@ -240,7 +256,7 @@
    "kind": "schedule_a",
    "kind_label": "Schedule A (Site of the Project)",
    "format": "pdf",
-   "sha256": "be4a4af9dd41d47607fc14ffd8a45063ab1adfa95fef2a4a746ca771f79552e9",
+   "sha256": "cc0bb6b9e93044f8a2297ebb11996cd5c45eebf8cc28b92c863bf72f1b195644",
    "pages": 1,
    "sheets": [],
    "tables": 1,
@@ -256,7 +272,9 @@
     ]
    ],
    "error_cells": 0,
-   "meta": {}
+   "meta": {
+    "running_lines": 0
+   }
   },
   {
    "id": "schedule_b",
@@ -265,7 +283,7 @@
    "kind": "schedule_b",
    "kind_label": "Schedule B (Development of the Project Highway)",
    "format": "pdf",
-   "sha256": "4c026d60010c3d70a4dad945b9164f9694930d4a9b9107dee8d413946d93677a",
+   "sha256": "17ab0730b02e1edfd5177d2cd26a79b49d996de39fe0c38d30a5b6b8581509b7",
    "pages": 3,
    "sheets": [],
    "tables": 8,
@@ -293,7 +311,9 @@
     ]
    ],
    "error_cells": 0,
-   "meta": {}
+   "meta": {
+    "running_lines": 0
+   }
   },
   {
    "id": "schedule_c",
@@ -302,7 +322,7 @@
    "kind": "schedule_c",
    "kind_label": "Schedule C (Project Facilities)",
    "format": "pdf",
-   "sha256": "512d594e36392f60be1156ac34f1d9113729c311a310a352c6dd17ebdb304614",
+   "sha256": "ee91936f2f4aa42373d97789bcdf5be4884d4fed4757b67af5dfb1b73b7bec13",
    "pages": 1,
    "sheets": [],
    "tables": 1,
@@ -318,7 +338,9 @@
     ]
    ],
    "error_cells": 0,
-   "meta": {}
+   "meta": {
+    "running_lines": 0
+   }
   },
   {
    "id": "schedule_d",
@@ -327,7 +349,7 @@
    "kind": "schedule_d",
    "kind_label": "Schedule D (Specifications and Standards)",
    "format": "pdf",
-   "sha256": "c2554019ece6306f365f413364602a5fceba4a2616f75681e12ef47660af382e",
+   "sha256": "7d20049ce3a5ae5ac735295b09d926fc77d34d53cb2455f0e25a3a89d89ea1bf",
    "pages": 1,
    "sheets": [],
    "tables": 0,
@@ -341,7 +363,9 @@
     ]
    ],
    "error_cells": 0,
-   "meta": {}
+   "meta": {
+    "running_lines": 0
+   }
   }
  ],
  "coverage": {
@@ -365,15 +389,15 @@
    "layer": 4,
    "facility": 9
   },
-  "checks_run": 38,
+  "checks_run": 45,
   "checks_skipped": 2,
-  "items_examined": 1408
+  "items_examined": 1403
  },
  "summary": {
-  "total": 42,
+  "total": 41,
   "by_severity": {
    "critical": 5,
-   "major": 30,
+   "major": 29,
    "minor": 6,
    "advisory": 1
   },
@@ -381,7 +405,7 @@
    "code": 7,
    "cross_document": 20,
    "ground": 3,
-   "arithmetic": 9,
+   "arithmetic": 8,
    "completeness": 3
   }
  },
@@ -439,8 +463,8 @@
    "check_id": "GEO-01",
    "category": "code",
    "severity": "critical",
-   "title": "Radius 180 m at 9+250 is below the absolute minimum of 250 m for plain and rolling terrain.",
-   "detail": "Radius 180 m at 9+250 is below the absolute minimum of 250 m for plain and rolling terrain.",
+   "title": "Radius 180 m at 9+250 is below the absolute minimum of 250 m for plain and rolling terrain, and no schedule lists this place as a deviation.",
+   "detail": "Radius 180 m at 9+250 is below the absolute minimum of 250 m for plain and rolling terrain, and no schedule lists this place as a deviation.",
    "evidence": [
     {
      "label": "Radius",
@@ -617,7 +641,7 @@
    "category": "cross_document",
    "severity": "critical",
    "title": "Project length is stated as 57.008 and 57.408 km",
-   "detail": "The DPR gives 2 different values. 57.008 km (2 places, first at DPR Main Report.pdf, p.1); 57.408 km (1 place, first at Schedule A (Site of the Project).pdf, p.1).",
+   "detail": "The DPR gives 2 different values. 57.008 km (2 places, first at DPR Main Report.pdf, p.1); 57.408 km (1 place, first at Schedule A (Site of the Project).pdf, p.1). Lengths found in the tables: 57.008 km (design chainage), 57.008 km (alignment file).",
    "evidence": [
     {
      "label": "Project length = 57.008 km",
@@ -1991,88 +2015,7 @@
    "wording": null
   },
   {
-   "id": "e72105c0fbbb",
-   "check_id": "AR-03",
-   "category": "arithmetic",
-   "severity": "major",
-   "title": "Printed total amount 1,490,422,168 differs from the sum of rows 1,490,172,168",
-   "detail": "The 4 rows above the total add up to 1,490,172,168. The total row states 1,490,422,168. Difference: 250,000.",
-   "evidence": [
-    {
-     "label": "Total row",
-     "value": "1490422168",
-     "doc_id": "cost_estimate",
-     "doc_name": "Cost Estimate and BOQ.xlsx",
-     "doc_kind": "cost_estimate",
-     "page": null,
-     "sheet": "BOQ",
-     "cell": "F23",
-     "table": 1,
-     "row": 20,
-     "bbox": null,
-     "caption": "Bill of Quantities",
-     "snippet": "1490422168",
-     "kind": "document",
-     "lat": null,
-     "lon": null,
-     "url": null
-    },
-    {
-     "label": "First row summed",
-     "value": "D.1 | Prime coat over granular base | sqm | 1026144 | 38 | 38993472",
-     "doc_id": "cost_estimate",
-     "doc_name": "Cost Estimate and BOQ.xlsx",
-     "doc_kind": "cost_estimate",
-     "page": null,
-     "sheet": "BOQ",
-     "cell": null,
-     "table": 1,
-     "row": 16,
-     "bbox": null,
-     "caption": "Bill of Quantities",
-     "snippet": "D.1 | Prime coat over granular base | sqm | 1026144 | 38 | 38993472",
-     "kind": "document",
-     "lat": null,
-     "lon": null,
-     "url": null
-    },
-    {
-     "label": "Last row summed",
-     "value": "D.4 | Bituminous Concrete (BC), 40 mm thick | cum | 41046 | 11260 | 462177960",
-     "doc_id": "cost_estimate",
-     "doc_name": "Cost Estimate and BOQ.xlsx",
-     "doc_kind": "cost_estimate",
-     "page": null,
-     "sheet": "BOQ",
-     "cell": null,
-     "table": 1,
-     "row": 19,
-     "bbox": null,
-     "caption": "Bill of Quantities",
-     "snippet": "D.4 | Bituminous Concrete (BC), 40 mm thick | cum | 41046 | 11260 | 462177960",
-     "kind": "document",
-     "lat": null,
-     "lon": null,
-     "url": null
-    }
-   ],
-   "requirement": {
-    "ref": "Arithmetic accuracy of schedules and estimates",
-    "text": "A total must equal the sum of the rows it totals.",
-    "basis": "arithmetic",
-    "status": "n/a",
-    "rule_id": null
-   },
-   "action": "Recompute the total. Check for a missing, repeated or mistyped row.",
-   "subject": "Bill of Quantities",
-   "chainage": null,
-   "confidence": 1.0,
-   "status": "pending_review",
-   "note": "Machine-generated finding. For review by the officer.",
-   "wording": null
-  },
-  {
-   "id": "48afeb682195",
+   "id": "dbb359ca7509",
    "check_id": "AR-04",
    "category": "arithmetic",
    "severity": "major",
@@ -2089,7 +2032,7 @@
      "sheet": "BOQ",
      "cell": "D16",
      "table": 1,
-     "row": 13,
+     "row": 12,
      "bbox": null,
      "caption": "Bill of Quantities",
      "snippet": "256536",
@@ -2108,7 +2051,7 @@
      "sheet": "BOQ",
      "cell": "E16",
      "table": 1,
-     "row": 13,
+     "row": 12,
      "bbox": null,
      "caption": "Bill of Quantities",
      "snippet": "2715",
@@ -2127,7 +2070,7 @@
      "sheet": "BOQ",
      "cell": "F16",
      "table": 1,
-     "row": 13,
+     "row": 12,
      "bbox": null,
      "caption": "Bill of Quantities",
      "snippet": "766144764",
@@ -2153,7 +2096,7 @@
    "wording": null
   },
   {
-   "id": "cd599ae6d465",
+   "id": "6e30f6031c23",
    "check_id": "AR-05",
    "category": "arithmetic",
    "severity": "major",
@@ -2170,7 +2113,7 @@
      "sheet": "BOQ",
      "cell": null,
      "table": 1,
-     "row": 42,
+     "row": 41,
      "bbox": null,
      "caption": "Bill of Quantities",
      "snippet": "I.3 | Retro-reflective traffic signs | nos | 486 | 9650 | 4689900",
@@ -2189,7 +2132,7 @@
      "sheet": "BOQ",
      "cell": null,
      "table": 1,
-     "row": 44,
+     "row": 43,
      "bbox": null,
      "caption": "Bill of Quantities",
      "snippet": "I.5 | Retro-reflective traffic signs | nos | 486 | 9650 | 4689900",
@@ -3368,8 +3311,8 @@
    "check_id": "AR-03",
    "title": "Printed totals equal the sum of the rows",
    "category": "arithmetic",
-   "examined": 15,
-   "flagged": 2,
+   "examined": 14,
+   "flagged": 1,
    "skipped_reason": null
   },
   {
@@ -3408,8 +3351,48 @@
    "check_id": "AR-08",
    "title": "Chainages are inside the project limits and in sequence",
    "category": "arithmetic",
-   "examined": 339,
+   "examined": 321,
    "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "WB-01",
+   "title": "Totals of a workbook are formulas, not typed numbers",
+   "category": "arithmetic",
+   "examined": 0,
+   "flagged": 0,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "WB-02",
+   "title": "A SUM covers every row above it",
+   "category": "arithmetic",
+   "examined": 0,
+   "flagged": 0,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "WB-03",
+   "title": "A percentage in a row label is the percentage its formula uses",
+   "category": "arithmetic",
+   "examined": 0,
+   "flagged": 0,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "WB-04",
+   "title": "Hidden sheets of a workbook are declared, and what reads them",
+   "category": "arithmetic",
+   "examined": 5,
+   "flagged": 0,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "WB-05",
+   "title": "Amounts of the cost abstract are linked to their sub-estimates",
+   "category": "arithmetic",
+   "examined": 9,
+   "flagged": 0,
    "skipped_reason": null
   },
   {
@@ -3521,6 +3504,22 @@
    "title": "Gradient steeper than the ruling gradient",
    "category": "code",
    "examined": 29,
+   "flagged": 0,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "GEO-09",
+   "title": "Gradient at a vertical intersection point above the limiting gradient",
+   "category": "code",
+   "examined": 0,
+   "flagged": 0,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "GEO-10",
+   "title": "Curve radius below the minimum that the curve table itself adopts",
+   "category": "code",
+   "examined": 0,
    "flagged": 0,
    "skipped_reason": null
   },
@@ -3676,6 +3675,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 600.0,
+   "listed_at": 600.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -3686,6 +3686,7 @@
      "row": 1,
      "type": "pipe_culvert",
      "chainage": 600.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -3699,6 +3700,7 @@
      "row": 1,
      "type": "pipe_culvert",
      "chainage": 600.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -3712,6 +3714,7 @@
      "row": 1,
      "type": "pipe_culvert",
      "chainage": 600.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -3724,6 +3727,7 @@
    "type": "minor_bridge",
    "label": "Minor bridge",
    "chainage": 1550.0,
+   "listed_at": 1550.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -3734,6 +3738,7 @@
      "row": 1,
      "type": "minor_bridge",
      "chainage": 1550.0,
+     "frame": "design",
      "span": "3 x 25.0",
      "length": 75.0,
      "width": 12.5
@@ -3747,6 +3752,7 @@
      "row": 2,
      "type": "minor_bridge",
      "chainage": 1550.0,
+     "frame": "design",
      "span": "3 x 25.0",
      "length": 75.0,
      "width": null
@@ -3760,6 +3766,7 @@
      "row": 1,
      "type": "minor_bridge",
      "chainage": 1550.0,
+     "frame": "design",
      "span": "3 x 25.0",
      "length": 75.0,
      "width": 12.5
@@ -3772,6 +3779,7 @@
    "type": "minor_bridge",
    "label": "Minor bridge",
    "chainage": 1550.0,
+   "listed_at": 1550.0,
    "mentions": [
     {
      "doc_id": "schedule_a",
@@ -3782,6 +3790,7 @@
      "row": 1,
      "type": "minor_bridge",
      "chainage": 1550.0,
+     "frame": "design",
      "span": "1 x 12.0",
      "length": null,
      "width": 8.4
@@ -3794,6 +3803,7 @@
    "type": "lvup",
    "label": "Light vehicular underpass (LVUP)",
    "chainage": 3123.0,
+   "listed_at": 3123.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -3804,6 +3814,7 @@
      "row": 1,
      "type": "lvup",
      "chainage": 3123.0,
+     "frame": "design",
      "span": "1 x 12.0",
      "length": 12.0,
      "width": 12.5
@@ -3817,6 +3828,7 @@
      "row": 3,
      "type": "lvup",
      "chainage": 3123.0,
+     "frame": "design",
      "span": "1 x 12.0",
      "length": 12.0,
      "width": null
@@ -3830,6 +3842,7 @@
      "row": 1,
      "type": "svup",
      "chainage": 3123.0,
+     "frame": "design",
      "span": "1 x 12.0",
      "length": 12.0,
      "width": 12.5
@@ -3842,6 +3855,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 3600.0,
+   "listed_at": 3600.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -3852,6 +3866,7 @@
      "row": 2,
      "type": "pipe_culvert",
      "chainage": 3600.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -3865,6 +3880,7 @@
      "row": 4,
      "type": "pipe_culvert",
      "chainage": 3600.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": null
@@ -3878,6 +3894,7 @@
      "row": 2,
      "type": "pipe_culvert",
      "chainage": 3600.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -3890,6 +3907,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 4700.0,
+   "listed_at": 4700.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -3900,6 +3918,7 @@
      "row": 3,
      "type": "pipe_culvert",
      "chainage": 4700.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -3913,6 +3932,7 @@
      "row": 5,
      "type": "pipe_culvert",
      "chainage": 4700.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -3926,6 +3946,7 @@
      "row": 3,
      "type": "pipe_culvert",
      "chainage": 4700.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -3938,6 +3959,7 @@
    "type": "vup",
    "label": "Vehicular underpass (VUP)",
    "chainage": 5293.0,
+   "listed_at": 5293.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -3948,6 +3970,7 @@
      "row": 2,
      "type": "vup",
      "chainage": 5293.0,
+     "frame": "design",
      "span": "1 x 20.0",
      "length": 20.0,
      "width": 12.5
@@ -3961,6 +3984,7 @@
      "row": 6,
      "type": "vup",
      "chainage": 5293.0,
+     "frame": "design",
      "span": "1 x 20.0",
      "length": 20.0,
      "width": null
@@ -3974,6 +3998,7 @@
      "row": 2,
      "type": "vup",
      "chainage": 5293.0,
+     "frame": "design",
      "span": "1 x 20.0",
      "length": 20.0,
      "width": 12.5
@@ -3986,6 +4011,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 5800.0,
+   "listed_at": 5800.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -3996,6 +4022,7 @@
      "row": 4,
      "type": "pipe_culvert",
      "chainage": 5800.0,
+     "frame": "design",
      "span": null,
      "length": null,
      "width": 12.5
@@ -4009,6 +4036,7 @@
      "row": 7,
      "type": "pipe_culvert",
      "chainage": 5800.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -4022,6 +4050,7 @@
      "row": 4,
      "type": "pipe_culvert",
      "chainage": 5800.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4034,6 +4063,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 6900.0,
+   "listed_at": 6900.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4044,6 +4074,7 @@
      "row": 5,
      "type": "pipe_culvert",
      "chainage": 6900.0,
+     "frame": "design",
      "span": null,
      "length": null,
      "width": 12.5
@@ -4057,6 +4088,7 @@
      "row": 8,
      "type": "pipe_culvert",
      "chainage": 6900.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": null
@@ -4070,6 +4102,7 @@
      "row": 5,
      "type": "pipe_culvert",
      "chainage": 6900.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -4082,6 +4115,7 @@
    "type": "box_culvert",
    "label": "Box culvert",
    "chainage": 8030.0,
+   "listed_at": 8030.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4092,6 +4126,7 @@
      "row": 6,
      "type": "box_culvert",
      "chainage": 8030.0,
+     "frame": "design",
      "span": "1 x 6.0 x 4.0",
      "length": 6.0,
      "width": 12.5
@@ -4105,6 +4140,7 @@
      "row": 9,
      "type": "box_culvert",
      "chainage": 8030.0,
+     "frame": "design",
      "span": "1 x 6.0 x 4.0",
      "length": 6.0,
      "width": null
@@ -4118,6 +4154,7 @@
      "row": 6,
      "type": "box_culvert",
      "chainage": 8030.0,
+     "frame": "design",
      "span": "1 x 6.0 x 4.0",
      "length": 6.0,
      "width": 12.5
@@ -4130,6 +4167,7 @@
    "type": "slab_culvert",
    "label": "Slab culvert",
    "chainage": 8030.0,
+   "listed_at": 8030.0,
    "mentions": [
     {
      "doc_id": "schedule_a",
@@ -4140,6 +4178,7 @@
      "row": 2,
      "type": "slab_culvert",
      "chainage": 8030.0,
+     "frame": "design",
      "span": "1 x 3.6",
      "length": null,
      "width": 8.4
@@ -4152,6 +4191,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 9300.0,
+   "listed_at": 9300.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4162,6 +4202,7 @@
      "row": 7,
      "type": "pipe_culvert",
      "chainage": 9300.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4175,6 +4216,7 @@
      "row": 10,
      "type": "pipe_culvert",
      "chainage": 9300.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -4188,6 +4230,7 @@
      "row": 7,
      "type": "pipe_culvert",
      "chainage": 9300.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4200,6 +4243,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 11000.0,
+   "listed_at": 11000.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4210,6 +4254,7 @@
      "row": 8,
      "type": "pipe_culvert",
      "chainage": 11000.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4223,6 +4268,7 @@
      "row": 11,
      "type": "pipe_culvert",
      "chainage": 11000.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -4236,6 +4282,7 @@
      "row": 8,
      "type": "pipe_culvert",
      "chainage": 11000.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4248,6 +4295,7 @@
    "type": "minor_bridge",
    "label": "Minor bridge",
    "chainage": 11560.0,
+   "listed_at": 11560.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4258,6 +4306,7 @@
      "row": 2,
      "type": "minor_bridge",
      "chainage": 11560.0,
+     "frame": "design",
      "span": "2 x 25.0",
      "length": 60.0,
      "width": 12.5
@@ -4271,6 +4320,7 @@
      "row": 12,
      "type": "minor_bridge",
      "chainage": 11560.0,
+     "frame": "design",
      "span": "2 x 25.0",
      "length": 50.0,
      "width": null
@@ -4284,6 +4334,7 @@
      "row": 2,
      "type": "minor_bridge",
      "chainage": 11560.0,
+     "frame": "design",
      "span": "2 x 25.0",
      "length": 50.0,
      "width": 12.5
@@ -4296,6 +4347,7 @@
    "type": "minor_bridge",
    "label": "Minor bridge",
    "chainage": 11560.0,
+   "listed_at": 11560.0,
    "mentions": [
     {
      "doc_id": "schedule_a",
@@ -4306,6 +4358,7 @@
      "row": 3,
      "type": "minor_bridge",
      "chainage": 11560.0,
+     "frame": "design",
      "span": "1 x 15.0",
      "length": null,
      "width": 8.4
@@ -4318,6 +4371,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 11700.0,
+   "listed_at": 11700.0,
    "mentions": [
     {
      "doc_id": "main_report",
@@ -4328,6 +4382,7 @@
      "row": 11,
      "type": "pipe_culvert",
      "chainage": 11700.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4340,6 +4395,7 @@
    "type": "svup",
    "label": "Smaller vehicular underpass (SVUP)",
    "chainage": 12513.0,
+   "listed_at": 12513.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4350,6 +4406,7 @@
      "row": 3,
      "type": "svup",
      "chainage": 12513.0,
+     "frame": "design",
      "span": "1 x 7.0",
      "length": 7.0,
      "width": 12.5
@@ -4363,6 +4420,7 @@
      "row": 13,
      "type": "svup",
      "chainage": 12513.0,
+     "frame": "design",
      "span": "1 x 7.0",
      "length": 7.0,
      "width": null
@@ -4376,6 +4434,7 @@
      "row": 1,
      "type": "svup",
      "chainage": 12513.0,
+     "frame": "design",
      "span": "1 x 7.0",
      "length": 7.0,
      "width": 12.5
@@ -4388,6 +4447,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 13400.0,
+   "listed_at": 13400.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4398,6 +4458,7 @@
      "row": 9,
      "type": "pipe_culvert",
      "chainage": 13400.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4411,6 +4472,7 @@
      "row": 14,
      "type": "pipe_culvert",
      "chainage": 13400.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -4424,6 +4486,7 @@
      "row": 9,
      "type": "pipe_culvert",
      "chainage": 13400.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4436,6 +4499,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 15100.0,
+   "listed_at": 15100.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4446,6 +4510,7 @@
      "row": 10,
      "type": "pipe_culvert",
      "chainage": 15100.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4459,6 +4524,7 @@
      "row": 15,
      "type": "pipe_culvert",
      "chainage": 15100.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -4472,6 +4538,7 @@
      "row": 10,
      "type": "pipe_culvert",
      "chainage": 15100.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4484,6 +4551,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 16200.0,
+   "listed_at": 16200.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4494,6 +4562,7 @@
      "row": 11,
      "type": "pipe_culvert",
      "chainage": 16200.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4507,6 +4576,7 @@
      "row": 16,
      "type": "pipe_culvert",
      "chainage": 16200.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -4519,6 +4589,7 @@
    "type": "lvup",
    "label": "Light vehicular underpass (LVUP)",
    "chainage": 17512.0,
+   "listed_at": 17512.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4529,6 +4600,7 @@
      "row": 4,
      "type": "lvup",
      "chainage": 17512.0,
+     "frame": "design",
      "span": "1 x 12.0",
      "length": 12.0,
      "width": 12.5
@@ -4542,6 +4614,7 @@
      "row": 17,
      "type": "lvup",
      "chainage": 17512.0,
+     "frame": "design",
      "span": "1 x 12.0",
      "length": 12.0,
      "width": null
@@ -4554,6 +4627,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 19000.0,
+   "listed_at": 19000.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4564,6 +4638,7 @@
      "row": 12,
      "type": "pipe_culvert",
      "chainage": 19000.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4577,6 +4652,7 @@
      "row": 18,
      "type": "pipe_culvert",
      "chainage": 19000.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -4590,6 +4666,7 @@
      "row": 12,
      "type": "pipe_culvert",
      "chainage": 19000.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4602,6 +4679,7 @@
    "type": "box_culvert",
    "label": "Box culvert",
    "chainage": 19350.0,
+   "listed_at": 19350.0,
    "mentions": [
     {
      "doc_id": "cost_estimate",
@@ -4612,6 +4690,7 @@
      "row": 19,
      "type": "box_culvert",
      "chainage": 19350.0,
+     "frame": "design",
      "span": "1 x 4.0 x 3.0",
      "length": 4.0,
      "width": null
@@ -4624,6 +4703,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 20300.0,
+   "listed_at": 20300.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4634,6 +4714,7 @@
      "row": 13,
      "type": "pipe_culvert",
      "chainage": 20300.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4647,6 +4728,7 @@
      "row": 20,
      "type": "pipe_culvert",
      "chainage": 20300.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -4660,6 +4742,7 @@
      "row": 13,
      "type": "pipe_culvert",
      "chainage": 20300.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4672,6 +4755,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 21600.0,
+   "listed_at": 21600.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4682,6 +4766,7 @@
      "row": 14,
      "type": "pipe_culvert",
      "chainage": 21600.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4695,6 +4780,7 @@
      "row": 21,
      "type": "pipe_culvert",
      "chainage": 21600.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -4708,6 +4794,7 @@
      "row": 14,
      "type": "pipe_culvert",
      "chainage": 21600.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4720,6 +4807,7 @@
    "type": "svup",
    "label": "Smaller vehicular underpass (SVUP)",
    "chainage": 22259.0,
+   "listed_at": 22259.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4730,6 +4818,7 @@
      "row": 5,
      "type": "svup",
      "chainage": 22259.0,
+     "frame": "design",
      "span": "1 x 7.0",
      "length": 7.0,
      "width": 12.5
@@ -4743,6 +4832,7 @@
      "row": 22,
      "type": "svup",
      "chainage": 22259.0,
+     "frame": "design",
      "span": "1 x 7.0",
      "length": 7.0,
      "width": null
@@ -4756,6 +4846,7 @@
      "row": 2,
      "type": "svup",
      "chainage": 22259.0,
+     "frame": "design",
      "span": "1 x 7.0",
      "length": 7.0,
      "width": 12.5
@@ -4768,6 +4859,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 23300.0,
+   "listed_at": 23300.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4778,6 +4870,7 @@
      "row": 15,
      "type": "pipe_culvert",
      "chainage": 23300.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4791,6 +4884,7 @@
      "row": 23,
      "type": "pipe_culvert",
      "chainage": 23300.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -4804,6 +4898,7 @@
      "row": 15,
      "type": "pipe_culvert",
      "chainage": 23300.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -4816,6 +4911,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 24400.0,
+   "listed_at": 24400.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4826,6 +4922,7 @@
      "row": 16,
      "type": "pipe_culvert",
      "chainage": 24400.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -4839,6 +4936,7 @@
      "row": 24,
      "type": "pipe_culvert",
      "chainage": 24400.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": null
@@ -4852,6 +4950,7 @@
      "row": 16,
      "type": "pipe_culvert",
      "chainage": 24400.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -4864,6 +4963,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 25900.0,
+   "listed_at": 25900.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4874,6 +4974,7 @@
      "row": 17,
      "type": "pipe_culvert",
      "chainage": 25900.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -4887,6 +4988,7 @@
      "row": 25,
      "type": "pipe_culvert",
      "chainage": 25900.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": null
@@ -4900,6 +5002,7 @@
      "row": 17,
      "type": "pipe_culvert",
      "chainage": 25900.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -4912,6 +5015,7 @@
    "type": "box_culvert",
    "label": "Box culvert",
    "chainage": 27223.0,
+   "listed_at": 27223.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4922,6 +5026,7 @@
      "row": 18,
      "type": "box_culvert",
      "chainage": 27223.0,
+     "frame": "design",
      "span": "1 x 4.0 x 3.0",
      "length": 4.0,
      "width": 12.5
@@ -4935,6 +5040,7 @@
      "row": 26,
      "type": "box_culvert",
      "chainage": 27223.0,
+     "frame": "design",
      "span": "1 x 4.0 x 3.0",
      "length": 4.0,
      "width": null
@@ -4948,6 +5054,7 @@
      "row": 18,
      "type": "box_culvert",
      "chainage": 27223.0,
+     "frame": "design",
      "span": "1 x 4.0 x 3.0",
      "length": 4.0,
      "width": 12.5
@@ -4960,6 +5067,7 @@
    "type": "slab_culvert",
    "label": "Slab culvert",
    "chainage": 27223.0,
+   "listed_at": 27223.0,
    "mentions": [
     {
      "doc_id": "schedule_a",
@@ -4970,6 +5078,7 @@
      "row": 4,
      "type": "slab_culvert",
      "chainage": 27223.0,
+     "frame": "design",
      "span": "1 x 2.4",
      "length": null,
      "width": 8.4
@@ -4982,6 +5091,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 28300.0,
+   "listed_at": 28300.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -4992,6 +5102,7 @@
      "row": 19,
      "type": "pipe_culvert",
      "chainage": 28300.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -5005,6 +5116,7 @@
      "row": 27,
      "type": "pipe_culvert",
      "chainage": 28300.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": null
@@ -5018,6 +5130,7 @@
      "row": 19,
      "type": "pipe_culvert",
      "chainage": 28300.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -5030,6 +5143,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 29600.0,
+   "listed_at": 29600.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5040,6 +5154,7 @@
      "row": 20,
      "type": "pipe_culvert",
      "chainage": 29600.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -5053,6 +5168,7 @@
      "row": 28,
      "type": "pipe_culvert",
      "chainage": 29600.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -5066,6 +5182,7 @@
      "row": 20,
      "type": "pipe_culvert",
      "chainage": 29600.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -5078,6 +5195,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 30700.0,
+   "listed_at": 30700.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5088,6 +5206,7 @@
      "row": 21,
      "type": "pipe_culvert",
      "chainage": 30700.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -5101,6 +5220,7 @@
      "row": 29,
      "type": "pipe_culvert",
      "chainage": 30700.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": null
@@ -5114,6 +5234,7 @@
      "row": 21,
      "type": "pipe_culvert",
      "chainage": 30700.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -5126,6 +5247,7 @@
    "type": "major_bridge",
    "label": "Major bridge",
    "chainage": 32168.0,
+   "listed_at": 32168.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5136,6 +5258,7 @@
      "row": 1,
      "type": "major_bridge",
      "chainage": 32168.0,
+     "frame": "design",
      "span": "5 x 30.0",
      "length": 150.0,
      "width": 12.5
@@ -5149,6 +5272,7 @@
      "row": 30,
      "type": "major_bridge",
      "chainage": 32168.0,
+     "frame": "design",
      "span": "4 x 30.0",
      "length": 120.0,
      "width": null
@@ -5162,6 +5286,7 @@
      "row": 3,
      "type": "major_bridge",
      "chainage": 32168.0,
+     "frame": "design",
      "span": "5 x 30.0",
      "length": 150.0,
      "width": 12.5
@@ -5174,6 +5299,7 @@
    "type": "minor_bridge",
    "label": "Minor bridge",
    "chainage": 32168.0,
+   "listed_at": 32168.0,
    "mentions": [
     {
      "doc_id": "schedule_a",
@@ -5184,6 +5310,7 @@
      "row": 5,
      "type": "minor_bridge",
      "chainage": 32168.0,
+     "frame": "design",
      "span": "4 x 18.0",
      "length": null,
      "width": 8.4
@@ -5196,6 +5323,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 32900.0,
+   "listed_at": 32900.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5206,6 +5334,7 @@
      "row": 22,
      "type": "pipe_culvert",
      "chainage": 32900.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -5219,6 +5348,7 @@
      "row": 31,
      "type": "pipe_culvert",
      "chainage": 32900.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": null
@@ -5232,6 +5362,7 @@
      "row": 22,
      "type": "pipe_culvert",
      "chainage": 32900.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -5244,6 +5375,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 34200.0,
+   "listed_at": 34200.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5254,6 +5386,7 @@
      "row": 23,
      "type": "pipe_culvert",
      "chainage": 34200.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -5267,6 +5400,7 @@
      "row": 32,
      "type": "pipe_culvert",
      "chainage": 34200.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -5280,6 +5414,7 @@
      "row": 23,
      "type": "pipe_culvert",
      "chainage": 34200.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -5292,6 +5427,7 @@
    "type": "lvup",
    "label": "Light vehicular underpass (LVUP)",
    "chainage": 35558.0,
+   "listed_at": 35558.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5302,6 +5438,7 @@
      "row": 6,
      "type": "lvup",
      "chainage": 35558.0,
+     "frame": "design",
      "span": "1 x 12.0",
      "length": 12.0,
      "width": 12.5
@@ -5315,6 +5452,7 @@
      "row": 33,
      "type": "lvup",
      "chainage": 35558.0,
+     "frame": "design",
      "span": "1 x 12.0",
      "length": 12.0,
      "width": null
@@ -5328,6 +5466,7 @@
      "row": 3,
      "type": "lvup",
      "chainage": 35558.0,
+     "frame": "design",
      "span": "1 x 12.0",
      "length": 12.0,
      "width": 12.5
@@ -5340,6 +5479,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 37400.0,
+   "listed_at": 37400.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5350,6 +5490,7 @@
      "row": 24,
      "type": "pipe_culvert",
      "chainage": 37400.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -5363,6 +5504,7 @@
      "row": 34,
      "type": "pipe_culvert",
      "chainage": 37400.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -5376,6 +5518,7 @@
      "row": 24,
      "type": "pipe_culvert",
      "chainage": 37400.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -5388,6 +5531,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 39100.0,
+   "listed_at": 39100.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5398,6 +5542,7 @@
      "row": 25,
      "type": "pipe_culvert",
      "chainage": 39100.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -5411,6 +5556,7 @@
      "row": 35,
      "type": "pipe_culvert",
      "chainage": 39100.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -5424,6 +5570,7 @@
      "row": 25,
      "type": "pipe_culvert",
      "chainage": 39100.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -5436,6 +5583,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 40600.0,
+   "listed_at": 40600.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5446,6 +5594,7 @@
      "row": 26,
      "type": "pipe_culvert",
      "chainage": 40600.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -5459,6 +5608,7 @@
      "row": 36,
      "type": "pipe_culvert",
      "chainage": 40600.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -5472,6 +5622,7 @@
      "row": 26,
      "type": "pipe_culvert",
      "chainage": 40600.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -5484,6 +5635,7 @@
    "type": "svup",
    "label": "Smaller vehicular underpass (SVUP)",
    "chainage": 41258.0,
+   "listed_at": 41258.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5494,6 +5646,7 @@
      "row": 7,
      "type": "svup",
      "chainage": 41258.0,
+     "frame": "design",
      "span": "1 x 7.0",
      "length": 7.0,
      "width": 12.5
@@ -5507,6 +5660,7 @@
      "row": 37,
      "type": "svup",
      "chainage": 41258.0,
+     "frame": "design",
      "span": "1 x 7.0",
      "length": 7.0,
      "width": null
@@ -5520,6 +5674,7 @@
      "row": 4,
      "type": "svup",
      "chainage": 41258.0,
+     "frame": "design",
      "span": "1 x 7.0",
      "length": 7.0,
      "width": 12.5
@@ -5532,6 +5687,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 41900.0,
+   "listed_at": 41900.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5542,6 +5698,7 @@
      "row": 27,
      "type": "pipe_culvert",
      "chainage": 41900.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -5555,6 +5712,7 @@
      "row": 38,
      "type": "pipe_culvert",
      "chainage": 41900.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": null
@@ -5568,6 +5726,7 @@
      "row": 27,
      "type": "pipe_culvert",
      "chainage": 41900.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -5580,6 +5739,7 @@
    "type": "minor_bridge",
    "label": "Minor bridge",
    "chainage": 42532.0,
+   "listed_at": 42532.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5590,6 +5750,7 @@
      "row": 3,
      "type": "minor_bridge",
      "chainage": 42532.0,
+     "frame": "design",
      "span": "1 x 15.0",
      "length": 15.0,
      "width": 12.5
@@ -5603,6 +5764,7 @@
      "row": 39,
      "type": "minor_bridge",
      "chainage": 42532.0,
+     "frame": "design",
      "span": "1 x 15.0",
      "length": 15.0,
      "width": null
@@ -5616,6 +5778,7 @@
      "row": 4,
      "type": "minor_bridge",
      "chainage": 42532.0,
+     "frame": "design",
      "span": "1 x 15.0",
      "length": 15.0,
      "width": 12.5
@@ -5628,6 +5791,7 @@
    "type": "minor_bridge",
    "label": "Minor bridge",
    "chainage": 42532.0,
+   "listed_at": 42532.0,
    "mentions": [
     {
      "doc_id": "schedule_a",
@@ -5638,6 +5802,7 @@
      "row": 6,
      "type": "minor_bridge",
      "chainage": 42532.0,
+     "frame": "design",
      "span": "1 x 9.0",
      "length": null,
      "width": 8.4
@@ -5650,6 +5815,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 43200.0,
+   "listed_at": 43200.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5660,6 +5826,7 @@
      "row": 28,
      "type": "pipe_culvert",
      "chainage": 43200.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -5673,6 +5840,7 @@
      "row": 40,
      "type": "pipe_culvert",
      "chainage": 43200.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -5686,6 +5854,7 @@
      "row": 28,
      "type": "pipe_culvert",
      "chainage": 43200.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -5698,6 +5867,7 @@
    "type": "major_bridge",
    "label": "Major bridge",
    "chainage": 44733.0,
+   "listed_at": 44733.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5708,6 +5878,7 @@
      "row": 2,
      "type": "major_bridge",
      "chainage": 44733.0,
+     "frame": "design",
      "span": "3 x 30.0",
      "length": 90.0,
      "width": 12.5
@@ -5721,6 +5892,7 @@
      "row": 41,
      "type": "major_bridge",
      "chainage": 44733.0,
+     "frame": "design",
      "span": "3 x 30.0",
      "length": 90.0,
      "width": null
@@ -5734,6 +5906,7 @@
      "row": 5,
      "type": "major_bridge",
      "chainage": 44733.0,
+     "frame": "design",
      "span": "3 x 30.0",
      "length": 90.0,
      "width": 12.5
@@ -5746,6 +5919,7 @@
    "type": "lvup",
    "label": "Light vehicular underpass (LVUP)",
    "chainage": 46020.0,
+   "listed_at": 46020.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5756,6 +5930,7 @@
      "row": 8,
      "type": "lvup",
      "chainage": 46020.0,
+     "frame": "design",
      "span": "1 x 12.0",
      "length": 12.0,
      "width": 12.5
@@ -5769,6 +5944,7 @@
      "row": 42,
      "type": "lvup",
      "chainage": 46020.0,
+     "frame": "design",
      "span": "1 x 12.0",
      "length": 12.0,
      "width": null
@@ -5782,6 +5958,7 @@
      "row": 5,
      "type": "lvup",
      "chainage": 46020.0,
+     "frame": "design",
      "span": "1 x 12.0",
      "length": 12.0,
      "width": 12.5
@@ -5794,6 +5971,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 47900.0,
+   "listed_at": 47900.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5804,6 +5982,7 @@
      "row": 29,
      "type": "pipe_culvert",
      "chainage": 47900.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -5817,6 +5996,7 @@
      "row": 43,
      "type": "pipe_culvert",
      "chainage": 47900.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": null
@@ -5830,6 +6010,7 @@
      "row": 29,
      "type": "pipe_culvert",
      "chainage": 47900.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -5842,6 +6023,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 49600.0,
+   "listed_at": 49600.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5852,6 +6034,7 @@
      "row": 30,
      "type": "pipe_culvert",
      "chainage": 49600.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -5865,6 +6048,7 @@
      "row": 44,
      "type": "pipe_culvert",
      "chainage": 49600.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -5878,6 +6062,7 @@
      "row": 30,
      "type": "pipe_culvert",
      "chainage": 49600.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -5890,6 +6075,7 @@
    "type": "minor_bridge",
    "label": "Minor bridge",
    "chainage": 50149.0,
+   "listed_at": 50149.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5900,6 +6086,7 @@
      "row": 4,
      "type": "minor_bridge",
      "chainage": 50149.0,
+     "frame": "design",
      "span": "3 x 18.0",
      "length": 54.0,
      "width": 12.5
@@ -5913,6 +6100,7 @@
      "row": 45,
      "type": "minor_bridge",
      "chainage": 50149.0,
+     "frame": "design",
      "span": "3 x 18.0",
      "length": 54.0,
      "width": null
@@ -5926,6 +6114,7 @@
      "row": 6,
      "type": "minor_bridge",
      "chainage": 50149.0,
+     "frame": "design",
      "span": "3 x 18.0",
      "length": 54.0,
      "width": 12.5
@@ -5938,6 +6127,7 @@
    "type": "minor_bridge",
    "label": "Minor bridge",
    "chainage": 50149.0,
+   "listed_at": 50149.0,
    "mentions": [
     {
      "doc_id": "schedule_a",
@@ -5948,6 +6138,7 @@
      "row": 7,
      "type": "minor_bridge",
      "chainage": 50149.0,
+     "frame": "design",
      "span": "2 x 10.8",
      "length": null,
      "width": 8.4
@@ -5960,6 +6151,7 @@
    "type": "svup",
    "label": "Smaller vehicular underpass (SVUP)",
    "chainage": 50478.0,
+   "listed_at": 50478.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -5970,6 +6162,7 @@
      "row": 9,
      "type": "svup",
      "chainage": 50478.0,
+     "frame": "design",
      "span": "1 x 7.0",
      "length": 7.0,
      "width": 12.5
@@ -5983,6 +6176,7 @@
      "row": 46,
      "type": "svup",
      "chainage": 50478.0,
+     "frame": "design",
      "span": "1 x 7.0",
      "length": 7.0,
      "width": null
@@ -5996,6 +6190,7 @@
      "row": 6,
      "type": "svup",
      "chainage": 50478.0,
+     "frame": "design",
      "span": "1 x 7.0",
      "length": 7.0,
      "width": 12.5
@@ -6008,6 +6203,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 51800.0,
+   "listed_at": 51800.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -6018,6 +6214,7 @@
      "row": 31,
      "type": "pipe_culvert",
      "chainage": 51800.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -6031,6 +6228,7 @@
      "row": 47,
      "type": "pipe_culvert",
      "chainage": 51800.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": null
@@ -6044,6 +6242,7 @@
      "row": 31,
      "type": "pipe_culvert",
      "chainage": 51800.0,
+     "frame": "design",
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
@@ -6056,6 +6255,7 @@
    "type": "box_culvert",
    "label": "Box culvert",
    "chainage": 52506.0,
+   "listed_at": 52506.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -6066,6 +6266,7 @@
      "row": 32,
      "type": "box_culvert",
      "chainage": 52506.0,
+     "frame": "design",
      "span": "1 x 5.0 x 3.0",
      "length": 5.0,
      "width": 12.5
@@ -6079,6 +6280,7 @@
      "row": 48,
      "type": "box_culvert",
      "chainage": 52506.0,
+     "frame": "design",
      "span": "1 x 5.0 x 3.0",
      "length": 5.0,
      "width": null
@@ -6092,6 +6294,7 @@
      "row": 32,
      "type": "box_culvert",
      "chainage": 52506.0,
+     "frame": "design",
      "span": "1 x 5.0 x 3.0",
      "length": 5.0,
      "width": 12.5
@@ -6104,6 +6307,7 @@
    "type": "slab_culvert",
    "label": "Slab culvert",
    "chainage": 52506.0,
+   "listed_at": 52506.0,
    "mentions": [
     {
      "doc_id": "schedule_a",
@@ -6114,6 +6318,7 @@
      "row": 8,
      "type": "slab_culvert",
      "chainage": 52506.0,
+     "frame": "design",
      "span": "1 x 3.0",
      "length": null,
      "width": 8.4
@@ -6126,6 +6331,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 53500.0,
+   "listed_at": 53500.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -6136,6 +6342,7 @@
      "row": 33,
      "type": "pipe_culvert",
      "chainage": 53500.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -6149,6 +6356,7 @@
      "row": 49,
      "type": "pipe_culvert",
      "chainage": 53500.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -6162,6 +6370,7 @@
      "row": 33,
      "type": "pipe_culvert",
      "chainage": 53500.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -6174,6 +6383,7 @@
    "type": "pipe_culvert",
    "label": "Pipe culvert",
    "chainage": 55000.0,
+   "listed_at": 55000.0,
    "mentions": [
     {
      "doc_id": "schedule_b",
@@ -6184,6 +6394,7 @@
      "row": 34,
      "type": "pipe_culvert",
      "chainage": 55000.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
@@ -6197,6 +6408,7 @@
      "row": 50,
      "type": "pipe_culvert",
      "chainage": 55000.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
@@ -6210,6 +6422,7 @@
      "row": 34,
      "type": "pipe_culvert",
      "chainage": 55000.0,
+     "frame": "design",
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5

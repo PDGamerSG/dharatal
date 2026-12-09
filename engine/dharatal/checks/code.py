@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import re
 import operator
 from typing import Any
 
@@ -82,9 +83,29 @@ def _applies(rule: dict[str, Any], ctx: ReviewContext) -> bool:
     return True
 
 
+_DEVIATION = re.compile(r"deviat|absolute\s+minimum|relax", re.I)
+
+
+def declared_deviations(ctx: ReviewContext) -> list[tuple[float, float, Record]]:
+    """Stretches that the schedules list as a deviation from the manual, in design chainage."""
+    out = []
+    for r in ctx.of_kind("segment"):
+        if r.is_total or r.doc_kind not in ("schedule_d", "schedule_b"):
+            continue
+        src = r.src()
+        if not _DEVIATION.search(" ".join(filter(None, [src.caption, r.group]))):
+            continue
+        a, b = ctx.pos(r, "design", "ch_from"), ctx.pos(r, "design", "ch_to")
+        if a is not None and b is not None and b > a:
+            out.append((a, b, r))
+    return out
+
+
 def code_compliance(ctx: ReviewContext) -> None:
     pack = ctx.rule_pack or load_rules()
     assumed_terrain = ctx.particulars.get("terrain_assumed", False)
+    deviations = declared_deviations(ctx)
+    ctx.particulars["declared_deviations"] = len(deviations)
     for rule in pack["rules"]:
         run = ctx.start(rule["id"], rule["title"], "code")
         if not _applies(rule, ctx):
@@ -109,6 +130,10 @@ def code_compliance(ctx: ReviewContext) -> None:
             env = _env(rec)
             if any(k not in env for k in rule.get("need", [])):
                 continue
+            if rule["target"] in ("curve", "vcurve", "gradient"):
+                at = ctx.pos(rec, "design") if rec.get("chainage") is not None else ctx.pos(rec, "design", "ch_from")
+                # True when a schedule lists this place as a deviation from the manual.
+                env["declared"] = at is not None and any(a - 1.0 <= at <= b + 1.0 for a, b, _ in deviations)
             try:
                 if rule.get("where") and not safe_eval(rule["where"], env):
                     continue

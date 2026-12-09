@@ -25,10 +25,19 @@ def _unique(rows: list[Record]) -> list[Record]:
     """One record per structure inside a document (a summary and a detailed table can both list it)."""
     lex = lexicon()
     out: list[Record] = []
-    for r in sorted(rows, key=lambda r: (r.get("chainage"), -len(r.attrs))):
+    for r in sorted(rows, key=lambda r: (P(r), -len(r.attrs))):
         fam = lex.family(r.get("type"))
         twin = next(
-            (o for o in out if lex.family(o.get("type")) == fam and abs(o.get("chainage") - r.get("chainage")) <= 1.0),
+            (
+                o
+                for o in out
+                if lex.family(o.get("type")) == fam
+                and (
+                    abs(P(o) - P(r)) <= 1.0
+                    # a second table of the same document that names the structure again, a few metres off
+                    or (o.table != r.table and o.get("type") == r.get("type") and abs(P(o) - P(r)) <= 30.0)
+                )
+            ),
             None,
         )
         if twin is None:
@@ -42,13 +51,28 @@ def _unique(rows: list[Record]) -> list[Record]:
     return out
 
 
+def P(rec: Record) -> float | None:
+    """Position of a structure in the chainage its list is compared in (see ``registers``)."""
+    return rec.attrs.get("_pos", rec.attrs.get("chainage"))
+
+
 def registers(ctx: ReviewContext) -> dict[str, dict[str, list[Record]]]:
-    """scope -> doc_id -> unique structure records."""
+    """scope -> doc_id -> unique structure records.
+
+    Existing structures are compared by existing chainage, proposed ones by
+    design chainage. A record printed in the other chainage is converted, and
+    marked so that the comparison allows for the conversion.
+    """
     out: dict[str, dict[str, list[Record]]] = {"proposed": defaultdict(list), "existing": defaultdict(list)}
     for r in ctx.of_kind("structure"):
         if r.get("chainage") is None or r.get("type") is None:
             continue
-        out[r.scope or "proposed"][r.doc_id].append(r)
+        scope = r.scope or "proposed"
+        value, as_printed = ctx.chainages.position(r, "existing" if scope == "existing" else "design")
+        if value is None:
+            continue  # no way to place this row in the other chainage
+        r.attrs["_pos"], r.attrs["_pos_exact"] = value, as_printed
+        out[scope][r.doc_id].append(r)
     return {scope: {d: _unique(rows) for d, rows in docs.items()} for scope, docs in out.items()}
 
 
@@ -62,7 +86,30 @@ def _reference(ctx: ReviewContext, scope: str, regs: dict[str, list[Record]]) ->
     return max(regs, key=lambda d: len(regs[d]))
 
 
-def _match(a_rows: list[Record], b_rows: list[Record], tol: float) -> tuple[list[tuple[Record, Record]], list[Record], list[Record]]:
+def _exact(a: Record, b: Record) -> bool:
+    return bool(a.attrs.get("_pos_exact", True) and b.attrs.get("_pos_exact", True))
+
+
+def _apart(a: Record, b: Record, spread: float = 0.0) -> float:
+    """Distance between two listings of a structure, allowing for a converted chainage.
+
+    When one of the two was converted from the other chainage, the conversion may be off by
+    ``spread``: the caller allows for that with ``_reach``. Such a row may also have been written
+    in the other chainage in the first place (an estimate that copies the existing chainage of a
+    bridge on the old road), so the chainages as printed are compared as well.
+    """
+    d = abs(P(a) - P(b))
+    if _exact(a, b):
+        return d
+    return min(d, abs(a.get("chainage") - b.get("chainage")))
+
+
+def _reach(a: Record, b: Record, base: float, spread: float) -> float:
+    """How far apart two listings may be and still be the same structure."""
+    return base + (0.0 if _exact(a, b) else spread)
+
+
+def _match(a_rows: list[Record], b_rows: list[Record], tol: float, spread: float = 0.0) -> tuple[list[tuple[Record, Record]], list[Record], list[Record]]:
     lex = lexicon()
     cands = []
     for i, a in enumerate(a_rows):
@@ -70,8 +117,8 @@ def _match(a_rows: list[Record], b_rows: list[Record], tol: float) -> tuple[list
         for j, b in enumerate(b_rows):
             if lex.family(b.get("type")) != fa:
                 continue
-            d = abs(a.get("chainage") - b.get("chainage"))
-            if d <= tol:
+            d = _apart(a, b, spread)
+            if d <= _reach(a, b, tol, spread):
                 cands.append((d, i, j))
     cands.sort()
     used_a: set[int] = set()
@@ -97,6 +144,7 @@ def structure_reconciliation(ctx: ReviewContext) -> None:
     tol = ctx.tolerances["link_m"]
     window = ctx.tolerances["link_window_m"]
     note = ctx.tolerances["chainage_note_m"]
+    spread = ctx.chainages.spread_m
 
     for scope, regs in registers(ctx).items():
         ref_id = _reference(ctx, scope, regs)
@@ -109,7 +157,8 @@ def structure_reconciliation(ctx: ReviewContext) -> None:
                 "scope": scope,
                 "type": r.get("type"),
                 "label": lex.label(r.get("type")),
-                "chainage": r.get("chainage"),
+                "chainage": _shown(ctx, r),
+                "listed_at": P(r),
                 "mentions": [_mention(r)],
             }
             for r in ref_rows
@@ -119,7 +168,7 @@ def structure_reconciliation(ctx: ReviewContext) -> None:
                 continue
             fam_other = Counter(lex.family(r.get("type")) for r in rows)
             fam_ref = Counter(lex.family(r.get("type")) for r in ref_rows)
-            pairs, only_ref, only_other = _match(ref_rows, rows, tol)
+            pairs, only_ref, only_other = _match(ref_rows, rows, tol, spread)
             ref_label, other_label = _doc_label(ref_rows[0]), _doc_label(rows[0])
 
             for a, b in pairs:
@@ -134,15 +183,15 @@ def structure_reconciliation(ctx: ReviewContext) -> None:
                         diffs.append(("span_text", "Span arrangement", str(a.get("span_text")), str(b.get("span_text")), "major"))
                 for attr, label, unit, sev, rel in (
                     ("total_length_m", "Total length", " m", "major", 0.02),
-                    ("width", "Width", " m", "minor", 0.0),
+                    ("width", "Width", " m", "minor", 0.012),
                     ("vertical_clearance", "Vertical clearance", " m", "major", 0.0),
                 ):
                     va, vb = a.get(attr), b.get(attr)
                     if va is not None and vb is not None and abs(va - vb) > max(0.05, rel * max(va, vb)):
                         diffs.append((attr, label, f"{fmt(va)}{unit}", f"{fmt(vb)}{unit}", sev))
-                shift = abs(a.get("chainage") - b.get("chainage"))
-                if shift > note:
-                    diffs.append(("chainage", "Chainage", km(a.get("chainage")), km(b.get("chainage")), "minor"))
+                shift = abs(P(a) - P(b))
+                if shift > note and _exact(a, b):
+                    diffs.append(("chainage", "Chainage", km(P(a)), km(P(b)), "minor"))
                 if not diffs:
                     continue
                 severity = "major" if any(d[4] == "major" for d in diffs) else "minor"
@@ -153,9 +202,9 @@ def structure_reconciliation(ctx: ReviewContext) -> None:
                     evidence.append(ev(f"{label} in {other_label}", b, attr, vb))
                 ctx.flag(
                     run_attr,
-                    key=[scope, a.get("type"), round(a.get("chainage")), doc_id, *[d[0] for d in diffs]],
+                    key=[scope, a.get("type"), round(P(a)), doc_id, *[d[0] for d in diffs]],
                     severity=severity,
-                    title=f"{lex.label(ta)} at {km(a.get('chainage'))}: {ref_label} and {other_label} disagree on {', '.join(d[1].lower() for d in diffs)}",
+                    title=f"{lex.label(ta)} at {km(P(a))}: {ref_label} and {other_label} disagree on {', '.join(d[1].lower() for d in diffs)}",
                     detail=f"The same {scope} structure is described differently. {what}.",
                     evidence=evidence,
                     requirement=consistency(
@@ -163,8 +212,8 @@ def structure_reconciliation(ctx: ReviewContext) -> None:
                         "technical schedules, the report, the drawings and the estimate."
                     ),
                     action=f"Decide the correct particulars. Then correct {ref_label} or {other_label}, and the GAD and quantities that follow from it.",
-                    subject=f"{lex.label(ta)} at {km(a.get('chainage'))}",
-                    chainage=a.get("chainage"),
+                    subject=f"{lex.label(ta)} at {km(P(a))}",
+                    chainage=P(a),
                 )
 
             leftover = list(only_other)
@@ -172,38 +221,42 @@ def structure_reconciliation(ctx: ReviewContext) -> None:
                 fam = lex.family(a.get("type"))
                 if not fam_other.get(fam):
                     continue  # the other document does not list this family at all
+                if fam_other[fam] < 0.34 * fam_ref[fam]:
+                    continue  # it names a few of them in passing: that is not a list to reconcile against
                 run_missing.examined += 1
                 near = min(
                     (b for b in leftover if lex.family(b.get("type")) == fam),
-                    key=lambda b: abs(b.get("chainage") - a.get("chainage")),
+                    key=lambda b: _apart(a, b, spread),
                     default=None,
                 )
-                if near is not None and abs(near.get("chainage") - a.get("chainage")) <= window:
+                if near is not None and _apart(a, near, spread) <= _reach(a, near, window, spread):
                     leftover.remove(near)
                     entities[a.id]["mentions"].append(_mention(near))
-                    d = abs(near.get("chainage") - a.get("chainage"))
+                    d = abs(P(near) - P(a))
+                    if not _exact(a, near):
+                        continue  # one of the two chainages was converted: too coarse to call a shift
                     ctx.flag(
                         run_attr,
-                        key=[scope, a.get("type"), round(a.get("chainage")), doc_id, "shift"],
+                        key=[scope, a.get("type"), round(P(a)), doc_id, "shift"],
                         severity="major",
-                        title=f"{lex.label(a.get('type'))}: chainage {km(a.get('chainage'))} in {ref_label} but {km(near.get('chainage'))} in {other_label}",
+                        title=f"{lex.label(a.get('type'))}: chainage {km(P(a))} in {ref_label} but {km(P(near))} in {other_label}",
                         detail=f"The two documents place what appears to be the same structure {fmt(d)} m apart.",
                         evidence=[
-                            ev(f"Chainage in {ref_label}", a, "chainage", km(a.get("chainage"))),
-                            ev(f"Chainage in {other_label}", near, "chainage", km(near.get("chainage"))),
+                            ev(f"Chainage in {ref_label}", a, "chainage", km(P(a))),
+                            ev(f"Chainage in {other_label}", near, "chainage", km(P(near))),
                         ],
                         requirement=consistency("A structure must be at the same chainage in every document."),
                         action="Confirm the chainage from the plan and profile drawing. Correct the document that is wrong.",
-                        subject=f"{lex.label(a.get('type'))} at {km(a.get('chainage'))}",
-                        chainage=a.get("chainage"),
+                        subject=f"{lex.label(a.get('type'))} at {km(P(a))}",
+                        chainage=P(a),
                         confidence=0.8,
                     )
                     continue
                 ctx.flag(
                     run_missing,
-                    key=[scope, a.get("type"), round(a.get("chainage")), doc_id, "absent"],
+                    key=[scope, a.get("type"), round(P(a)), doc_id, "absent"],
                     severity="critical" if fam in HEAVY_FAMILIES else "major",
-                    title=f"{lex.label(a.get('type'))} at {km(a.get('chainage'))} is in {ref_label} but not in {other_label}",
+                    title=f"{lex.label(a.get('type'))} at {km(P(a))} is in {ref_label} but not in {other_label}",
                     detail=(
                         f"{ref_label} lists this {scope} structure. {other_label} lists {fam_other[fam]} structure(s) of the "
                         f"same family, but none within {fmt(window)} m of this chainage."
@@ -213,8 +266,8 @@ def structure_reconciliation(ctx: ReviewContext) -> None:
                         "Every structure in the technical schedules must also be in the report, the drawings and the estimate, and the reverse."
                     ),
                     action=f"Add the structure to {other_label}, or remove it from {ref_label} if it is not proposed. Correct the count and the cost.",
-                    subject=f"{lex.label(a.get('type'))} at {km(a.get('chainage'))}",
-                    chainage=a.get("chainage"),
+                    subject=f"{lex.label(a.get('type'))} at {km(P(a))}",
+                    chainage=P(a),
                 )
             for b in leftover:
                 fam = lex.family(b.get("type"))
@@ -226,14 +279,15 @@ def structure_reconciliation(ctx: ReviewContext) -> None:
                     "scope": scope,
                     "type": b.get("type"),
                     "label": lex.label(b.get("type")),
-                    "chainage": b.get("chainage"),
+                    "chainage": _shown(ctx, b),
+                    "listed_at": P(b),
                     "mentions": [_mention(b)],
                 }
                 ctx.flag(
                     run_missing,
-                    key=[scope, b.get("type"), round(b.get("chainage")), doc_id, "extra"],
+                    key=[scope, b.get("type"), round(P(b)), doc_id, "extra"],
                     severity="critical" if fam in HEAVY_FAMILIES else "major",
-                    title=f"{lex.label(b.get('type'))} at {km(b.get('chainage'))} is in {other_label} but not in {ref_label}",
+                    title=f"{lex.label(b.get('type'))} at {km(P(b))} is in {other_label} but not in {ref_label}",
                     detail=(
                         f"{other_label} lists this {scope} structure. {ref_label} has no structure of the same family "
                         f"within {fmt(window)} m of this chainage."
@@ -243,10 +297,16 @@ def structure_reconciliation(ctx: ReviewContext) -> None:
                         "Every structure in the report, the drawings and the estimate must also be in the technical schedules."
                     ),
                     action=f"Add the structure to {ref_label} if it is proposed, or remove it from {other_label}.",
-                    subject=f"{lex.label(b.get('type'))} at {km(b.get('chainage'))}",
-                    chainage=b.get("chainage"),
+                    subject=f"{lex.label(b.get('type'))} at {km(P(b))}",
+                    chainage=P(b),
                 )
         ctx.entities.extend(entities.values())
+
+
+def _shown(ctx: ReviewContext, rec: Record) -> float:
+    """Where a structure is drawn on the corridor: always by design chainage."""
+    design = ctx.pos(rec, "design")
+    return design if design is not None else P(rec)
 
 
 def _mention(r: Record) -> dict[str, Any]:
@@ -260,6 +320,7 @@ def _mention(r: Record) -> dict[str, Any]:
         "row": r.row,
         "type": r.get("type"),
         "chainage": r.get("chainage"),
+        "frame": r.get("frame") or "design",
         "span": r.get("span_text"),
         "length": r.get("total_length_m"),
         "width": r.get("width"),
@@ -285,18 +346,46 @@ def _table_evidence(label: str, rows: list[Record], family: str) -> Evidence:
     )
 
 
+# Values that properly differ from one stretch or one pavement to the next. Two values in one
+# volume are not a conflict; two volumes with no value in common are.
+SECTIONAL = re.compile(r"thickness|design_speed|design_traffic|design_cbr|design_life|carriageway_width|paved_shoulder|row_width")
+
+
+def _known_lengths(ctx: ReviewContext) -> list[tuple[str, float]]:
+    """Lengths of the project that the tables and the alignment file give, in km."""
+    out = []
+    for frame, label in (("design", "design chainage"), ("existing", "existing chainage")):
+        extent = ctx.chainages.extents.get(frame)
+        if extent:
+            out.append((label, (extent[1] - extent[0]) / 1000.0))
+    if ctx.alignment is not None:
+        out.append(("alignment file", ctx.alignment.length_m / 1000.0))
+    return out
+
+
 def parameter_conflicts(ctx: ReviewContext) -> None:
     run = ctx.start("XD-01", "Key project parameters have one value across the DPR", "cross_document")
     defs = parameter_defs()
     by_name: dict[str, list[Record]] = defaultdict(list)
     for r in ctx.of_kind("param"):
         by_name[r.get("name")].append(r)
+    known = _known_lengths(ctx)
     for name, recs in by_name.items():
         d = defs.get(name)
         if d is None or d.get("compare") is False:
             continue
         run.examined += 1
         tol = float(d.get("tolerance", 0))
+        explained = ""
+        if name == "project_length_km" and known:
+            # A length far from every length of the project is the length of something else (a bypass,
+            # a section of the survey). A length that equals the existing road or the design centre
+            # line is right in its own chainage: an upgraded road has both.
+            recs = [r for r in recs if any(abs(r.get("value") - k) <= 0.15 * k for _, k in known)]
+            close = lambda v: any(abs(v - k) <= max(0.15, 0.003 * k) for _, k in known)  # noqa: E731
+            if recs and all(close(r.get("value")) for r in recs):
+                continue
+            explained = " Lengths found in the tables: " + ", ".join(f"{fmt(k, 3)} km ({label})" for label, k in known) + "."
         groups: list[tuple[float, list[Record]]] = []
         for r in recs:
             v = r.get("value")
@@ -308,6 +397,19 @@ def parameter_conflicts(ctx: ReviewContext) -> None:
                 groups.append((v, [r]))
         if len(groups) < 2:
             continue
+        if SECTIONAL.search(name):
+            per_doc: dict[str, set[int]] = defaultdict(set)
+            for i, (_, rs) in enumerate(groups):
+                for r in rs:
+                    per_doc[r.doc_id].add(i)
+            apart = [
+                (a, b) for a in per_doc for b in per_doc if a < b and not (per_doc[a] & per_doc[b])
+            ]
+            if not apart:
+                continue  # every volume shares a value with every other: the rest are other stretches
+            in_conflict = {d_ for pair in apart for d_ in pair}
+            groups = [(v, [r for r in rs if r.doc_id in in_conflict]) for v, rs in groups]
+            groups = [g for g in groups if g[1]]
         groups.sort(key=lambda g: -len(g[1]))
         unit = d["unit"]
         listing = "; ".join(
@@ -324,7 +426,7 @@ def parameter_conflicts(ctx: ReviewContext) -> None:
             key=[name, *sorted(round(g[0], 3) for g in groups)],
             severity=severity,
             title=f"{d['label']} is stated as {' and '.join(fmt(g[0], 3) for g in groups[:4])} {unit}",
-            detail=f"The DPR gives {len(groups)} different values. {listing}.",
+            detail=f"The DPR gives {len(groups)} different values. {listing}.{explained}",
             evidence=evidence,
             requirement=consistency(f"{d['label']} must have one value in every volume, unless the difference is explained where it is stated."),
             action=(
@@ -335,6 +437,9 @@ def parameter_conflicts(ctx: ReviewContext) -> None:
             subject=d["label"],
             confidence=0.85 if all(r.get("origin") == "table" for r in recs) else 0.75,
         )
+
+
+_COUNT_SHEET = re.compile(r"summary|list\s+of\s+structures|number\s+of\s+structures|abstract\s+of\s+structures", re.I)
 
 
 def count_reconciliation(ctx: ReviewContext) -> None:
@@ -362,6 +467,8 @@ def count_reconciliation(ctx: ReviewContext) -> None:
         kind, scope = c.get("type"), c.scope or "proposed"
         if not kind:
             continue
+        if c.doc_kind == "cost_estimate" and not _COUNT_SHEET.search(c.src().caption or ""):
+            continue  # a number of fittings at the structures in a measurement sheet, not a count of structures
         if kind in facilities or kind in ("toll_plaza", "bus_bay", "truck_lay_by", "rest_area"):
             rows = facilities.get(kind, [])
             if not rows:
@@ -371,8 +478,8 @@ def count_reconciliation(ctx: ReviewContext) -> None:
             key = (scope, f"family:{kind}") if kind in ("bridge", "culvert") else (scope, kind)
             rows = listed.get(key, [])
             fam = kind if kind in ("bridge", "culvert") else lex.family(kind)
-            if not rows and not listed.get((scope, f"family:{fam}")):
-                continue  # no list of this family to count against
+            if not rows:
+                continue  # no list of this type to count against
             where = ref_label.get(scope, "the structure list")
         if rows and rows[0].doc_id == c.doc_id and rows[0].ltable == c.ltable:
             continue
@@ -446,11 +553,13 @@ def tcs_reconciliation(ctx: ReviewContext) -> None:
         stated = (float(ctx.particulars["length_km"]), None)
     if stated is None:
         return
+    every = [r.get("value") for r in ctx.of_kind("param") if r.get("name") == "project_length_km"]
     for doc_id, kinds in per_doc.items():
         run.examined += 1
         covered = sum(kinds.values())
-        if abs(covered - stated[0] * 1000.0) <= max(5.0, ctx.tolerances["length_m"]):
-            continue
+        near = max(5.0, ctx.tolerances["length_m"])
+        if abs(covered - stated[0] * 1000.0) <= near or any(abs(covered - v * 1000.0) <= near for v in every):
+            continue  # the schedule agrees with a length that the DPR states (XD-01 tests whether the lengths agree)
         any_row = next(r for (d, _), r in first.items() if d == doc_id)
         evidence = [ev(f"Cross-section schedule: {fmt(covered)} m in total", any_row)]
         if stated[1] is not None:
@@ -483,22 +592,24 @@ def foreign_identifiers(ctx: ReviewContext) -> None:
     if not own:
         run.skipped_reason = "Project NH number not known."
         return
-    pattern = re.compile(r"\bNH[\s-]*(\d{1,4}[A-Z]{0,2})\b")
+    pattern = re.compile(r"(?<![/\w])NH[ \t]*-?[ \t]*(\d{1,4}[A-Z]{0,2})\b(?![./]\d)")
     hits: dict[str, list[tuple]] = defaultdict(list)
     for doc in ctx.docs:
-        if doc.format != "pdf":
-            continue
+        if doc.format != "pdf" or doc.kind in ("drawings", "tcs"):
+            continue  # a drawing shows sign faces and sample legends, not statements about the project
         for page in doc.pages:
             run.examined += 1
             for m in pattern.finditer(page.text):
                 number = m.group(1).upper()
-                if number == own:
-                    continue
+                if number == own or own.startswith(number) or number.startswith(own):
+                    continue  # the project highway, or the highway it branches from
                 line_start = page.text.rfind("\n", 0, m.start()) + 1
                 line_end = page.text.find("\n", m.end())
                 line = page.text[line_start : line_end if line_end != -1 else None].strip()
-                if re.search(r"junction|cross|connect|intersect|leads|meets|towards|bypass|link|network|corridor", line, re.I):
+                if re.search(r"junction|cross|connect|intersect|leads|meets|towards|bypass|link|network|corridor|spur|\bvia\b|divert", line, re.I):
                     continue  # another highway is named for a reason
+                if re.search(r"\d\s*\+\s*\d{3}", line):
+                    continue  # a row of a table: "NH" is the class of the cross road
                 hits[number].append((doc, page.number, line[:160]))
     for number, places in hits.items():
         doc, page_no, line = places[0]

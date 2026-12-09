@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any, Iterable
 
 from ..chainage import format_chainage
+from ..frames import ChainageMap
 from ..models import (
     CheckRun,
     Document,
@@ -46,6 +47,19 @@ class ReviewContext:
     runs: list[CheckRun] = field(default_factory=list)
     crossings: list[dict[str, Any]] = field(default_factory=list)
     entities: list[dict[str, Any]] = field(default_factory=list)
+    chainages: ChainageMap = field(default_factory=ChainageMap)
+
+    def pos(self, rec: Record, frame: str = "design", attr: str = "chainage") -> float | None:
+        """Chainage of a record in the existing or the design chainage of the project."""
+        return self.chainages.position(rec, frame, attr)[0]
+
+    def limits(self, frame: str = "design") -> tuple[float | None, float | None]:
+        if frame == "design":
+            return self.particulars.get("start_chainage_m"), self.particulars.get("end_chainage_m")
+        extent = self.chainages.extents.get("existing")
+        if extent is None and self.chainages.identical:
+            return self.limits("design")
+        return extent if extent else (None, None)
 
     def of_kind(self, kind: str, totals: bool = False) -> list[Record]:
         return [r for r in self.records if r.kind == kind and (totals or not r.is_total)]

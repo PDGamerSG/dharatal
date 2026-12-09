@@ -27,6 +27,10 @@ Every finding is an observation with its evidence (document, page, table, row, v
 
 The benchmark shows that each check finds what it is designed to find and stays silent on a consistent package. It does not measure accuracy on a real DPR. See [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
+## Calibration on the hackathon sample DPR
+
+The engine also runs end to end on the sample DPR that NHAI provided: 14 files, about 650 PDF pages, 84 worksheets, about 2,700 records and about 7,400 items examined in about 90 seconds on a laptop. The first run exposed what synthetic documents hide: headings over many rows, two chainage systems in one DPR, and estimate formulas that no printed copy shows. The readers and checks were changed for each, and the number of observations fell by about four fifths while the benchmark stayed at full recall with no false alarm. The sample is not in this repository and no value from it is quoted. See [section 3 of the technical documentation](docs/TECHNICAL.md#3-performance-and-accuracy-assessment).
+
 ## Quick start
 
 Requirements: Python 3.11 or later with [uv](https://docs.astral.sh/uv/), and Node.js 20 or later for the workbench.
@@ -73,7 +77,7 @@ For work on the workbench, run `npm run dev` in `web/`. The dev server proxies `
 
 Put the files of the submission in one folder (PDF, XLSX, KML or KMZ; sub-folders are read) and run `dharatal review <folder>`, or upload them in the workbench. A zip of the files can be uploaded as it is.
 
-For the ground checks the engine needs the alignment (KML or KMZ in the submission) and a ground layer. The ground layer is a file, `ground_layer.json`, in the submission folder. To let the engine fetch it from an Overpass server of your choice, set `DHARATAL_OVERPASS_URL` and `DHARATAL_GROUND=online`. Without a ground layer the ground checks are reported as not run.
+For the ground checks the engine needs the alignment (KML or KMZ in the submission) and a ground layer. The ground layer is a file, `ground_layer.json`, in the submission folder. To let the engine fetch it from an Overpass server of your choice, set `DHARATAL_OVERPASS_URL` and `DHARATAL_GROUND=online`. The request holds a coarse box around the corridor, not the alignment. Without a ground layer the ground checks are reported as not run.
 
 ## Data policy
 
@@ -83,9 +87,10 @@ The sample DPR that NHAI provides for the hackathon must not be shared or publis
 
 ```
 engine/dharatal/
-  ingest/      PDF, XLSX and alignment readers; document classifier
+  ingest/      PDF, XLSX and alignment readers; table normaliser; document classifier
   extract/     tables to typed records with provenance; parameters from text
-  checks/      arithmetic, cross-document, code, completeness, ground
+  frames.py    existing chainage and design chainage, and the conversion between them
+  checks/      arithmetic, workbook formulas, cross-document, code, completeness, ground
   geo/         alignment geometry, ground features, crossings
   packs/       editable YAML: header vocabulary, parameters, rule pack, completeness
   export/      observation register (XLSX), observation letter (DOCX)
@@ -108,7 +113,8 @@ samples/       sample outputs from the synthetic package
 
 ## Limits
 
-- The checks were developed on synthetic documents. Calibration on real DPR layouts is the next step.
+- The checks were developed on synthetic documents and calibrated on one real DPR. Layouts of other consultants will need additions to the header vocabulary.
+- Tables in very large drawing PDFs are not read. The result says which documents were read as text only.
 - Scanned pages and drawings without a text layer are not read. They are listed for manual review.
 - Code limits in the starter rule pack must be verified against licensed copies of the codes before operational use. Each rule shows its status.
 - Ground findings rest on open map data. They are leads for site verification, not facts.

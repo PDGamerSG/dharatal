@@ -9,6 +9,8 @@ from ..extract.lexicon import load_pack
 from ..models import Evidence, Requirement
 from .base import ReviewContext, ev
 
+_DASH = re.compile(r"^\s*(-+|–|—|nil|n/?a)\s*$", re.I)
+_UNDECIDED = re.compile(r"\btbd\b|to\s+be\s+(decided|finali[sz]ed|updated|confirmed)", re.I)
 SCHEDULE_KINDS = {"schedule_a", "schedule_b", "schedule_c", "schedule_d"}
 
 
@@ -107,11 +109,34 @@ def main_report_sections(ctx: ReviewContext) -> None:
 def blank_cells(ctx: ReviewContext) -> None:
     run = ctx.start("CP-03", "Schedule tables have no blank or 'to be decided' cells", "completeness")
     per_table: dict[tuple[str, int], list] = defaultdict(list)
+    docs = {d.id: d for d in ctx.docs}
+    usual: dict[tuple[str, int, str], bool] = {}
+
+    def usually_filled(r, column: str) -> bool:
+        """Whether this column has a value in most rows, so that a blank is an omission.
+
+        A column that is empty in most rows is one that does not apply to them, or one whose value
+        is printed once for a group of rows.
+        """
+        key = (r.doc_id, r.table or 0, column)
+        if key not in usual:
+            table = docs[r.doc_id].tables[r.table] if r.table is not None and r.table < len(docs[r.doc_id].tables) else None
+            col = table.header.index(column) if table is not None and column in table.header else None
+            if col is None:
+                usual[key] = True
+            else:
+                cells = [row[col] if col < len(row) else "" for row in table.rows]
+                filled = sum(1 for c in cells if c and not _DASH.match(c))
+                usual[key] = len(cells) >= 1 and filled >= 0.8 * len(cells)
+        return usual[key]
+
     for r in ctx.records:
         if r.doc_kind not in SCHEDULE_KINDS or r.is_total or r.kind == "param":
             continue
         run.examined += 1
-        if r.get("_blank"):
+        blank = [c for c in (r.get("_blank") or []) if usually_filled(r, c) or _UNDECIDED.search(r.src().snippet or "")]
+        if blank:
+            r.attrs["_blank"] = blank
             per_table[(r.doc_id, r.ltable if r.ltable is not None else r.table or 0)].append(r)
     for (doc_id, _), rows in per_table.items():
         columns = sorted({c for r in rows for c in r.get("_blank")})
@@ -138,8 +163,8 @@ def placeholders(ctx: ReviewContext) -> None:
     run = ctx.start("CP-04", "No placeholder or broken-reference text is left", "completeness")
     patterns = [re.compile(p, re.I) for p in pack["placeholders"]]
     for doc in ctx.docs:
-        if doc.format != "pdf":
-            continue
+        if doc.format != "pdf" or doc.kind in ("drawings", "tcs"):
+            continue  # sign faces on a drawing carry sample legends such as "XXXXX"
         hits = []
         for page in doc.pages:
             run.examined += 1

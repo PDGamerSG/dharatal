@@ -202,20 +202,29 @@ def _lines_from_kml(text: str) -> list[list[tuple[float, float]]]:
     return lines
 
 
-def read_alignment(path: str, start_chainage: float = 0.0, name: str | None = None) -> Alignment | None:
-    """Read the centre line from a KML, KMZ or GeoJSON file."""
+def _kml_texts(path: str) -> list[str]:
     lower = path.lower()
-    lines: list[list[tuple[float, float]]] = []
     if lower.endswith(".kmz"):
+        out = []
         with zipfile.ZipFile(path) as zf:
             for member in zf.namelist():
                 if member.lower().endswith(".kml"):
                     with zf.open(member) as fh:
-                        lines += _lines_from_kml(io.TextIOWrapper(fh, encoding="utf-8", errors="replace").read())
-    elif lower.endswith(".kml"):
+                        out.append(io.TextIOWrapper(fh, encoding="utf-8", errors="replace").read())
+        return out
+    if lower.endswith(".kml"):
         with open(path, encoding="utf-8", errors="replace") as fh:
-            lines = _lines_from_kml(fh.read())
-    elif lower.endswith((".geojson", ".json")):
+            return [fh.read()]
+    return []
+
+
+def read_alignment(path: str, start_chainage: float = 0.0, name: str | None = None) -> Alignment | None:
+    """Read the centre line from a KML, KMZ or GeoJSON file."""
+    lower = path.lower()
+    lines: list[list[tuple[float, float]]] = []
+    for text in _kml_texts(path):
+        lines += _lines_from_kml(text)
+    if lower.endswith((".geojson", ".json")):
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
         feats = data.get("features", [data])
@@ -229,6 +238,60 @@ def read_alignment(path: str, start_chainage: float = 0.0, name: str | None = No
     if len(chain) < 2:
         return None
     return Alignment(points=chain, start_chainage=start_chainage, name=name or path.rsplit("/", 1)[-1])
+
+
+_PLACEMARK = re.compile(r"<Placemark[\s\S]*?</Placemark>", re.I)
+_NAME = re.compile(r"<name>\s*(?:<!\[CDATA\[)?\s*([^<\]]*?)\s*(?:\]\]>)?\s*</name>", re.I)
+_POINT = re.compile(r"<Point[\s\S]*?<coordinates>\s*([-\d.]+)\s*,\s*([-\d.]+)", re.I)
+_LABEL = re.compile(r"^(?:km\.?\s*)?(\d{1,4})\s*\+\s*(\d{3}(?:\.\d+)?)$", re.I)
+
+
+def read_chainage_labels(path: str) -> list[tuple[float, float, float]]:
+    """Points of a KML or KMZ file that are named with a chainage: (chainage in m, lon, lat)."""
+    out: list[tuple[float, float, float]] = []
+    for text in _kml_texts(path):
+        for block in _PLACEMARK.findall(text):
+            name, point = _NAME.search(block), _POINT.search(block)
+            if not name or not point:
+                continue
+            label = _LABEL.match(name.group(1).strip())
+            if not label:
+                continue
+            out.append((int(label.group(1)) * 1000.0 + float(label.group(2)), float(point.group(1)), float(point.group(2))))
+    return out
+
+
+def calibrate(alignment: Alignment, labels: list[tuple[float, float, float]]) -> dict | None:
+    """Start chainage and direction of the centre line, from the chainage labels drawn along it.
+
+    Returns None when fewer than five labels lie on the line.
+    """
+    step = max(1, len(labels) // 400)
+    seen: list[tuple[float, float]] = []   # (distance along the line, labelled chainage)
+    for chainage, lon, lat in labels[::step]:
+        hit = alignment.locate(lon, lat, reach=1)
+        if hit is not None and hit[1] <= 40.0:
+            seen.append((hit[0] - alignment.start_chainage, chainage))
+    if len(seen) < 5:
+        return None
+    seen.sort()
+    rising = sum(1 for a, b in zip(seen, seen[1:]) if b[1] >= a[1])
+    reverse = rising < (len(seen) - 1) / 2
+    if reverse:
+        total = alignment.length_m
+        seen = sorted((total - along, chainage) for along, chainage in seen)
+    starts = sorted(chainage - along for along, chainage in seen)
+    start = starts[len(starts) // 2]
+    residuals = sorted(abs((chainage - along) - start) for along, chainage in seen)
+    return {
+        "start_chainage": round(start, 1),
+        "reverse": reverse,
+        "labels": len(labels),
+        "labels_on_line": len(seen),
+        "first_label": min(c for c, _, _ in labels),
+        "last_label": max(c for c, _, _ in labels),
+        "residual_m": round(residuals[int(len(residuals) * 0.9)], 1),
+    }
 
 
 def write_kml(path: str, points: list[tuple[float, float]], name: str) -> None:

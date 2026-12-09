@@ -22,10 +22,10 @@ reviews both, and scores the result. See `engine/dharatal/synth` for the generat
 
 | Seed | Files | Records | Items examined | Seeded | Detected | Observations | Review time (s) |
 |---|---|---|---|---|---|---|---|
-| 7 | 8 | 374 | 1408 | 30 | 30 | 42 | 0.47 |
-| 11 | 8 | 365 | 1374 | 30 | 30 | 42 | 0.46 |
-| 23 | 8 | 352 | 1299 | 30 | 30 | 42 | 0.47 |
-| 42 | 8 | 359 | 1343 | 30 | 30 | 42 | 0.47 |
+| 7 | 8 | 374 | 1403 | 30 | 30 | 41 | 0.49 |
+| 11 | 8 | 365 | 1369 | 30 | 30 | 41 | 0.5 |
+| 23 | 8 | 352 | 1294 | 30 | 30 | 41 | 0.46 |
+| 42 | 8 | 359 | 1340 | 30 | 30 | 41 | 0.48 |
 
 An error usually raises more than one observation. A bridge whose length is wrong in Schedule B is reported
 by the span arithmetic check and again by the comparison with the Main Report and the estimate.
@@ -53,10 +53,10 @@ These further observations are true findings, counted above under Observations.
 | S12 | Culvert in the estimate that is in no schedule | cost_estimate | XD-02 | Yes | Box culvert at 19+350 is in Cost Estimate / BOQ but not in Schedule B |
 | S13 | Span arrangement of a major bridge differs in the estimate | cost_estimate | XD-03 | Yes | Major bridge at 32+168: Schedule B and Cost Estimate / BOQ disagree on span arrangement, total length |
 | S14 | Underpass is an LVUP in Schedule B and an SVUP in the Main Report | main_report | XD-03 | Yes | Light vehicular underpass (LVUP) at 3+123: Schedule B and Main Report disagree on structure type |
-| S15 | Summary count of pipe culverts is one more than the list | schedule_b | XD-04 | Yes | Schedule B states 32 pipe culvert(s); Schedule B lists 31 |
-| S16 | Executive summary states two more box culverts than Schedule B lists | main_report | XD-04 | Yes | Main Report states 5 box culvert(s); Schedule B lists 3 |
+| S15 | Summary count of pipe culverts is one more than the list | schedule_b | XD-04 | Yes | Pipe culvert: Schedule B states 32, Schedule B lists 31 |
+| S16 | Executive summary states two more box culverts than Schedule B lists | main_report | XD-04 | Yes | Box culvert: Main Report states 5, Schedule B lists 3 |
 | S17 | Cross-section lengths differ between the Main Report and Schedule B | main_report | XD-05 | Yes | Length of cross-section TCS-1 is 23,280 m in DPR Main Report.pdf and 23,080 m in Schedule B (Development of the Project Highway).pdf |
-| S18 | Curve radius of 180 m, below the absolute minimum | curve_report | GEO-01 | Yes | Radius 180 m at 9+250 is below the absolute minimum of 250 m for plain and rolling terrain. |
+| S18 | Curve radius of 180 m, below the absolute minimum | curve_report | GEO-01 | Yes | Radius 180 m at 9+250 is below the absolute minimum of 250 m for plain and rolling terrain, and no schedule lists this place as a deviation. |
 | S19 | Superelevation of 8% | curve_report | GEO-05 | Yes | Superelevation 8% at 20+900 is above the maximum of 7%. |
 | S20 | Gradient of 4.2% | curve_report | GEO-07 | Yes | Gradient 4.20% from 16+200 to 17+400 is steeper than the limiting gradient of 3.3%. |
 | S21 | VUP vertical clearance of 5.0 m | schedule_b | STR-01 | Yes | Vertical clearance 5 m of the VUP at 5+293 is below 5.5 m. |

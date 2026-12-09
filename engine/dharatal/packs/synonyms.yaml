@@ -1,17 +1,19 @@
 # Column-header roles. A header is matched against the patterns in order and
 # takes the first role that fits. Edit this file to teach the reader a new
 # heading; no code change is needed.
+#
+# A chainage heading that says "Existing" is read as the existing chainage of
+# the road; one that says "Design" or "Proposed" as the design chainage. The
+# words are looked for separately, so the patterns below do not name them.
 roles:
   - role: sl
-    any: ['^s(l|r)?\.?\s*no\.?$', '^sl\.?$', '^sr\.?$', '^item\s*no', '^s\.?\s*n\.?$', '^#$', '^curve\s*no', '^hip\s*no']
-  - role: existing_chainage
-    any: ['existing\s+(chainage|km)']
+    any: ['^s(l|r)?\.?\s*no\.?$', '^sl\.?$', '^sr\.?$', '^item\s*no', '^s\.?\s*n\.?$', '^#$', '^curve\s*no', '^hip\s*no', '^index$']
   - role: ch_from
-    any: ['^from\b', '(chainage|km|location)[\s\S]*\bfrom\b', '\bfrom\s*\(?km', 'start(ing)?\s+chainage', 'chainage\s+start']
+    any: ['^from\b', '(chainage|km|location|station)[\s\S]*\bfrom\b', '\bfrom\s*\(?km', 'start(ing)?\s+(chainage|station)', 'chainage\s+start']
   - role: ch_to
-    any: ['^to\b', '(chainage|km|location)[\s\S]*\bto\b', '\bto\s*\(?km', 'end(ing)?\s+chainage', 'chainage\s+end']
+    any: ['^to\b', '(chainage|km|location|station)[\s\S]*\bto\b', '\bto\s*\(?km', 'end(ing)?\s+(chainage|station)', 'chainage\s+end']
   - role: chainage
-    any: ['chainage', 'location\s*\(?km', '^km\.?$', 'centre\s+ch']
+    any: ['chainage', 'location\s*\(?km', 'location\s+at\s+km', '^km\.?$', 'centre\s+ch', 'pvi\s+station', '^station$']
   - role: lat
     any: ['latitude', '^lat\b']
   - role: lon
@@ -21,13 +23,19 @@ roles:
   - role: lateral_clearance
     any: ['(lateral|horizontal)\s+clear', 'clear\s+span']
   - role: span
-    any: ['span\s+arr', 'no\.?\s*(of)?\s*spans?', 'span', 'size\s+of\s+(box|pipe|vent)', 'vent']
+    any: ['span\s+arr', 'no\.?\s*(of)?\s*spans?', 'span', 'size\s+of\s+(box|pipe|vent)', 'vent', 'structure\s*\(\s*no']
+  - role: curve_length
+    any: ['profile\s+curve\s+length', 'curve\s+length', 'length\s+of\s+curve']
   - role: structure_length
     any: ['total\s+length', 'length\s+of\s+(bridge|structure)']
   - role: length
     any: ['length']
+  - role: structure_part
+    any: ['foundation', 'sub[\s-]*structure', 'super[\s-]*structure']
+  - role: crossing_type
+    any: ['type\s+of\s+crossing', 'crossing\s+type']
   - role: structure_type
-    any: ['type\s+of\s+(structure|bridge|culvert|crossing)', 'structure\s+type', 'proposed\s+structure', 'type\s+of\s+proposed']
+    any: ['type\s+of\s+(structure|bridge|culvert)', '(structure|culvert|bridge)\s+type', 'type\s+of\s+proposed', '^structure$', 'name\s+of\s+structure']
   - role: junction_type
     any: ['type\s+of\s+(junction|intersection)', 'junction\s+type', 'intersection']
   - role: cross_road
@@ -36,12 +44,24 @@ roles:
     any: ['\btcs\b', 'cross[\s-]*section\s+type', 'typical\s+cross']
   - role: lane_config
     any: ['lane\s+config', 'configuration', 'lan(e|ing)']
+  - role: footpath
+    any: ['foot\s*path', 'kerb']
   - role: carriageway_width
     any: ['carriage\s*way\s+width', 'c/?w\s+width']
   - role: width
     any: ['width']
+  - role: min_radius
+    any: ['minimum\s+radius', 'min\.?\s+radius']
   - role: radius
     any: ['radius']
+  - role: grade_in
+    any: ['grade\s+in\b']
+  - role: grade_out
+    any: ['grade\s+out\b']
+  - role: k_value
+    any: ['^k\s*value', '^k$']
+  - role: curve_type
+    any: ['profile\s+curve\s+type', 'curve\s+type', '^type\s+of\s+curve']
   - role: design_speed
     any: ['design\s+speed', 'speed']
   - role: superelevation
@@ -49,7 +69,7 @@ roles:
   - role: gradient
     any: ['gradient', 'grade\s*\(?%', '^grade$']
   - role: layer
-    any: ['layer', 'course', 'pavement\s+component']
+    any: ['layer', 'course', 'pavement\s+compo']
   - role: thickness
     any: ['thickness']
   - role: quantity
@@ -92,13 +112,14 @@ structure_types:
   - {type: slab_culvert, any: ['slab\s+culvert', '^slab$']}
   - {type: causeway, any: ['cause\s*way']}
   - {type: viaduct, any: ['viaduct']}
-  - {type: bridge, any: ['bridge']}
+  - {type: syphon, any: ['s[yi]phon', 'aqueduct']}
+  - {type: bridge, any: ['(?<!weigh )(?<!weigh)(?<!weigh-)bridge']}
   - {type: culvert, any: ['culvert']}
 
 # Families used when linking the same structure across documents.
 families:
   bridge: [major_bridge, minor_bridge, bridge, viaduct]
-  culvert: [box_culvert, pipe_culvert, slab_culvert, culvert, causeway]
+  culvert: [box_culvert, pipe_culvert, slab_culvert, culvert, causeway, syphon]
   underpass: [vup, lvup, svup, pup, cup]
   overpass: [flyover, interchange, fob]
   rail: [rob, rub]
@@ -113,6 +134,7 @@ labels:
   slab_culvert: Slab culvert
   culvert: Culvert
   causeway: Causeway
+  syphon: Canal syphon
   vup: Vehicular underpass (VUP)
   lvup: Light vehicular underpass (LVUP)
   svup: Smaller vehicular underpass (SVUP)
