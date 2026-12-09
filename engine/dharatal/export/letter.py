@@ -6,6 +6,7 @@ from typing import Any
 
 from docx import Document
 from docx.enum.section import WD_ORIENT
+from docx.oxml.ns import qn
 from docx.shared import Mm, Pt
 
 from ..chainage import format_chainage
@@ -20,7 +21,25 @@ SEVERITY_NOTE = {
 }
 
 
-def write_letter(result: dict[str, Any], path: str, include_rejected: bool = False) -> None:
+def _indic(paragraph, text: str, bold: bool = False):
+    """A run in an Indian script, with a font that has the glyphs for it."""
+    run = paragraph.add_run(text)
+    run.bold = bold
+    run.font.name = "Nirmala UI"
+    fonts = run._element.get_or_add_rPr().get_or_add_rFonts()
+    for attr in ("w:cs", "w:eastAsia", "w:hAnsi"):
+        fonts.set(qn(attr), "Nirmala UI")
+    return run
+
+
+def write_letter(
+    result: dict[str, Any],
+    path: str,
+    include_rejected: bool = False,
+    translations: dict[str, dict[str, Any]] | None = None,
+    language: str | None = None,
+) -> None:
+    """Write the letter. With ``translations`` (observation id to translated fields) the letter is bilingual."""
     doc = Document()
     section = doc.sections[0]
     section.orientation = WD_ORIENT.LANDSCAPE
@@ -41,6 +60,12 @@ def write_letter(result: dict[str, Any], path: str, include_rejected: bool = Fal
         "Observations decided by the reviewing officer are marked."
     )
     run.italic = True
+    if translations:
+        bi = doc.add_paragraph()
+        bi.add_run(
+            f"Bilingual copy: each observation is followed by its {language or 'translated'} text. The translation is by machine "
+            "and was accepted only where it keeps every number of the English text. The English text governs."
+        ).italic = True
 
     observations = [o for o in result["observations"] if include_rejected or o.get("status") != "rejected"]
     cov = result["coverage"]
@@ -75,6 +100,12 @@ def write_letter(result: dict[str, Any], path: str, include_rejected: bool = Fal
             p = row[1].paragraphs[0]
             p.add_run(o.get("wording") or o["title"]).bold = True
             row[1].add_paragraph(o["detail"])
+            t = (translations or {}).get(o["id"])
+            if t:
+                fields = t["fields"]
+                _indic(row[1].add_paragraph(), fields["title"], bold=True)
+                if fields.get("detail") and fields["detail"] != fields["title"]:
+                    _indic(row[1].add_paragraph(), fields["detail"])
             meta = f"Ref {o['id']} | {o['check_id']}"
             if o.get("chainage") is not None:
                 meta += f" | Ch. {format_chainage(o['chainage'])}"
@@ -87,6 +118,8 @@ def write_letter(result: dict[str, Any], path: str, include_rejected: bool = Fal
                 "\n(Clause value to be verified against the code.)" if req.get("status") == "to_verify" else ""
             )
             row[4].text = o["action"]
+            if t and t["fields"].get("action"):
+                _indic(row[4].add_paragraph(), t["fields"]["action"])
             row[5].text = ""
     if result.get("ground", {}).get("attribution") and any(o["category"] == "ground" for o in observations):
         doc.add_paragraph("")

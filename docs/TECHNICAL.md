@@ -239,7 +239,30 @@ the coordinates, the feature identifier and the nearest structure the DPR does l
 
 `llm.py` can ask an OpenAI-compatible endpoint to word an observation for the letter. The model receives only
 the facts of the observation. Its answer is rejected if it contains a number that is not among those facts.
-Without configuration the feature is off and nothing else changes. No check depends on it.
+When `SARVAM_API_KEY` is set and no other endpoint is, the layer uses Sarvam's `sarvam-105b`. Without
+configuration the feature is off and nothing else changes. No check depends on it.
+
+### Indian languages (Sarvam AI)
+
+The review is computed in English. The people who act on it often read another language first: the Official
+Languages Act asks for Hindi alongside English in the Authority's correspondence, and site engineers and regional
+officers work in the language of their state. `lang.py` puts an observation into ten Indian languages through
+Sarvam AI, with three uses:
+
+| Use | Sarvam API | Where |
+|---|---|---|
+| Observation and compliance action in a second language | Translate, `mayura:v1`, formal mode, international numerals | Observation panel; bilingual observation letter (`letter.docx?lang=hi-IN`) |
+| Observation read aloud, for an officer on site | Text to speech, `bulbul:v3` | Observation panel, **Listen** |
+| Officer's remark dictated instead of typed (up to 30 s) | Speech to text, `saaras:v4` | Decision form, **Dictate** |
+
+A translation must keep the numbers. Every number of the English text (a chainage, a radius, a clause value)
+must appear in the translation as often as in the English, and no other number may appear. Digits in Indian
+scripts are read as their values before the comparison. A field that fails keeps its English text and is
+marked. Accepted translations are cached in the store, so a letter in Hindi costs one call per sentence once.
+The English text governs, and the letter says so.
+
+The layer is off unless `SARVAM_API_KEY` is set. `DHARATAL_SARVAM_URL` points it at another host, such as a
+proxy inside the Authority's network. Text sent for translation is the observation, not the DPR.
 
 ## 3. Performance and accuracy assessment
 

@@ -253,6 +253,29 @@ export interface RulePack {
   }
 }
 
+export interface Language {
+  code: string
+  name: string
+}
+
+export interface Translation {
+  observation_id: string
+  lang: string
+  language: string
+  fields: { title: string; detail: string; action: string }
+  accepted: boolean
+  rejected: Record<string, string>
+  note: string
+}
+
+export interface Health {
+  ok: boolean
+  version: string
+  language_model: boolean
+  language_model_provider: string | null
+  languages: boolean
+}
+
 export class ApiError extends Error {
   status: number
   constructor(status: number, message: string) {
@@ -261,7 +284,7 @@ export class ApiError extends Error {
   }
 }
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
+async function send(path: string, init?: RequestInit): Promise<Response> {
   let response: Response
   try {
     response = await fetch(`/api${path}`, init)
@@ -278,7 +301,11 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
     }
     throw new ApiError(response.status, message)
   }
-  return response.json() as Promise<T>
+  return response
+}
+
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  return (await send(path, init)).json() as Promise<T>
 }
 
 const json = (body: unknown): RequestInit => ({
@@ -288,7 +315,18 @@ const json = (body: unknown): RequestInit => ({
 })
 
 export const api = {
-  health: () => call<{ ok: boolean; version: string; language_model: boolean }>("/health"),
+  health: () => call<Health>("/health"),
+  languages: () => call<{ enabled: boolean; provider: string | null; languages: Language[] }>("/languages"),
+  translate: (rid: string, oid: string, lang: string) =>
+    call<Translation>(`/reviews/${rid}/observations/${oid}/translation`, json({ lang })),
+  speech: async (rid: string, oid: string, lang: string) =>
+    (await send(`/reviews/${rid}/observations/${oid}/speech`, json({ lang }))).blob(),
+  transcribe: (audio: Blob, lang: string) => {
+    const form = new FormData()
+    form.append("file", audio, audio.type.includes("ogg") ? "remark.ogg" : audio.type.includes("mp4") ? "remark.m4a" : "remark.webm")
+    form.append("lang", lang)
+    return call<{ transcript: string; language: string }>("/transcribe", { method: "POST", body: form })
+  },
   projects: () => call<Project[]>("/projects"),
   project: (pid: string) => call<Project>(`/projects/${pid}`),
   createProject: (body: Record<string, unknown>) => call<Project>("/projects", json(body)),
@@ -315,6 +353,6 @@ export const api = {
     ),
   rules: () => call<RulePack>("/rules"),
   pageUrl: (rid: string, docId: string, page: number) => `/api/reviews/${rid}/pages/${docId}/${page}.png`,
-  exportUrl: (rid: string, kind: "register.xlsx" | "letter.docx" | "result.json") =>
-    `/api/reviews/${rid}/export/${kind}`,
+  exportUrl: (rid: string, kind: "register.xlsx" | "letter.docx" | "result.json", lang?: string) =>
+    `/api/reviews/${rid}/export/${kind}${lang && lang !== "en-IN" ? `?lang=${encodeURIComponent(lang)}` : ""}`,
 }

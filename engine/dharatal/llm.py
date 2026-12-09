@@ -11,6 +11,10 @@ The layer is off unless these are set:
     DHARATAL_LLM_MODEL  model name
 A model served inside the Authority's network can be used the same way, so
 that no project data leaves it.
+
+When those are not set and ``SARVAM_API_KEY`` is, the layer uses Sarvam's
+OpenAI-compatible chat API (``sarvam-105b``, model chosen by
+``DHARATAL_SARVAM_CHAT_MODEL``) with the same number guard.
 """
 
 from __future__ import annotations
@@ -30,8 +34,27 @@ SYSTEM = (
 )
 
 
+def _endpoint() -> tuple[str, str, str, dict[str, Any]] | None:
+    """(base URL, key, model, extra request fields) of the configured model, or None."""
+    if all(os.environ.get(k) for k in ("DHARATAL_LLM_URL", "DHARATAL_LLM_KEY", "DHARATAL_LLM_MODEL")):
+        return os.environ["DHARATAL_LLM_URL"], os.environ["DHARATAL_LLM_KEY"], os.environ["DHARATAL_LLM_MODEL"], {}
+    if os.environ.get("SARVAM_API_KEY"):
+        base = os.environ.get("DHARATAL_SARVAM_URL", "https://api.sarvam.ai").rstrip("/") + "/v1"
+        model = os.environ.get("DHARATAL_SARVAM_CHAT_MODEL", "sarvam-105b")
+        # sarvam-105b thinks before it answers unless told not to; the wording needs no reasoning.
+        return base, os.environ["SARVAM_API_KEY"], model, {"reasoning_effort": None}
+    return None
+
+
 def configured() -> bool:
-    return all(os.environ.get(k) for k in ("DHARATAL_LLM_URL", "DHARATAL_LLM_KEY", "DHARATAL_LLM_MODEL"))
+    return _endpoint() is not None
+
+
+def provider() -> str | None:
+    end = _endpoint()
+    if end is None:
+        return None
+    return "Sarvam AI" if "SARVAM_API_KEY" in os.environ and not os.environ.get("DHARATAL_LLM_URL") else end[2]
 
 
 def _numbers(text: str) -> set[str]:
@@ -70,27 +93,31 @@ def verify(wording: str, observation: dict[str, Any]) -> tuple[bool, str]:
 
 
 def reword(observation: dict[str, Any], timeout: float = 60.0) -> dict[str, Any]:
-    if not configured():
+    end = _endpoint()
+    if end is None:
         return {"accepted": False, "wording": None, "reason": "No language model is configured."}
     import httpx
 
-    url = os.environ["DHARATAL_LLM_URL"].rstrip("/") + "/chat/completions"
+    base, key, model, extra = end
     try:
         response = httpx.post(
-            url,
-            headers={"Authorization": f"Bearer {os.environ['DHARATAL_LLM_KEY']}"},
+            base.rstrip("/") + "/chat/completions",
+            headers={"Authorization": f"Bearer {key}"},
             json={
-                "model": os.environ["DHARATAL_LLM_MODEL"],
+                "model": model,
                 "temperature": 0,
                 "messages": [
                     {"role": "system", "content": SYSTEM},
                     {"role": "user", "content": facts(observation)},
                 ],
+                **extra,
             },
             timeout=timeout,
         )
         response.raise_for_status()
-        wording = response.json()["choices"][0]["message"]["content"].strip()
+        wording = response.json()["choices"][0]["message"]["content"] or ""
+        # A reasoning model may still wrap its thinking in tags; keep only the answer.
+        wording = re.sub(r"<think>.*?</think>", "", wording, flags=re.S).strip()
     except Exception as exc:
         return {"accepted": False, "wording": None, "reason": f"Language model call failed: {type(exc).__name__}."}
     ok, reason = verify(wording, observation)
