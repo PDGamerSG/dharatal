@@ -303,6 +303,10 @@ questions which need many reviews or many links at once can be asked in one quer
 (:Review)-[:CROSSES]->(:Crossing)-[:SERVED_BY]->(:Structure)
 ```
 
+A finding also carries the cost of an omitted structure at the DPR's own rates (`cost_low`, `cost_high`) and the
+consultant's latest reply (`reply_position`, `reply_to_revision`). Importing replies updates the graph for that
+submission and every later one.
+
 A finding is one node per project, keyed by its stable observation identifier. A defect that the consultant
 leaves in R2 is the same node as in R1, with two `RAISED` edges. A finding concerns a structure when it lies
 within 60 m of it and cites a document that lists it (or is a ground finding).
@@ -330,7 +334,7 @@ translate mode, so an officer can ask in Hindi or another Indian language.
 
 | Kind | How it is answered |
 |---|---|
-| Suggested question (seven) | A fixed Cypher query. No model. Works whenever the graph is on. |
+| Suggested question (nine) | A fixed Cypher query. No model. Works whenever the graph is on. Includes the omissions that would cost most and the replies of compliance not borne out. |
 | Free question | The language model (`sarvam-105b`) writes one Cypher query from the graph schema. |
 
 Safeguards for a free question:
@@ -340,7 +344,7 @@ Safeguards for a free question:
    access-control word outside a string value. Only one statement is allowed.
 2. It runs in a read-only transaction with an 8 second limit and returns at most 100 rows.
 3. If Neo4j rejects it, the error goes back to the model once for a corrected query.
-4. The rows are shown as returned, with the query. A one-paragraph answer is drafted from the rows and kept only
+4. The rows are shown as returned, with the query. The answer can be read aloud (Sarvam `bulbul`). A one-paragraph answer is drafted from the rows and kept only
    if every number in it appears in the rows or the question; otherwise the answer is the row count.
 
 ### Officer agreement per check

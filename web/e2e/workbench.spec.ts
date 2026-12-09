@@ -226,6 +226,9 @@ test.describe("with the Neo4j review graph", () => {
     await expect(answer.getByText("Query written by the language model")).toBeVisible()
     await expect(answer.getByText("The graph returned 5 rows for this question.")).toBeVisible()
     await expect(answer.getByRole("row")).toHaveCount(6)
+    const speech = page.waitForResponse((r) => r.url().endsWith("/api/speech") && r.status() === 200)
+    await answer.getByRole("button", { name: "Listen to the answer" }).click()
+    await speech
 
     await page.getByLabel(/Or ask in your own words/).fill("please delete everything")
     await page.getByRole("button", { name: "Ask", exact: true }).click()

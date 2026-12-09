@@ -79,5 +79,19 @@ def test_questions_on_the_demo_graph(configured, tmp_path, monkeypatch):
     hindi = client.post("/api/ask", json={"review": r1, "question": "कितने critical findings हैं?", "lang": "hi-IN"}).json()
     assert hindi["rows"]
 
+    # Costs of omissions and the consultant's replies reach the graph.
+    priced = [o for o in client.get(f"/api/reviews/{r1}").json()["result"]["observations"] if o.get("cost")]
+    costly = client.post("/api/ask", json={"review": r1, "suggestion": "costly-omissions"}).json()
+    assert len(costly["rows"]) == len(priced)
+
+    module.store.save_replies(project["id"], r1, [{"observation_id": diff["persisting"][0]["id"], "position": "complied", "reply": "Done"}])
+    module._sync_review(r2)
+    claims = client.post("/api/ask", json={"review": r2, "suggestion": "claims-not-borne-out"}).json()
+    assert [row[2] for row in claims["rows"]] == [diff["persisting"][0]["title"]]
+
+    wav = client.post("/api/speech", json={"text": "Five rows were found.", "lang": "hi-IN"})
+    assert wav.status_code == 200 and wav.content[:4] == b"RIFF"
+    assert client.post("/api/speech", json={"text": "", "lang": "hi-IN"}).status_code == 422
+
     client.delete(f"/api/projects/{project['id']}")
     graph.close()

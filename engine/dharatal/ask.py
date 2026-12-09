@@ -34,6 +34,9 @@ SCHEMA = """Nodes and properties:
   severity is one of critical, major, minor, advisory
   status is one of pending_review, accepted, rejected, referred
   chainage is in metres along the road (km 12.5 is 12500)
+  cost_low, cost_high: rupees an omitted structure would cost at the DPR's own rates (null if none); 1 crore = 10000000
+  reply_position: the consultant's reply, one of complied, partly_complied, not_agreed, clarified (null if none)
+  reply_to_revision: the revision the reply answered
 (:Check {id, category})
 (:Clause {ref, text, status})
 (:Structure {key, entity_id, type, label, scope, chainage})
@@ -133,6 +136,27 @@ SUGGESTIONS: list[dict[str, Any]] = [
         "cypher": (
             "MATCH (r:Review {id: $review})-[:RAISED]->(f:Finding)-[:UNDER]->(k:Clause {status: 'to_verify'}) "
             "RETURN k.ref AS clause, count(f) AS findings, collect(f.title)[..3] AS examples ORDER BY findings DESC"
+        ),
+    },
+    {
+        "id": "costly-omissions",
+        "question": "Which crossings without a structure would cost most to add later?",
+        "scope": "review",
+        "cypher": (
+            "MATCH (r:Review {id: $review})-[:RAISED]->(f:Finding) WHERE f.cost_high IS NOT NULL "
+            "RETURN f.title AS finding, f.chainage AS chainage_m, round(f.cost_low / 1e5) / 100 AS from_crore, "
+            "round(f.cost_high / 1e5) / 100 AS to_crore ORDER BY to_crore DESC"
+        ),
+    },
+    {
+        "id": "claims-not-borne-out",
+        "question": "Which findings did the consultant reply as complied that are still found?",
+        "scope": "review",
+        "cypher": (
+            "MATCH (r:Review {id: $review})-[:RAISED]->(f:Finding {reply_position: 'complied'}) "
+            "WHERE f.reply_to_revision < r.revision "
+            "RETURN f.check_id AS check, f.severity AS severity, f.title AS finding, f.reply_to_revision AS replied_to_revision "
+            "ORDER BY severity, check"
         ),
     },
     {

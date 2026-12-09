@@ -236,6 +236,16 @@ def observation_speech(rid: str, oid: str, payload: dict[str, Any] = Body(...)) 
     return Response(audio, media_type="audio/wav", headers={"Cache-Control": "private, max-age=3600"})
 
 
+@app.post("/api/speech")
+def speech(payload: dict[str, Any] = Body(...)) -> Response:
+    """A short text read aloud, such as the answer to a question."""
+    code = _language_or_422(str(payload.get("lang", "en-IN")))
+    text = str(payload.get("text", "")).strip()
+    if not text or len(text) > 800:
+        raise HTTPException(422, "Give a text of at most 800 characters")
+    return Response(_language_call(lang.speak, text, code), media_type="audio/wav")
+
+
 @app.post("/api/transcribe")
 async def transcribe(
     file: UploadFile = File(...),
@@ -424,6 +434,9 @@ async def upload_replies(rid: str, file: UploadFile = File(...)) -> dict[str, An
     if not kept:
         raise HTTPException(422, "No reply in the file matches an observation of this review. Use the register exported from it.")
     store.save_replies(r["project_id"], rid, kept)
+    for later in store.reviews(r["project_id"]):
+        if later["status"] == "done" and later["revision"] >= r["revision"]:
+            _to_graph(_sync_review, later["id"])
     by: dict[str, int] = {}
     for x in kept:
         by[x["position"]] = by.get(x["position"], 0) + 1
