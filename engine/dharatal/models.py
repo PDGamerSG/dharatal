@@ -196,6 +196,7 @@ class Observation:
     status: str = "pending_review"   # pending_review | accepted | rejected | referred
     note: str = REVIEW_NOTE
     wording: str | None = None       # optional language-model rewording, numbers verified
+    cost: dict[str, Any] | None = None  # cost of an omitted structure at the DPR's own rates, when one applies
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

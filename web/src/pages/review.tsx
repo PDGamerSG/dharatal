@@ -34,7 +34,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useLoad } from "@/hooks/use-load"
 import { api, type Decision } from "@/lib/api"
-import { km, SEVERITIES, SEVERITY_LABEL } from "@/lib/format"
+import { crore, km, SEVERITIES, SEVERITY_LABEL } from "@/lib/format"
 import { applyFilters, sortObservations } from "@/lib/review"
 import { useWorkbench } from "@/lib/store"
 
@@ -277,6 +277,13 @@ function Workbench({ rid }: { rid: string }) {
           {result.coverage.checks_run} checks examined {result.coverage.items_examined.toLocaleString("en-IN")} items in{" "}
           {result.coverage.files} files in {result.duration_s.toFixed(1)} s.
           {summary.total > 0 && ` Officer decisions recorded: ${decided} of ${summary.total}.`}
+          {summary.omission_cost && (
+            <span className="text-foreground">
+              {" "}
+              {summary.omission_cost.crossings} crossing{summary.omission_cost.crossings === 1 ? "" : "s"} without a structure would cost{" "}
+              {crore(summary.omission_cost.low)} to {crore(summary.omission_cost.high)} at the DPR's own rates if added during construction.
+            </span>
+          )}
         </p>
       </div>
 

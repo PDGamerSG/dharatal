@@ -15,7 +15,7 @@ import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { api, type Decision, type DocumentInfo, type Evidence, type Observation } from "@/lib/api"
-import { CATEGORY_HINT, CATEGORY_LABEL, chainage, DECISION_LABEL, when } from "@/lib/format"
+import { CATEGORY_HINT, CATEGORY_LABEL, chainage, crore, DECISION_LABEL, when } from "@/lib/format"
 import { useWorkbench } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -235,6 +235,21 @@ function Detail({ reviewId, observation, documents, languageModel, languages, on
       {languages && <LanguagePanel reviewId={reviewId} observationId={o.id} />}
 
       {o.reply && <ReplyNote reply={o.reply} />}
+
+      {o.cost && (
+        <section className="flex flex-col gap-1.5 rounded-lg border border-critical/30 bg-critical/5 p-3" aria-label="Cost of the omission">
+          <h3 className="text-sm font-semibold">
+            Cost if added during construction: {o.cost.low === o.cost.high ? crore(o.cost.low) : `${crore(o.cost.low)} to ${crore(o.cost.high)}`}
+          </h3>
+          <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+            {o.cost.options.map((x) => (
+              <li key={x.structure}>
+                As a {x.structure}: {crore(x.cost)}, from “{x.item}” in {x.doc_name} ({x.how}).
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <Separator />
 

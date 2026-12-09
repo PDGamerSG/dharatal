@@ -406,6 +406,16 @@ returned while any critical or major observation is accepted or awaits a decisio
 (`?lang=hi-IN`) each paragraph is followed by its translation, kept only where it holds every number of the
 English.
 
+### Cost of an omission
+
+A crossing with no structure in the DPR (GT-01, GT-02) becomes a change of scope if it is found during
+construction. `costing.py` prices it from the DPR's own estimate: a culvert item priced per number gives its rate;
+a bridge item priced per square metre of deck gives a typical bridge of this DPR (the BOQ quantity divided by the
+number of such bridges the schedules list, times the rate). A stream may need a pipe culvert or a bridge, so the
+cost is a range from the cheapest to the dearest structure that would serve (stream: pipe culvert, box culvert,
+minor bridge; river: minor to major bridge; railway: RUB to ROB). The observation names the BOQ item behind each
+figure, and the review states the total. Nothing is priced when the estimate has no item for the structure.
+
 ## 3. Performance and accuracy assessment
 
 ### Method

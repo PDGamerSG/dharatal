@@ -10,7 +10,7 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from typing import Any, Callable
 
-from . import __version__, ocr
+from . import __version__, costing, ocr
 from .checks import arithmetic, code, completeness, crossdoc, ground, quantity, workbook
 from .checks.base import DEFAULT_TOLERANCES, ReviewContext
 from .extract.narrative import infer_context, records_from_text
@@ -162,6 +162,8 @@ def run_review(
             check(ctx)
             done += 1
 
+    omission = costing.annotate(ctx)
+
     order = {s: i for i, s in enumerate(SEVERITIES)}
     ctx.observations.sort(key=lambda o: (order[o.severity], o.chainage if o.chainage is not None else 1e12, o.check_id))
     for n, o in enumerate(ctx.observations, start=1):
@@ -223,6 +225,7 @@ def run_review(
             "total": len(ctx.observations),
             "by_severity": {s: sum(1 for o in ctx.observations if o.severity == s) for s in SEVERITIES},
             "by_category": dict(Counter(o.category for o in ctx.observations)),
+            "omission_cost": omission,
         },
         "observations": [o.to_dict() for o in ctx.observations],
         "checks": [asdict(r) for r in ctx.runs],
