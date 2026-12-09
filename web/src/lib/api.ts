@@ -1,0 +1,320 @@
+// Types and calls for the review API (`dharatal serve`).
+
+export type Severity = "critical" | "major" | "minor" | "advisory"
+export type Category = "arithmetic" | "cross_document" | "code" | "completeness" | "ground"
+export type Decision = "pending_review" | "accepted" | "rejected" | "referred"
+
+export interface Evidence {
+  label: string
+  value: string | null
+  kind: "document" | "ground"
+  doc_id: string | null
+  doc_name: string | null
+  doc_kind: string | null
+  page: number | null
+  sheet: string | null
+  cell: string | null
+  table: number | null
+  row: number | null
+  bbox: [number, number, number, number] | null
+  caption: string | null
+  snippet: string | null
+  lat: number | null
+  lon: number | null
+  url: string | null
+}
+
+export interface Requirement {
+  ref: string | null
+  text: string | null
+  basis: string
+  status: "cross_checked" | "to_verify" | "n/a"
+  rule_id: string | null
+}
+
+export interface Observation {
+  id: string
+  check_id: string
+  category: Category
+  severity: Severity
+  title: string
+  detail: string
+  evidence: Evidence[]
+  requirement: Requirement
+  action: string
+  subject: string | null
+  chainage: number | null
+  confidence: number
+  status: Decision
+  note: string
+  wording: string | null
+  remark?: string
+  officer?: string
+  decided_at?: string
+}
+
+export interface DocumentInfo {
+  id: string
+  name: string
+  kind: string
+  kind_label: string
+  format: string
+  sha256: string
+  pages: number
+  sheets: string[]
+  tables: number
+  tables_by_kind: Record<string, number>
+  records: number
+  unread_pages: number[]
+  page_sizes: [number, number][]
+  error_cells: number
+}
+
+export interface CheckRun {
+  check_id: string
+  title: string
+  category: Category
+  examined: number
+  flagged: number
+  skipped_reason: string | null
+}
+
+export interface Mention {
+  doc_id: string
+  doc_name: string
+  page: number | null
+  sheet: string | null
+  chainage: number | null
+  span: string | null
+}
+
+export interface Entity {
+  id: string
+  scope: "proposed" | "existing"
+  type: string
+  label: string
+  chainage: number | null
+  mentions: Mention[]
+}
+
+export interface Crossing {
+  kind: "waterway" | "railway" | "road"
+  subtype: string
+  name: string
+  ref: string
+  feature_id: string
+  url: string
+  chainage: number
+  lon: number
+  lat: number
+  how: string
+  status: "provided" | "missing" | "not_checked"
+  matched: string | null
+}
+
+export interface GroundLine {
+  kind: string
+  subtype: string
+  name: string
+  coords: [number, number][]
+}
+
+export interface Place {
+  name: string
+  subtype: string
+  lon: number
+  lat: number
+}
+
+export interface CompletenessItem {
+  kind: string
+  label: string
+  severity: Severity
+  found: string | null
+}
+
+export interface ReviewResult {
+  engine: { name: string; version: string }
+  generated_at: string
+  duration_s: number
+  project: {
+    name?: string
+    nh_number?: string
+    terrain?: string
+    lanes?: number
+    synthetic?: boolean
+    start_chainage_m?: number
+    end_chainage_m?: number
+  }
+  completeness: CompletenessItem[]
+  documents: DocumentInfo[]
+  coverage: {
+    files: number
+    pdf_pages: number
+    pdf_pages_read: number
+    sheets: number
+    tables: number
+    tables_understood: number
+    records: number
+    records_by_kind: Record<string, number>
+    checks_run: number
+    checks_skipped: number
+    items_examined: number
+  }
+  summary: {
+    total: number
+    by_severity: Partial<Record<Severity, number>>
+    by_category: Partial<Record<Category, number>>
+  }
+  observations: Observation[]
+  checks: CheckRun[]
+  entities: Entity[]
+  junctions: { chainage: number; label: string; doc_name: string }[]
+  crossings: Crossing[]
+  alignment: { name: string; start_chainage: number; length_m: number; points: [number, number][] } | null
+  ground: {
+    source?: string
+    fetched_at?: string
+    attribution?: string
+    features?: number
+    lines?: GroundLine[]
+    places?: Place[]
+    note?: string
+  } | null
+}
+
+export interface ReviewRow {
+  id: string
+  project_id: string
+  revision: number
+  label: string
+  status: "uploaded" | "running" | "done" | "failed"
+  progress: number
+  message: string
+  created_at: string
+  summary?: ReviewResult["summary"]
+  result?: ReviewResult
+}
+
+export interface Project {
+  id: string
+  name: string
+  particulars: Record<string, string | number | boolean>
+  created_at: string
+  reviews: ReviewRow[]
+  decision_log?: {
+    id: number
+    observation_id: string
+    status: Decision
+    remark: string
+    officer: string
+    decided_at: string
+  }[]
+}
+
+export interface Brief {
+  id: string
+  check_id: string
+  severity: Severity
+  title: string
+  chainage: number | null
+  status: Decision
+  category: Category
+}
+
+export interface Comparison {
+  from: { id: string; label: string; revision: number }
+  to: { id: string; label: string; revision: number }
+  resolved: Brief[]
+  persisting: Brief[]
+  new: Brief[]
+}
+
+export interface Rule {
+  id: string
+  title: string
+  target: string
+  test: string
+  severity: Severity
+  status: "cross_checked" | "to_verify"
+  action: string
+  applies?: Record<string, string[] | number[]>
+  clause: { code: string; ref: string; text: string }
+}
+
+export interface RulePack {
+  rules: { pack: string; version: string; checked_on: string; rules: Rule[] }
+  completeness: {
+    pack: string
+    version: string
+    basis: { ref: string; status: string }
+    required_documents: { kind: string; label: string; severity: Severity }[]
+    main_report_sections: { label: string; pattern: string }[]
+  }
+}
+
+export class ApiError extends Error {
+  status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response
+  try {
+    response = await fetch(`/api${path}`, init)
+  } catch {
+    throw new ApiError(0, "The review server did not answer. Start it with `dharatal serve`.")
+  }
+  if (!response.ok) {
+    let message = `Request failed (${response.status})`
+    try {
+      const body = await response.json()
+      if (typeof body.detail === "string") message = body.detail
+    } catch {
+      // keep the default message
+    }
+    throw new ApiError(response.status, message)
+  }
+  return response.json() as Promise<T>
+}
+
+const json = (body: unknown): RequestInit => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+})
+
+export const api = {
+  health: () => call<{ ok: boolean; version: string; language_model: boolean }>("/health"),
+  projects: () => call<Project[]>("/projects"),
+  project: (pid: string) => call<Project>(`/projects/${pid}`),
+  createProject: (body: Record<string, unknown>) => call<Project>("/projects", json(body)),
+  deleteProject: (pid: string) => call<{ ok: boolean }>(`/projects/${pid}`, { method: "DELETE" }),
+  demo: () => call<Project>("/demo", { method: "POST" }),
+  upload: (pid: string, files: File[], label: string) => {
+    const form = new FormData()
+    for (const file of files) form.append("files", file)
+    if (label) form.append("label", label)
+    return call<ReviewRow>(`/projects/${pid}/reviews`, { method: "POST", body: form })
+  },
+  review: (rid: string) => call<ReviewRow>(`/reviews/${rid}`),
+  status: (rid: string) => call<ReviewRow>(`/reviews/${rid}/status`),
+  decide: (rid: string, body: { observation_ids: string[]; status: Decision; remark: string; officer: string }) =>
+    call<{ decisions: { observation_id: string; status: Decision; remark: string; officer: string; decided_at: string }[] }>(
+      `/reviews/${rid}/decisions`,
+      json(body),
+    ),
+  compare: (rid: string, other: string) => call<Comparison>(`/reviews/${rid}/compare/${other}`),
+  wording: (rid: string, oid: string) =>
+    call<{ accepted: boolean; wording: string | null; reason: string }>(
+      `/reviews/${rid}/observations/${oid}/wording`,
+      { method: "POST" },
+    ),
+  rules: () => call<RulePack>("/rules"),
+  pageUrl: (rid: string, docId: string, page: number) => `/api/reviews/${rid}/pages/${docId}/${page}.png`,
+  exportUrl: (rid: string, kind: "register.xlsx" | "letter.docx" | "result.json") =>
+    `/api/reviews/${rid}/export/${kind}`,
+}

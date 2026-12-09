@@ -390,7 +390,7 @@ def count_reconciliation(ctx: ReviewContext) -> None:
             run,
             key=[kind, scope, c.doc_id, stated, counted],
             severity="minor" if from_text else "major",
-            title=f"{_doc_label(c)} states {stated} {label.lower()}(s); {where} lists {counted}",
+            title=f"{label}: {_doc_label(c)} states {stated}, {where} lists {counted}",
             detail=(
                 f"Count stated: {stated}. Rows counted in {where} ({scope}): {counted}. "
                 "A wrong count carries into the cost estimate and the scope of work."
