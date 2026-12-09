@@ -370,6 +370,16 @@ review, and the **Changes** tab of the resubmission checks each claim against wh
 
 Because an observation keeps its identifier from one submission to the next, this needs no matching by text.
 
+### Tamper-evident decision log
+
+Every officer decision is appended to the project's decision log with the SHA-256 hash of the entry before it
+(`hash = SHA-256(previous hash | project, observation, decision, remark, officer, time)`). Changing, inserting or
+removing an entry in the database afterwards breaks the chain from that entry on. The project page recomputes
+the chain and shows whether it is intact; `GET /api/projects/{id}/decision-log/verify` does the same. The
+exported observation register records the number of entries and the latest hash, so a copy sent with the letter
+also fixes the end of the log: removing the last entries changes the head. Entries written before the chain
+existed are kept and reported as not chained.
+
 ## 3. Performance and accuracy assessment
 
 ### Method

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -39,6 +40,13 @@ CREATE TABLE IF NOT EXISTS translations (
 """
 
 DECISIONS = {"pending_review", "accepted", "rejected", "referred"}
+GENESIS = "0" * 64
+LOG_FIELDS = ("project_id", "observation_id", "status", "remark", "officer", "decided_at")
+
+
+def chain_hash(prev: str, entry: dict[str, Any]) -> str:
+    body = json.dumps({k: entry.get(k) or "" for k in LOG_FIELDS}, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(f"{prev}|{body}".encode("utf-8")).hexdigest()
 
 
 def now() -> str:
@@ -54,6 +62,11 @@ class Store:
         self._db.row_factory = sqlite3.Row
         with self._lock:
             self._db.executescript(SCHEMA)
+            cols = {r[1] for r in self._db.execute("PRAGMA table_info(decision_log)")}
+            if "hash" not in cols:
+                self._db.execute("ALTER TABLE decision_log ADD COLUMN prev_hash TEXT")
+                self._db.execute("ALTER TABLE decision_log ADD COLUMN hash TEXT")
+            self._db.commit()
             # A review that was running when the server stopped cannot finish.
             self._db.execute("UPDATE reviews SET status='failed', message='Interrupted by a restart' WHERE status='running'")
             self._db.commit()
@@ -148,10 +161,21 @@ class Store:
             "DO UPDATE SET status=excluded.status, remark=excluded.remark, officer=excluded.officer, decided_at=excluded.decided_at",
             (pid, observation_id, status, remark, officer, at),
         )
-        self._run(
-            "INSERT INTO decision_log (project_id, observation_id, status, remark, officer, decided_at) VALUES (?,?,?,?,?,?)",
-            (pid, observation_id, status, remark, officer, at),
-        )
+        with self._lock:
+            # Each entry carries the hash of the one before it in the project's log, so that an entry changed or
+            # removed afterwards breaks the chain (see ``verify_log``).
+            last = self._db.execute(
+                "SELECT hash FROM decision_log WHERE project_id=? AND hash IS NOT NULL ORDER BY id DESC LIMIT 1", (pid,)
+            ).fetchone()
+            prev = last["hash"] if last else GENESIS
+            entry = {"project_id": pid, "observation_id": observation_id, "status": status, "remark": remark,
+                     "officer": officer, "decided_at": at}
+            self._db.execute(
+                "INSERT INTO decision_log (project_id, observation_id, status, remark, officer, decided_at, prev_hash, hash) "
+                "VALUES (?,?,?,?,?,?,?,?)",
+                (pid, observation_id, status, remark, officer, at, prev, chain_hash(prev, entry)),
+            )
+            self._db.commit()
         return {"observation_id": observation_id, "status": status, "remark": remark, "officer": officer, "decided_at": at}
 
     def decisions(self, pid: str) -> dict[str, dict[str, Any]]:
@@ -244,3 +268,19 @@ class Store:
         )
         return {row["observation_id"]: {"position": row["position"], "reply": row["reply"], "to_revision": row["revision"],
                                         "received_at": row["received_at"]} for row in rows}
+
+    def verify_log(self, pid: str) -> dict[str, Any]:
+        """Recompute the hash chain of a project's decision log. Any edited, inserted or deleted entry breaks it."""
+        rows = self._all("SELECT * FROM decision_log WHERE project_id=? ORDER BY id", (pid,))
+        prev = GENESIS
+        chained = 0
+        for n, r in enumerate(rows, start=1):
+            if r["hash"] is None:  # entries written before the chain existed
+                continue
+            if r["prev_hash"] != prev or chain_hash(prev, dict(r)) != r["hash"]:
+                return {"ok": False, "entries": len(rows), "chained": chained, "broken_at": n, "decided_at": r["decided_at"],
+                        "head": None}
+            prev = r["hash"]
+            chained += 1
+        return {"ok": True, "entries": len(rows), "chained": chained, "broken_at": None, "decided_at": None,
+                "head": prev if chained else None}
