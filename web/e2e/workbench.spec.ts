@@ -1,0 +1,150 @@
+import { readdirSync } from "node:fs"
+import { join } from "node:path"
+
+import { expect, test, type Page } from "@playwright/test"
+
+test.describe.configure({ mode: "serial" })
+
+const FIRST = "Vertical clearance 5 m of the VUP at 5+293 is below 5.5 m."
+let r1 = ""
+let r2 = ""
+
+async function openFirstObservation(page: Page) {
+  await page.goto(`/reviews/${r1}`)
+  await page.getByText(FIRST, { exact: true }).first().click()
+  await expect(page.getByRole("heading", { name: FIRST })).toBeVisible()
+}
+
+test("the demo project loads two reviewed submissions", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("button", { name: "Load demo project" }).first().click()
+  await expect(page).toHaveURL(/\/reviews\/[a-f0-9]+/, { timeout: 60_000 })
+  await expect(page.getByText(/41 observations: 5 critical, 29 major, 6 minor, 1 advisory/)).toBeVisible()
+
+  const projects = await (await page.request.get("/api/projects")).json()
+  const reviews = projects[0].reviews
+  expect(reviews.map((r: { status: string }) => r.status)).toEqual(["done", "done"])
+  ;[r1, r2] = reviews.map((r: { id: string }) => r.id)
+})
+
+test("an observation shows its cited page and takes the officer's decision", async ({ page }) => {
+  await openFirstObservation(page)
+  const pageImage = page.locator("article img").first()
+  await expect(pageImage).toBeVisible()
+  expect(await pageImage.evaluate((img) => (img as unknown as { naturalWidth: number }).naturalWidth)).toBeGreaterThan(100)
+
+  await page.getByLabel("Officer").fill("GM (Tech)")
+  await page.getByRole("button", { name: "Reject" }).click()
+  await expect(page.getByText("Say why the observation does not hold")).toBeVisible()
+
+  await page.getByRole("button", { name: "Accept", exact: true }).click()
+  await expect(page.getByText("Accepted", { exact: true }).first()).toBeVisible()
+  await page.reload()
+  await expect(page.getByText(/Accepted by GM \(Tech\)/)).toBeVisible()
+})
+
+test("filters narrow the list by severity", async ({ page }) => {
+  await page.goto(`/reviews/${r1}`)
+  const boxes = page.getByRole("checkbox", { name: /^Select observation:/ })
+  await expect(boxes).toHaveCount(41)
+  await page.getByRole("group", { name: "Severity" }).getByRole("button", { name: /Critical/ }).click()
+  await expect(boxes).toHaveCount(5)
+})
+
+test("the resubmission shows what was resolved, what is still open and what is new", async ({ page }) => {
+  await page.goto(`/reviews/${r2}?tab=changes`)
+  await expect(page.getByRole("heading", { name: /resolved/ })).toBeVisible()
+  const diff = await (await page.request.get(`/api/reviews/${r2}/compare/${r1}`)).json()
+  expect(diff.resolved.length).toBeGreaterThanOrEqual(10)
+  await expect(page.getByRole("heading", { name: `${diff.resolved.length} resolved` })).toBeVisible()
+  await expect(page.getByRole("heading", { name: `${diff.persisting.length} still open` })).toBeVisible()
+})
+
+test("the register, the letter and the bilingual letter export", async ({ page }) => {
+  await page.goto(`/reviews/${r1}`)
+  await page.getByRole("button", { name: "Export" }).click()
+  await expect(page.getByRole("menuitem", { name: /Bilingual letter \(English and हिन्दी\)/ })).toBeVisible()
+  const download = page.waitForEvent("download")
+  await page.getByRole("menuitem", { name: /Observation register/ }).click()
+  expect((await download).suggestedFilename()).toMatch(/observation-register\.xlsx$/)
+
+  for (const [path, type] of [
+    ["letter.docx", "wordprocessingml"],
+    ["letter.docx?lang=hi-IN", "wordprocessingml"],
+    ["result.json", "json"],
+  ]) {
+    const response = await page.request.get(`/api/reviews/${r1}/export/${path}`)
+    expect(response.status(), path).toBe(200)
+    expect(response.headers()["content-type"]).toContain(type)
+  }
+})
+
+test("an observation is translated, read aloud and worded through Sarvam", async ({ page }) => {
+  await openFirstObservation(page)
+  await page.getByRole("button", { name: "Translate" }).click()
+  await expect(page.getByText(`हिन्दी: ${FIRST}`)).toBeVisible()
+  await expect(page.getByText("Machine translation, checked for numbers.")).toBeVisible()
+
+  const speech = page.waitForResponse((r) => r.url().includes("/speech") && r.status() === 200)
+  await page.getByRole("button", { name: "Listen", exact: true }).click()
+  expect((await (await speech).body()).subarray(0, 4).toString()).toBe("RIFF")
+
+  await page.getByRole("button", { name: "Draft wording" }).click()
+  await expect(page.getByText(`It is observed that: ${FIRST}`)).toBeVisible()
+})
+
+test("a remark is dictated", async ({ page }) => {
+  await openFirstObservation(page)
+  await page.getByRole("button", { name: "Dictate the remark" }).click()
+  await page.waitForTimeout(1200)
+  await page.getByRole("button", { name: "Stop dictation" }).click()
+  await expect(page.getByRole("textbox", { name: "Remark" })).toHaveValue(/Verified on the drawing/)
+})
+
+test("a new project takes an upload and reviews it", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("button", { name: "New project" }).click()
+  await page.getByLabel("Project name").fill("E2E upload project")
+  await page.getByLabel("National Highway number").fill("753B")
+  await page.getByLabel("DPR consultant").fill("E2E Consultants")
+  await page.getByRole("button", { name: "Create project" }).click()
+  await expect(page).toHaveURL(/\/projects\//)
+
+  const folder = join(import.meta.dirname, ".work", "upload")
+  const files = readdirSync(folder).filter((f) => /\.(pdf|xlsx|kml|json)$/.test(f)).map((f) => join(folder, f))
+  expect(files.length).toBeGreaterThan(5)
+  await page.getByRole("button", { name: "Upload submission" }).click()
+  await page.getByLabel("Files").setInputFiles(files)
+  await page.getByRole("button", { name: /^Upload/ }).last().click()
+
+  await expect
+    .poll(
+      async () => {
+        await page.reload()
+        return page.getByRole("button", { name: "Open review" }).count()
+      },
+      { timeout: 60_000, intervals: [1000] },
+    )
+    .toBe(1)
+  await page.getByRole("button", { name: "Open review" }).click()
+  await expect(page.getByText(/\d+ observations:/)).toBeVisible()
+})
+
+test.describe("with the Neo4j review graph", () => {
+  test.skip(!process.env.NEO4J_URI, "NEO4J_URI is not set")
+
+  test("the review draws as a network and structures trace through their lists", async ({ page }) => {
+    await page.goto(`/reviews/${r1}?tab=links`)
+    await expect(page.getByTestId("review-graph").locator("canvas").first()).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Where the findings are" })).toBeVisible()
+    await page.getByRole("heading", { name: "Structures with findings" }).locator("..").getByRole("button").first().click()
+    await expect(page.getByLabel("Structure trace").getByText("Listed in")).toBeVisible()
+  })
+
+  test("insights list the findings carried into the resubmission", async ({ page }) => {
+    await page.goto("/insights")
+    await expect(page.getByText("Neo4j connected")).toBeVisible()
+    await expect(page.getByTestId("carried-over").getByRole("listitem").first()).toBeVisible()
+    await expect(page.getByRole("cell", { name: "E2E Consultants" })).toBeVisible()
+  })
+})

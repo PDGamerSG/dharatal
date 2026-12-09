@@ -55,6 +55,12 @@ Run the tests and the benchmark:
 .venv/bin/dharatal benchmark
 ```
 
+Run the end-to-end tests of the workbench (Playwright, against the real server with a stand-in for the Sarvam API; set `NEO4J_URI` to include the graph):
+
+```bash
+cd ../web && npm install && npm run build && npx playwright install chromium && npm run e2e
+```
+
 Start the workbench:
 
 ```bash
