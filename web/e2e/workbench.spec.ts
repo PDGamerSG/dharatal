@@ -49,6 +49,21 @@ test("an observation shows its cited page and takes the officer's decision", asy
   await expect(page.getByText(/Hash chain intact: 1 entry/)).toBeVisible()
 })
 
+test("on a phone every menu link and tab can be reached", async ({ browser }) => {
+  const phone = await browser.newPage({ viewport: { width: 375, height: 812 } })
+  await phone.goto(`/reviews/${r1}`)
+  await phone.getByRole("tab", { name: "Observations" }).waitFor()
+  expect(await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+  for (const target of [phone.getByRole("link", { name: "Rule pack" }), phone.getByRole("link", { name: "Services" }), phone.getByRole("tab", { name: "Changes" })]) {
+    await target.scrollIntoViewIfNeeded()
+    const box = await target.boundingBox()
+    expect(box).not.toBeNull()
+    expect(box!.x + box!.width).toBeLessThanOrEqual(375)
+    expect(box!.height).toBeLessThan(40) // one line, not wrapped
+  }
+  await phone.close()
+})
+
 test("filters narrow the list by severity", async ({ page }) => {
   await page.goto(`/reviews/${r1}`)
   const boxes = page.getByRole("checkbox", { name: /^Select observation:/ })
