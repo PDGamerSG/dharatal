@@ -101,6 +101,21 @@ test("a remark is dictated", async ({ page }) => {
   await expect(page.getByRole("textbox", { name: "Remark" })).toHaveValue(/Verified on the drawing/)
 })
 
+test("officer decisions show as agreement per check", async ({ page }) => {
+  await page.goto(`/reviews/${r1}`)
+  await page.getByText("BOQ item appears twice with the same rate: Retro-reflective traffic signs", { exact: false }).first().click()
+  await page.getByRole("textbox", { name: "Remark" }).fill("Two sign types share a rate; not a duplicate")
+  await page.getByRole("button", { name: "Reject" }).click()
+  await expect(page.getByText("Rejected", { exact: true }).first()).toBeVisible()
+
+  await page.goto("/insights")
+  const table = page.getByTestId("officer-feedback")
+  await expect(table.getByText(/Officers accepted 1 and rejected 1/)).toBeVisible()
+  await expect(table.getByText("“Two sign types share a rate; not a duplicate”").first()).toBeVisible()
+  await page.goto("/rules")
+  await expect(page.getByText("Officers: 1 accepted, 0 rejected, 0 referred")).toBeVisible()
+})
+
 test("a new project takes an upload and reviews it", async ({ page }) => {
   await page.goto("/")
   await page.getByRole("button", { name: "New project" }).click()

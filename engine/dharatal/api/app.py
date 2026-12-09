@@ -487,6 +487,12 @@ def ask(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
         raise HTTPException(422, str(exc))
 
 
+@app.get("/api/feedback")
+def feedback() -> dict[str, Any]:
+    """Officer decisions per check: what the officers accept and reject, and why."""
+    return store.check_feedback()
+
+
 @app.get("/api/rules")
 def rules() -> dict[str, Any]:
     return {"rules": load_rules(), "completeness": load_pack("completeness_nh_dpr.yaml")}

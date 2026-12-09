@@ -320,6 +320,15 @@ Safeguards for a free question:
 4. The rows are shown as returned, with the query. A one-paragraph answer is drafted from the rows and kept only
    if every number in it appears in the rows or the question; otherwise the answer is the row count.
 
+### Officer agreement per check
+
+Every decision is logged. `GET /api/feedback` counts, for each check across every project, the findings that
+officers accepted, rejected and referred. Agreement is accepted divided by accepted plus rejected: the check's
+precision as the officers judge it, on real submissions rather than on the synthetic benchmark. A check with
+three or more decisions and agreement under one half is marked **Needs attention**, with the officers' latest
+rejection remarks, so that the rule, the tolerance or the header vocabulary can be changed where it misfires.
+The Insights page lists all checks; the Rule pack page shows the counts under each rule.
+
 ## 3. Performance and accuracy assessment
 
 ### Method

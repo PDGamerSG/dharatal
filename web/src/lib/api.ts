@@ -342,6 +342,27 @@ export interface AskAnswer {
   note: string
 }
 
+export interface CheckFeedback {
+  check_id: string
+  category: Category
+  accepted: number
+  rejected: number
+  referred: number
+  decided: number
+  projects: number
+  precision: number | null
+  needs_attention: boolean
+  recent_rejections: { project: string; title: string; remark: string; officer: string; decided_at: string }[]
+}
+
+export interface Feedback {
+  checks: CheckFeedback[]
+  accepted: number
+  rejected: number
+  referred: number
+  precision: number | null
+}
+
 export interface Health {
   ok: boolean
   version: string
@@ -433,6 +454,7 @@ export const api = {
       { method: "POST" },
     ),
   rules: () => call<RulePack>("/rules"),
+  feedback: () => call<Feedback>("/feedback"),
   graphStatus: () => call<GraphStatus>("/graph/status"),
   graphSync: () => call<GraphStatus & { reviews: number }>("/graph/sync", { method: "POST" }),
   insights: () => call<Insights>("/graph/insights"),

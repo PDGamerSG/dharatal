@@ -5,6 +5,7 @@ import { RefreshCwIcon, WaypointsIcon } from "lucide-react"
 
 import { AskPanel } from "@/components/ask-panel"
 import { DecisionBadge, SeverityDot } from "@/components/marks"
+import { OfficerFeedback } from "@/components/officer-feedback"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -69,6 +70,13 @@ export function InsightsPage() {
           </Button>
         )}
       </header>
+
+      <Section
+        title="Officer agreement by check"
+        lead="From the decision log of every project: the share of decided findings that officers accepted. It shows which checks to trust and which to tune."
+      >
+        <OfficerFeedback />
+      </Section>
 
       {status.loading && <Skeleton className="h-24" />}
       {s && !s.enabled && (
