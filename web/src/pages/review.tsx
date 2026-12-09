@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react"
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { DownloadIcon } from "lucide-react"
@@ -72,10 +72,28 @@ function Workbench({ rid }: { rid: string }) {
   const [focus, setFocus] = useState<{ lon: number; lat: number; at: number } | null>(null)
   const [other, setOther] = useState<string | null>(null)
 
+  // The address carries the open observation (?o=), so a link to one can be shared.
+  const linked = useRef(params.get("o"))
   useEffect(() => {
     clearFilters()
-    select(null)
+    select(linked.current)
   }, [clearFilters, select])
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    setParams(
+      (was) => {
+        const copy = new URLSearchParams(was)
+        if (selected) copy.set("o", selected)
+        else copy.delete("o")
+        return copy
+      },
+      { replace: true },
+    )
+  }, [selected, setParams])
 
   const result = review?.result
   const all = useMemo(() => sortObservations(result?.observations ?? []), [result])
@@ -88,10 +106,15 @@ function Workbench({ rid }: { rid: string }) {
   const compareWith = other ?? earlier.at(-1)?.id ?? null
 
   function setTab(next: Tab) {
-    const copy = new URLSearchParams(params)
-    if (next === "observations") copy.delete("tab")
-    else copy.set("tab", next)
-    setParams(copy, { replace: true })
+    setParams(
+      (was) => {
+        const copy = new URLSearchParams(was)
+        if (next === "observations") copy.delete("tab")
+        else copy.set("tab", next)
+        return copy
+      },
+      { replace: true },
+    )
   }
 
   async function decide(ids: string[], status: Decision, remark: string): Promise<boolean> {
