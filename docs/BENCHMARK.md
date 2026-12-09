@@ -14,18 +14,18 @@ reviews both, and scores the result. See `engine/dharatal/synth` for the generat
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 120 |
-| Detected | 120 |
+| Seeded errors | 132 |
+| Detected | 132 |
 | Recall | 100.0% |
-| Detected with evidence in the document that holds the error | 120 |
+| Detected with evidence in the document that holds the error | 132 |
 | Observations raised on the clean packages (false alarms) | 0 |
 
 | Seed | Files | Records | Items examined | Seeded | Detected | Observations | Review time (s) |
 |---|---|---|---|---|---|---|---|
-| 7 | 8 | 374 | 1403 | 30 | 30 | 41 | 0.49 |
-| 11 | 8 | 365 | 1369 | 30 | 30 | 41 | 0.5 |
-| 23 | 8 | 352 | 1294 | 30 | 30 | 41 | 0.46 |
-| 42 | 8 | 359 | 1340 | 30 | 30 | 41 | 0.48 |
+| 7 | 8 | 374 | 1413 | 33 | 33 | 44 | 0.52 |
+| 11 | 8 | 365 | 1379 | 33 | 33 | 44 | 0.47 |
+| 23 | 8 | 352 | 1304 | 33 | 33 | 44 | 0.48 |
+| 42 | 8 | 359 | 1350 | 33 | 33 | 44 | 0.47 |
 
 An error usually raises more than one observation. A bridge whose length is wrong in Schedule B is reported
 by the span arithmetic check and again by the comparison with the Main Report and the estimate.
@@ -41,7 +41,7 @@ These further observations are true findings, counted above under Observations.
 | S22 | 75 m bridge listed as a minor bridge in every document | all | STR-04 | Yes | The minor bridge at 1+550 has a total length of 75 m. A bridge longer than 60 m is a major bridge. |
 | S01 | Length of a cross-section stretch does not equal end minus start | schedule_b | AR-01 | Yes | Stated length 2,560 m does not match 14+210 to 16+620 (2,410 m) |
 | S02 | 120 m gap between two cross-section stretches | schedule_b | AR-02 | Yes | 120 m gap between 35+900 and 36+020 |
-| S03 | Sub-total of BOQ section D does not equal the sum of its items | cost_estimate | AR-03 | Yes | Printed total amount 5,368,528,009 differs from the sum of rows 5,167,224,009 |
+| S03 | Sub-total of BOQ section D does not equal the sum of its items | cost_estimate | AR-03 | Yes | Printed total amount 5,209,040,285 differs from the sum of rows 5,007,736,285 |
 | S04 | BOQ amount is not quantity x rate (item C.2) | cost_estimate | AR-04 | Yes | Amount 766,144,764 is not quantity x rate (696,495,240): Wet Mix Macadam (WMM), 250 mm thick |
 | S05 | BOQ item repeated with the same rate (item I.3 as I.5) | cost_estimate | AR-05 | Yes | BOQ item appears twice with the same rate: Retro-reflective traffic signs |
 | S06 | Bridge length does not equal spans x span length | schedule_b | AR-06 | Yes | Length 60 m at 11+560 does not match span arrangement 2 x 25.0 (50 m) |
@@ -65,3 +65,6 @@ These further observations are true findings, counted above under Observations.
 | S24 | Span arrangement left blank for two culverts | schedule_b | CP-03 | Yes | 2 row(s) with blank or undecided cells in 'Table 5.3: Culverts to be constructed' of Schedule B (Development of the Project Highway).pdf |
 | S25 | Broken cross-reference text left in the report | main_report | CP-04 | Yes | 1 placeholder or broken-reference text(s) in DPR Main Report.pdf |
 | S30 | Another highway's number left in the text | schedule_c | XD-07 | Yes | NH-48 is named 1 time(s) in a DPR for NH-753B |
+| S31 | BOQ describes GSB as 150 mm against 200 mm in the pavement design | cost_estimate | QT-01 | Yes | BOQ describes Granular Sub-Base (GSB) as 150 mm; the pavement design gives 200 mm. |
+| S32 | DBM quantity 15% short of the area the BC covers | cost_estimate | QT-02 | Yes | BC and DBM quantities imply different pavement areas: 1,026,150 sqm and 872,221 sqm. |
+| S33 | Prime coat area 40% short of the base it seals | cost_estimate | QT-03 | Yes | Prime coat of 615,686 sqm against 1,026,144 sqm of WMM it seals. |

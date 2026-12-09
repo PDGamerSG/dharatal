@@ -3,7 +3,7 @@
 These files are the output of one review of a **synthetic** DPR package. No NHAI sample material is used here.
 
 The package is written by `dharatal synth` (seed 7): a Main Report, Schedules A to D, a cost estimate with BOQ,
-a curve report and an alignment on the open-map centre line of NH-753B. Thirty known errors are planted in it.
+a curve report and an alignment on the open-map centre line of NH-753B. Thirty-three known errors are planted in it.
 
 | File | What it is |
 |---|---|

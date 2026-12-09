@@ -31,7 +31,7 @@ The consultant-side use matters for adoption. A tool that only the reviewer hold
 9. **Revision comparison.** On resubmission: which observations are resolved, which persist, which are new. Officer decisions carry forward.
 10. **Exports.** Observation register (Excel), observation letter with a column for the consultant's reply (Word), full result (JSON).
 11. **Optional language-model wording.** Rewrites one finding as letter prose. The wording is discarded if it contains any number that is not in the finding. Off by default; works with a model hosted inside the Authority's network.
-12. **Seeded-error benchmark.** A generator writes a consistent synthetic DPR and a copy with 30 known errors. The benchmark reports recall, false alarms and whether the evidence points to the right document.
+12. **Seeded-error benchmark.** A generator writes a consistent synthetic DPR and a copy with 33 known errors. The benchmark reports recall, false alarms and whether the evidence points to the right document.
 
 ### Next, in order
 

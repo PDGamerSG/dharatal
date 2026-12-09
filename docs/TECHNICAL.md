@@ -112,7 +112,7 @@ identifier, which is what makes revision comparison and carried-over decisions w
 
 ## 2. Validation logic
 
-Forty-seven checks: 8 arithmetic, 5 workbook, 6 cross-document, 19 code rules, 5 completeness, 4 ground. Each
+Fifty-one checks: 8 arithmetic, 5 workbook, 4 quantity take-off, 6 cross-document, 19 code rules, 5 completeness, 4 ground. Each
 check reports how many items it examined and how many it flagged.
 
 A check applies a rule to a table only where the table shows that the rule holds there. Three examples: the
@@ -154,6 +154,29 @@ invisible to a reviewer who works from the PDF.
 | WB-03 | A percentage in a label equals the one in the formula | "Contingencies @ 3%" against `=C7*5%`. |
 | WB-04 | Hidden sheets are declared | Hidden sheets are listed. The observation is more severe when visible formulas read from them. |
 | WB-05 | Abstract amounts are linked | An amount typed into the abstract of cost while most amounts are links to a sub-estimate. |
+
+### Quantity take-off (the BOQ against the pavement design)
+
+A pavement layer's volume is its area times its thickness. The BOQ quantity of each layer, divided by its design
+thickness, gives the area the layer covers; over the project length, the paved width. Quantity x rate still holds
+when a take-off is wrong, so these errors do not show in the amount column. The coverage tab shows the table.
+
+Real estimates split the pavement over several abstracts (main carriageway, service roads, junctions), and a DPR
+can carry several pavement designs. BOQ items are grouped by abstract, and each group is read with the pavement
+composition table that covers most of its layers, preferring the pavement design report. Where another table
+covers as many layers with other thicknesses, the findings say so and carry a lower severity and confidence.
+A layer item without a unit column is taken as cubic metres (MoRTH measures these layers by volume) unless its
+description names another unit.
+
+| Id | Check | Method |
+|---|---|---|
+| QT-01 | BOQ layer thickness equals the pavement design | The thickness in the BOQ description ("WMM, 250 mm thick") against the pavement composition. Layers are matched by family (BC, SDBC, DBM, BM, WMM, CTB, GSB, CTSB). |
+| QT-02 | Layer quantities imply one paved area | Bituminous layers of one abstract cover the same area: minor beyond 10%, major beyond 20%. A lower layer that covers over 20% less than the layer it carries is advisory (the existing base may be retained). |
+| QT-03 | Prime coat area equals the base it seals | Prime coat (sqm) against the area implied by the WMM or CTB quantity (10%). |
+| QT-04 | Pavement quantity fits the length and lanes | Paved width implied by each bituminous layer of the largest abstract over the project length, against the range for the lane configuration (four lanes: 14 m to 27 m). |
+
+Items for dismantling, scarifying, profile correction, overlays, repairs, footpaths, separators, medians, kerbs and
+drains are not taken as pavement of the carriageway.
 
 ### Cross-document (one volume against another)
 
@@ -335,7 +358,7 @@ The Insights page lists all checks; the Rule pack page shows the counts under ea
 
 `dharatal synth` writes a consistent DPR package from one design: Main Report, Schedules A to D, cost estimate
 with BOQ, curve report and alignment. The alignment follows the open-map centre line of NH-753B (57 km), so the
-ground checks run on real geometry with real rivers and roads. A second copy gets 30 known errors of 30 kinds,
+ground checks run on real geometry with real rivers and roads. A second copy gets 33 known errors of 33 kinds,
 and an answer key. `dharatal benchmark` reviews both and scores:
 
 - **Detected**: an observation of the expected check exists for the seeded error.
@@ -347,14 +370,14 @@ and an answer key. `dharatal benchmark` reviews both and scores:
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 120 |
-| Detected | 120 (100%) |
-| Evidence located | 120 |
+| Seeded errors | 132 |
+| Detected | 132 (100%) |
+| Evidence located | 132 |
 | False alarms on the clean packages | 0 |
 | Review time per package (8 files, about 370 records, about 1,400 items examined) | about 0.5 s |
 
 The full table of seeded errors and the observations they raised is in [BENCHMARK.md](BENCHMARK.md).
-The engine has 33 automated tests (units, real-document layouts, pipeline, API, wording guard).
+The engine has over 50 automated tests (units, real-document layouts, pipeline, API, wording and translation guards, graph, questions, take-off), and the workbench has an end-to-end suite.
 
 ### Calibration on the hackathon sample
 
@@ -368,7 +391,8 @@ published, so this section gives figures about the run and nothing from the docu
 | Worksheets | 84 |
 | Tables found | about 690, of which about 200 are of a kind the checks use |
 | Records extracted | about 2,700 |
-| Checks run | 45 of 47 (2 code rules did not apply to the terrain or lane configuration of the project) |
+| Checks run | 49 of 51 (2 code rules did not apply to the terrain or lane configuration of the project) |
+| Quantity take-off | Main carriageway: the layer quantities agree with the pavement design to the square metre. Three low-severity leads on secondary abstracts (one minor, two advisory) |
 | Items examined | about 7,400 |
 | Chainage labels in the alignment file that fall on the line | all, with a residual under 10 m |
 | Review time on a laptop | about 90 s |

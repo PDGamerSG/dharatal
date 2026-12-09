@@ -264,6 +264,29 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     views["schedule_c"]["extra_text_c"] = " The toll plaza shall follow the layout adopted on NH-48 for this purpose."
     add("S30", ["XD-07"], "schedule_c", "Another highway's number left in the text", hint="NH-48")
     settle()
+    # ---- quantity take-off (the BOQ against the pavement design) ----
+    checkpoint()
+    c = views["cost_estimate"]
+    gsb = c["boq"][2]["items"][0]
+    gsb["desc"] = gsb["desc"].replace("200 mm", "150 mm")
+    add("S31", ["QT-01"], "cost_estimate", "BOQ describes GSB as 150 mm against 200 mm in the pavement design", hint="Granular Sub-Base")
+    settle()
+
+    checkpoint()
+    c = views["cost_estimate"]
+    dbm = c["boq"][3]["items"][2]
+    dbm["qty"] = round(dbm["qty"] * 0.85)
+    dbm["amount"] = round(dbm["qty"] * dbm["rate"], 2)
+    add("S32", ["QT-02"], "cost_estimate", "DBM quantity 15% short of the area the BC covers", hint="Dense Bituminous Macadam")
+    settle()
+
+    checkpoint()
+    c = views["cost_estimate"]
+    prime = c["boq"][3]["items"][0]
+    prime["qty"] = round(prime["qty"] * 0.6)
+    prime["amount"] = round(prime["qty"] * prime["rate"], 2)
+    add("S33", ["QT-03"], "cost_estimate", "Prime coat area 40% short of the base it seals", hint="Prime coat")
+    settle()
     return truth
 
 
