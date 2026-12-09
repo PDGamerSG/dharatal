@@ -1,0 +1,14 @@
+.git
+.github
+.claude
+data
+docs
+samples
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+web/dist
+*.pdf
+.env
+.env.*

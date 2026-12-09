@@ -27,7 +27,9 @@ A finding keeps one node per project (keyed by its stable observation id), so
 a defect raised in R1 and again in R2 is one node with two RAISED edges.
 
 The layer is off unless ``NEO4J_URI`` is set (with ``NEO4J_USERNAME``,
-``NEO4J_PASSWORD`` and optionally ``NEO4J_DATABASE``).
+``NEO4J_PASSWORD`` and optionally ``NEO4J_DATABASE``). On Render the Blueprint
+gives ``NEO4J_HOST`` of the private Neo4j service instead; the URI is then
+``bolt://<host>:7687`` (port from ``NEO4J_PORT``).
 """
 
 from __future__ import annotations
@@ -59,8 +61,16 @@ class GraphError(RuntimeError):
     """The graph is off or did not answer."""
 
 
+def uri() -> str | None:
+    if os.environ.get("NEO4J_URI"):
+        return os.environ["NEO4J_URI"]
+    if os.environ.get("NEO4J_HOST"):
+        return f"bolt://{os.environ['NEO4J_HOST']}:{os.environ.get('NEO4J_PORT', '7687')}"
+    return None
+
+
 def configured() -> bool:
-    return bool(os.environ.get("NEO4J_URI"))
+    return uri() is not None
 
 
 def _database() -> str:
@@ -71,13 +81,13 @@ def driver():
     """The one driver of the process, created on first use, with the schema in place."""
     global _driver
     if not configured():
-        raise GraphError("The review graph is off (set NEO4J_URI).")
+        raise GraphError("The review graph is off (set NEO4J_URI or NEO4J_HOST).")
     with _lock:
         if _driver is None:
             from neo4j import GraphDatabase
 
             d = GraphDatabase.driver(
-                os.environ["NEO4J_URI"],
+                uri(),
                 auth=(os.environ.get("NEO4J_USERNAME", "neo4j"), os.environ.get("NEO4J_PASSWORD", "")),
                 connection_timeout=10,
                 notifications_min_severity="OFF",

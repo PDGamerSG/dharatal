@@ -1,0 +1,63 @@
+# Render Blueprint: the Dharatal workbench and its Neo4j review graph.
+# New > Blueprint in the Render Dashboard, pick this repository, then enter SARVAM_API_KEY
+# and DHARATAL_PASSWORD when asked. See docs/DEPLOY.md.
+
+services:
+  - type: web
+    name: dharatal
+    runtime: docker
+    plan: standard
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: dharatal-data
+      mountPath: /var/data
+      sizeGB: 20
+    envVars:
+      - key: DHARATAL_DATA_DIR
+        value: /var/data
+      - key: DHARATAL_DEMO_ON_START
+        value: "1"
+      - key: DHARATAL_PASSWORD
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: NEO4J_HOST
+        fromService:
+          type: pserv
+          name: dharatal-neo4j
+          property: host
+      - key: NEO4J_USERNAME
+        value: neo4j
+      - key: NEO4J_PASSWORD
+        fromService:
+          type: pserv
+          name: dharatal-neo4j
+          envVarKey: GRAPH_PASSWORD
+
+  - type: pserv
+    name: dharatal-neo4j
+    runtime: docker
+    plan: standard
+    region: singapore
+    dockerfilePath: ./deploy/neo4j/Dockerfile
+    dockerContext: ./deploy/neo4j
+    autoDeploy: false
+    disk:
+      name: neo4j-data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: GRAPH_PASSWORD
+        generateValue: true
+      - key: NEO4J_server_memory_heap_initial__size
+        value: 512m
+      - key: NEO4J_server_memory_heap_max__size
+        value: 1G
+      - key: NEO4J_server_memory_pagecache_size
+        value: 256m
+      - key: NEO4J_server_default__listen__address
+        value: 0.0.0.0
