@@ -3,6 +3,7 @@ import { Link } from "react-router"
 import { toast } from "sonner"
 import { RefreshCwIcon, WaypointsIcon } from "lucide-react"
 
+import { AskPanel } from "@/components/ask-panel"
 import { DecisionBadge, SeverityDot } from "@/components/marks"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -96,6 +97,12 @@ export function InsightsPage() {
           </span>
           {s.last_error && <Badge variant="major">Last update failed: {s.last_error}</Badge>}
         </div>
+      )}
+
+      {graphOn && (
+        <Section title="Ask across all projects" lead="A question goes to the review graph as a read-only query. The rows are the answer.">
+          <AskPanel />
+        </Section>
       )}
 
       {graphOn && insights.error && (

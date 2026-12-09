@@ -67,11 +67,39 @@ async def stt(
     return {"request_id": "stub", "transcript": f"Verified on the drawing ({size} bytes)", "language_code": "hi-IN"}
 
 
+CYPHER_REPLIES = {
+    # A question that names a known word gets a fixed query, so that tests can predict the rows.
+    "critical": "MATCH (r:Review {id: $review})-[:RAISED]->(f:Finding) WHERE f.severity = 'critical' "
+    "RETURN f.check_id AS check, f.title AS finding ORDER BY check",
+    "delete": "MATCH (n) DETACH DELETE n",
+    "broken": "MATCH (r:Review {id: $review}) RETURN r.revision / 0 AS x",
+}
+
+
+def _reply(text: str) -> dict:
+    return {"choices": [{"message": {"content": text}}]}
+
+
 @app.post("/v1/chat/completions")
 def chat(body: dict, authorization: str | None = Header(None)) -> dict:
     _check(authorization)
     calls.append("chat")
+    system = body["messages"][0]["content"]
     facts = body["messages"][-1]["content"]
+    if "Cypher" in system:
+        question = facts.splitlines()[0].lower()
+        if "previous query failed" in facts:
+            return _reply("```cypher\nMATCH (r:Review {id: $review}) RETURN r.revision AS revision\n```")
+        for word, query in CYPHER_REPLIES.items():
+            if word in question:
+                return _reply(f"<think>schema</think>```cypher\n{query}\n```")
+        return _reply("```cypher\nMATCH (r:Review {id: $review})-[:RAISED]->(f:Finding) RETURN count(f) AS findings\n```")
+    if "rows a database returned" in system:
+        rows = re.search(r"Rows \((\d+)\)", facts)
+        n = rows.group(1) if rows else "0"
+        if "invent" in facts.lower():
+            return _reply(f"There are {n} rows and 999 more.")
+        return _reply(f"The graph returned {n} rows for this question.")
     title = facts.splitlines()[0].removeprefix("Finding: ")
     return {"choices": [{"message": {"content": f"<think>planning</think>It is observed that: {title}"}}]}
 

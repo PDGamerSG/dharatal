@@ -95,7 +95,7 @@ With a Sarvam AI key (`SARVAM_API_KEY`), the workbench shows each observation in
 
 ## Review graph
 
-With Neo4j (`NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`), every review is also written as a graph of findings, documents, checks, clauses, structures, crossings and consultants. The **Insights** page shows findings carried over from one submission to the next without correction, the checks that fail across projects and for the same consultant, and the clauses relied upon most. Each review gets a **Links** tab: the review as a network, the documents that hold the findings, and a trace of every structure through the lists that name it. See [The review graph](docs/TECHNICAL.md#the-review-graph-neo4j).
+With Neo4j (`NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`), every review is also written as a graph of findings, documents, checks, clauses, structures, crossings and consultants. The **Insights** page shows findings carried over from one submission to the next without correction, the checks that fail across projects and for the same consultant, and the clauses relied upon most. Each review gets a **Links** tab: the review as a network, the documents that hold the findings, and a trace of every structure through the lists that name it. An **Ask** tab answers questions about the review, typed or spoken in English or an Indian language: suggested questions run fixed queries, and free questions are turned into a read-only Cypher query by Sarvam's model, with the rows shown as the answer. See [The review graph](docs/TECHNICAL.md#the-review-graph-neo4j) and [Asking the review graph](docs/TECHNICAL.md#asking-the-review-graph).
 
 ## Data policy
 

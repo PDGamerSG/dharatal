@@ -18,7 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from .. import __version__, graph, lang, llm
+from .. import __version__, ask as asking, graph, lang, llm
 from ..checks.code import load_rules
 from ..export.letter import write_letter
 from ..export.register import write_register
@@ -184,14 +184,18 @@ def observation_speech(rid: str, oid: str, payload: dict[str, Any] = Body(...)) 
 
 
 @app.post("/api/transcribe")
-async def transcribe(file: UploadFile = File(...), lang_code: str = Form("unknown", alias="lang")) -> dict[str, Any]:
+async def transcribe(
+    file: UploadFile = File(...),
+    lang_code: str = Form("unknown", alias="lang"),
+    english: bool = Form(False),
+) -> dict[str, Any]:
     """A dictated remark (up to 30 seconds) as text, for the officer's decision."""
     if lang_code != "unknown":
         _language_or_422(lang_code)
     audio = await file.read()
     if len(audio) > 10 * 1024 * 1024:
         raise HTTPException(413, "The recording is too long")
-    return _language_call(lang.transcribe, audio, _safe_name(file.filename or "remark.webm"), lang_code)
+    return _language_call(lang.transcribe, audio, _safe_name(file.filename or "remark.webm"), lang_code, english)
 
 
 @app.get("/api/projects")
@@ -455,6 +459,32 @@ def structure_trace(rid: str, entity_id: str) -> dict[str, Any]:
     if trace is None:
         raise HTTPException(404, "Structure not found in the graph")
     return trace
+
+
+@app.get("/api/ask/suggestions")
+def ask_suggestions(review: str | None = None) -> dict[str, Any]:
+    return {
+        "enabled": graph.configured(),
+        "free_questions": graph.configured() and llm.configured(),
+        "suggestions": asking.suggestions(review),
+    }
+
+
+@app.post("/api/ask")
+def ask(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    """A question about the review graph: a suggested one, or a free one turned into a read-only query."""
+    review_id = payload.get("review") or None
+    if review_id:
+        _review_or_404(str(review_id), with_result=False)
+    code = str(payload.get("lang") or "en-IN")
+    if code not in lang.LANGUAGES:
+        raise HTTPException(422, f"Unsupported language: {code}")
+    try:
+        return _graph_call(
+            asking.ask, str(payload.get("question") or ""), review_id, payload.get("suggestion") or None, code
+        )
+    except asking.AskError as exc:
+        raise HTTPException(422, str(exc))
 
 
 @app.get("/api/rules")

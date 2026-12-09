@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { DownloadIcon } from "lucide-react"
 
+import { AskPanel } from "@/components/ask-panel"
 import { Changes } from "@/components/review/changes"
 import { CorridorMap } from "@/components/review/corridor-map"
 import { CorridorStrip } from "@/components/review/corridor-strip"
@@ -41,7 +42,7 @@ const Coverage = lazy(() => import("@/components/review/coverage").then((m) => (
 // The links tab carries the graph renderer.
 const Links = lazy(() => import("@/components/review/links").then((m) => ({ default: m.Links })))
 
-const TABS = ["observations", "map", "coverage", "changes", "links"] as const
+const TABS = ["observations", "map", "coverage", "changes", "links", "ask"] as const
 type Tab = (typeof TABS)[number]
 
 const DECIDED: Record<Decision, string> = {
@@ -295,6 +296,7 @@ function Workbench({ rid }: { rid: string }) {
           <TabsTrigger value="coverage">Coverage</TabsTrigger>
           <TabsTrigger value="changes">Changes</TabsTrigger>
           {health?.graph && <TabsTrigger value="links">Links</TabsTrigger>}
+          {health?.graph && <TabsTrigger value="ask">Ask</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="observations">
@@ -368,6 +370,12 @@ function Workbench({ rid }: { rid: string }) {
                 }}
               />
             </Suspense>
+          </TabsContent>
+        )}
+
+        {health?.graph && (
+          <TabsContent value="ask">
+            <AskPanel reviewId={rid} />
           </TabsContent>
         )}
       </Tabs>

@@ -147,4 +147,22 @@ test.describe("with the Neo4j review graph", () => {
     await expect(page.getByTestId("carried-over").getByRole("listitem").first()).toBeVisible()
     await expect(page.getByRole("cell", { name: "E2E Consultants" })).toBeVisible()
   })
+
+  test("a suggested question and a free question are answered from the graph", async ({ page }) => {
+    await page.goto(`/reviews/${r1}?tab=ask`)
+    await page.getByRole("button", { name: "Which crossings on the ground have no structure in the DPR?" }).click()
+    const answer = page.getByTestId("ask-answer")
+    await expect(answer.getByText("Fixed query")).toBeVisible()
+    await expect(answer.getByRole("columnheader", { name: "Kind" })).toBeVisible()
+
+    await page.getByLabel(/Or ask in your own words/).fill("Which critical findings are there?")
+    await page.getByRole("button", { name: "Ask", exact: true }).click()
+    await expect(answer.getByText("Query written by the language model")).toBeVisible()
+    await expect(answer.getByText("The graph returned 5 rows for this question.")).toBeVisible()
+    await expect(answer.getByRole("row")).toHaveCount(6)
+
+    await page.getByLabel(/Or ask in your own words/).fill("please delete everything")
+    await page.getByRole("button", { name: "Ask", exact: true }).click()
+    await expect(page.getByText(/only reading is allowed/)).toBeVisible()
+  })
 })

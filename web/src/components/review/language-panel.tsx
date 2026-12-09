@@ -119,7 +119,18 @@ export function LanguagePanel({ reviewId, observationId }: { reviewId: string; o
 const LIMIT_MS = 29_000
 
 /** Records a remark of up to 30 seconds and hands back its text. */
-export function DictateButton({ onText }: { onText: (text: string) => void }) {
+export function DictateButton({
+  onText,
+  english = false,
+  label = "Dictate",
+  ariaLabel = "Dictate the remark",
+}: {
+  onText: (text: string) => void
+  /** Turn the speech into English text, whatever language was spoken. */
+  english?: boolean
+  label?: string
+  ariaLabel?: string
+}) {
   const { language } = useWorkbench()
   const [state, setState] = useState<"idle" | "recording" | "sending">("idle")
   const recorder = useRef<MediaRecorder | null>(null)
@@ -152,7 +163,7 @@ export function DictateButton({ onText }: { onText: (text: string) => void }) {
       stream.getTracks().forEach((t) => t.stop())
       setState("sending")
       try {
-        const out = await api.transcribe(new Blob(chunks, { type: rec.mimeType || "audio/webm" }), language)
+        const out = await api.transcribe(new Blob(chunks, { type: rec.mimeType || "audio/webm" }), english ? "unknown" : language, english)
         if (out.transcript) onText(out.transcript)
         else toast.info("No speech was heard")
       } catch (cause) {
@@ -179,10 +190,10 @@ export function DictateButton({ onText }: { onText: (text: string) => void }) {
       size="xs"
       disabled={state === "sending"}
       onClick={state === "recording" ? stop : start}
-      aria-label={state === "recording" ? "Stop dictation" : "Dictate the remark"}
+      aria-label={state === "recording" ? "Stop dictation" : ariaLabel}
     >
       {state === "sending" ? <Spinner data-icon="inline-start" /> : state === "recording" ? <SquareIcon data-icon="inline-start" /> : <MicIcon data-icon="inline-start" />}
-      {state === "recording" ? "Stop" : state === "sending" ? "Writing" : "Dictate"}
+      {state === "recording" ? "Stop" : state === "sending" ? "Writing" : label}
     </Button>
   )
 }
