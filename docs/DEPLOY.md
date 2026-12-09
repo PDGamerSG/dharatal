@@ -21,6 +21,10 @@ Both run in Singapore, the Render region nearest to India.
 3. Apply. Render generates the Neo4j password (`GRAPH_PASSWORD`) and passes it, with the private host name of
    the Neo4j service, to the web service.
 
+After the deploy, open **Services** in the workbench and choose **Test the connections**: each configured service
+(Sarvam translation and wording, Neo4j) is called once and its answer time shown. `GET /api/services?probe=true`
+gives the same as JSON.
+
 On its first start the web service loads the demo project (`DHARATAL_DEMO_ON_START=1`) and fills the graph from
 the store. `GET /api/health` is the health check and reports which optional services are on. A push to `main`
 redeploys the web service; the Neo4j service is redeployed only by hand.

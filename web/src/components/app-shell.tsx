@@ -38,6 +38,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <TopLink to="/">Projects</TopLink>
             <TopLink to="/insights">Insights</TopLink>
             <TopLink to="/rules">Rule pack</TopLink>
+            <TopLink to="/services">Services</TopLink>
           </nav>
         </div>
       </header>

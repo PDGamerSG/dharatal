@@ -187,6 +187,15 @@ test("a new project takes an upload and reviews it", async ({ page }) => {
   await expect(page.getByText("Read by OCR: page 1")).toBeVisible()
 })
 
+test("the services page shows and tests the connections", async ({ page }) => {
+  await page.goto("/services")
+  const table = page.getByTestId("services")
+  await expect(table.getByRole("row", { name: /Translation into ten Indian languages/ })).toContainText("On")
+  await page.getByRole("button", { name: "Test the connections" }).click()
+  await expect(table.getByRole("row", { name: /Translation into ten Indian languages/ })).toContainText(/Answered in \d+ ms/)
+  await expect(table.getByRole("row", { name: /Wording and free questions/ })).toContainText(/Answered in \d+ ms/)
+})
+
 test.describe("with the Neo4j review graph", () => {
   test.skip(!process.env.NEO4J_URI, "NEO4J_URI is not set")
 

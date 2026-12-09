@@ -430,6 +430,16 @@ export interface Feedback {
   precision: number | null
 }
 
+export interface Services {
+  version: string
+  deployment: { render: boolean; service: string | null; commit: string | null; sign_in: boolean }
+  storage: { projects: number; free_gb: number; total_gb: number }
+  sarvam: { configured: boolean; translation: boolean; speech: boolean; ocr: boolean; ocr_max_pages: number | null; probe?: unknown }
+  language_model: { configured: boolean; provider: string | null; probe?: unknown }
+  graph: GraphStatus & { probe?: unknown }
+  ground: { online: boolean }
+}
+
 export interface Health {
   ok: boolean
   version: string
@@ -480,6 +490,7 @@ const json = (body: unknown): RequestInit => ({
 
 export const api = {
   health: () => call<Health>("/health"),
+  services: (probe = false) => call<Services>(`/services${probe ? "?probe=true" : ""}`),
   languages: () => call<{ enabled: boolean; provider: string | null; languages: Language[] }>("/languages"),
   translate: (rid: string, oid: string, lang: string) =>
     call<Translation>(`/reviews/${rid}/observations/${oid}/translation`, json({ lang })),

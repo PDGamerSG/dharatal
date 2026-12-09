@@ -32,3 +32,18 @@ def test_graph_address_from_render_host(monkeypatch):
     assert graph.uri() == "bolt://dharatal-neo4j:7687"
     monkeypatch.setenv("NEO4J_URI", "neo4j+s://x.databases.neo4j.io")
     assert graph.uri() == "neo4j+s://x.databases.neo4j.io"
+
+
+def test_services_report_and_probe(configured, tmp_path, monkeypatch):
+    monkeypatch.setenv("DHARATAL_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("NEO4J_URI", raising=False)
+    monkeypatch.delenv("NEO4J_HOST", raising=False)
+    import dharatal.api.app as module
+
+    importlib.reload(module)
+    client = TestClient(module.app)
+    out = client.get("/api/services").json()
+    assert out["sarvam"]["configured"] and out["graph"] == {"enabled": False, "connected": False}
+    assert out["storage"]["free_gb"] > 0 and "probe" not in out["sarvam"]
+    probed = client.get("/api/services?probe=true").json()
+    assert probed["sarvam"]["probe"]["ok"] and probed["language_model"]["probe"]["ok"]

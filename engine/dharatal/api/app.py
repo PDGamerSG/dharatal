@@ -140,6 +140,57 @@ def health() -> dict[str, Any]:
     }
 
 
+@app.get("/api/services")
+def services(probe: bool = False) -> dict[str, Any]:
+    """Which optional services are on, and with ``probe=true`` whether each answers now."""
+    def timed(fn) -> dict[str, Any]:
+        import time as _t
+
+        t0 = _t.time()
+        try:
+            detail = fn()
+            return {"ok": True, "ms": round((_t.time() - t0) * 1000), "detail": detail}
+        except Exception as exc:
+            return {"ok": False, "ms": round((_t.time() - t0) * 1000), "detail": f"{type(exc).__name__}: {str(exc)[:160]}"}
+
+    usage = shutil.disk_usage(DATA_DIR)
+    out: dict[str, Any] = {
+        "version": __version__,
+        "deployment": {
+            "render": os.environ.get("RENDER") == "true",
+            "service": os.environ.get("RENDER_SERVICE_NAME"),
+            "commit": (os.environ.get("RENDER_GIT_COMMIT") or "")[:12] or None,
+            "sign_in": bool(os.environ.get("DHARATAL_PASSWORD")),
+        },
+        "storage": {
+            "projects": len(store.projects()),
+            "free_gb": round(usage.free / 1e9, 1),
+            "total_gb": round(usage.total / 1e9, 1),
+        },
+        "sarvam": {
+            "configured": lang.configured(),
+            "translation": lang.configured(),
+            "speech": lang.configured(),
+            "ocr": ocr.configured(),
+            "ocr_max_pages": ocr.max_pages() if ocr.configured() else None,
+        },
+        "language_model": {"configured": llm.configured(), "provider": llm.provider()},
+        "graph": graph.status(),
+        "ground": {"online": os.environ.get("DHARATAL_GROUND", "").lower() == "online" and bool(os.environ.get("DHARATAL_OVERPASS_URL"))},
+    }
+    if probe:
+        if lang.configured():
+            out["sarvam"]["probe"] = timed(lambda: lang.translate("Radius 180 m at 9+250.", "hi-IN")["reason"])
+        if graph.configured():
+            out["graph"]["probe"] = timed(lambda: f"{graph.status().get('findings', 0)} findings")
+        if llm.configured():
+            out["language_model"]["probe"] = timed(lambda: "answered" if llm.reword({
+                "title": "Radius 180 m at 9+250 is below 250 m", "detail": "Radius 180 m.", "severity": "critical",
+                "requirement": {"ref": "IRC:SP:84-2019", "text": "absolute 250 m"}, "action": "Redesign the curve.", "evidence": [],
+            }, timeout=60.0)["accepted"] else "answer set aside by the number guard")
+    return out
+
+
 def _language_call(fn, *args, **kwargs):
     try:
         return fn(*args, **kwargs)

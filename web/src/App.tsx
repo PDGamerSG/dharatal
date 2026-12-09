@@ -7,6 +7,7 @@ import { ProjectPage } from "@/pages/project"
 import { ProjectsPage } from "@/pages/projects"
 import { ReviewPage } from "@/pages/review"
 import { RulesPage } from "@/pages/rules"
+import { ServicesPage } from "@/pages/services"
 
 function NotFound() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="/reviews/:rid" element={<ReviewPage />} />
         <Route path="/insights" element={<InsightsPage />} />
         <Route path="/rules" element={<RulesPage />} />
+        <Route path="/services" element={<ServicesPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AppShell>
