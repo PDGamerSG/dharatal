@@ -3,6 +3,7 @@ import { toast } from "sonner"
 import { ExternalLinkIcon, FileTextIcon, MapPinIcon, MousePointerClickIcon, SheetIcon } from "lucide-react"
 
 import { EvidencePage } from "@/components/review/evidence-page"
+import { DictateButton, LanguagePanel } from "@/components/review/language-panel"
 import { DecisionBadge, SeverityBadge } from "@/components/marks"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -22,6 +23,7 @@ interface Props {
   observation: Observation | null
   documents: DocumentInfo[]
   languageModel: boolean
+  languages: boolean
   onDecide: (ids: string[], status: Decision, remark: string) => Promise<boolean>
   onShowOnMap: (lon: number, lat: number) => void
 }
@@ -60,7 +62,7 @@ export function ObservationDetail(props: Props) {
   return <Detail key={props.observation.id} {...props} observation={props.observation} />
 }
 
-function Detail({ reviewId, observation, documents, languageModel, onDecide, onShowOnMap }: Props & { observation: Observation }) {
+function Detail({ reviewId, observation, documents, languageModel, languages, onDecide, onShowOnMap }: Props & { observation: Observation }) {
   const { officer, setOfficer } = useWorkbench()
   const [focus, setFocus] = useState(0)
   const [remark, setRemark] = useState(observation.remark ?? "")
@@ -224,6 +226,8 @@ function Detail({ reviewId, observation, documents, languageModel, onDecide, onS
         </section>
       )}
 
+      {languages && <LanguagePanel reviewId={reviewId} observationId={o.id} />}
+
       <Separator />
 
       <section className="flex flex-col gap-3">
@@ -241,7 +245,17 @@ function Detail({ reviewId, observation, documents, languageModel, onDecide, onS
             <Input id="officer" value={officer} placeholder="Name and designation" onChange={(event) => setOfficer(event.target.value)} />
           </Field>
           <Field data-invalid={needRemark || undefined}>
-            <FieldLabel htmlFor="remark">Remark</FieldLabel>
+            <div className="flex items-center justify-between gap-2">
+              <FieldLabel htmlFor="remark">Remark</FieldLabel>
+              {languages && (
+                <DictateButton
+                  onText={(text) => {
+                    setRemark((before) => (before.trim() ? `${before.trim()} ${text}` : text))
+                    setNeedRemark(false)
+                  }}
+                />
+              )}
+            </div>
             <Textarea
               id="remark"
               rows={2}

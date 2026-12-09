@@ -6,6 +6,7 @@ import { DownloadIcon } from "lucide-react"
 import { Changes } from "@/components/review/changes"
 import { CorridorMap } from "@/components/review/corridor-map"
 import { CorridorStrip } from "@/components/review/corridor-strip"
+import { useLanguages } from "@/components/review/language-panel"
 import { ObservationDetail } from "@/components/review/observation-detail"
 import { ObservationFilters, ObservationList } from "@/components/review/observation-list"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -67,7 +68,9 @@ function Workbench({ rid }: { rid: string }) {
   )
   const { data: health } = useLoad(api.health, "health")
 
-  const { filters, setFilters, clearFilters, selected, select, officer } = useWorkbench()
+  const { filters, setFilters, clearFilters, selected, select, officer, language } = useWorkbench()
+  const { choices: languageChoices } = useLanguages()
+  const languageName = languageChoices.find((l) => l.code === language)?.name ?? language
   const [checked, setChecked] = useState<Set<string>>(new Set())
   const [focus, setFocus] = useState<{ lon: number; lat: number; at: number } | null>(null)
   const [other, setOther] = useState<string | null>(null)
@@ -236,6 +239,11 @@ function Workbench({ rid }: { rid: string }) {
                   <DropdownMenuItem render={<a href={api.exportUrl(rid, "letter.docx")} download />}>
                     Letter to the consultant (Word)
                   </DropdownMenuItem>
+                  {health?.languages && language !== "en-IN" && (
+                    <DropdownMenuItem render={<a href={api.exportUrl(rid, "letter.docx", language)} download />}>
+                      Bilingual letter (English and {languageName})
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem render={<a href={api.exportUrl(rid, "result.json")} download />}>
                     Full result (JSON)
                   </DropdownMenuItem>
@@ -322,6 +330,7 @@ function Workbench({ rid }: { rid: string }) {
               observation={current}
               documents={result.documents}
               languageModel={health?.language_model ?? false}
+              languages={health?.languages ?? false}
               onDecide={decide}
               onShowOnMap={(lon, lat) => {
                 setFocus({ lon, lat, at: Date.now() })

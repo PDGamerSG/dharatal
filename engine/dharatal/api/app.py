@@ -11,12 +11,12 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from .. import __version__, llm
+from .. import __version__, lang, llm
 from ..checks.code import load_rules
 from ..export.letter import write_letter
 from ..export.register import write_register
@@ -77,7 +77,69 @@ def _start(rid: str, folder: str, particulars: dict[str, Any], wait: bool = Fals
 
 @app.get("/api/health")
 def health() -> dict[str, Any]:
-    return {"ok": True, "version": __version__, "language_model": llm.configured()}
+    return {
+        "ok": True,
+        "version": __version__,
+        "language_model": llm.configured(),
+        "language_model_provider": llm.provider(),
+        "languages": lang.configured(),
+    }
+
+
+def _language_call(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except lang.LanguageError as exc:
+        raise HTTPException(503 if not lang.configured() else 502, str(exc))
+
+
+def _observation_or_404(rid: str, oid: str) -> dict[str, Any]:
+    r = _review_or_404(rid)
+    obs = next((o for o in r.get("result", {}).get("observations", []) if o["id"] == oid), None)
+    if obs is None:
+        raise HTTPException(404, "Observation not found")
+    return obs
+
+
+def _language_or_422(code: str) -> str:
+    if code not in lang.LANGUAGES:
+        raise HTTPException(422, f"Unsupported language: {code}")
+    return code
+
+
+@app.get("/api/languages")
+def languages() -> dict[str, Any]:
+    return lang.status()
+
+
+@app.post("/api/reviews/{rid}/observations/{oid}/translation")
+def translate_observation(rid: str, oid: str, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    code = _language_or_422(str(payload.get("lang", "")))
+    return _language_call(lang.translate_observation, _observation_or_404(rid, oid), code, store)
+
+
+@app.post("/api/reviews/{rid}/observations/{oid}/speech")
+def observation_speech(rid: str, oid: str, payload: dict[str, Any] = Body(...)) -> Response:
+    """The observation read aloud: title and compliance action, in the chosen language."""
+    code = _language_or_422(str(payload.get("lang", "en-IN")))
+    obs = _observation_or_404(rid, oid)
+    if code == "en-IN":
+        fields = {"title": obs["title"], "action": obs["action"]}
+    else:
+        fields = _language_call(lang.translate_observation, obs, code, store)["fields"]
+    audio = _language_call(lang.speak, f"{fields['title']} {fields['action']}", code)
+    return Response(audio, media_type="audio/wav", headers={"Cache-Control": "private, max-age=3600"})
+
+
+@app.post("/api/transcribe")
+async def transcribe(file: UploadFile = File(...), lang_code: str = Form("unknown", alias="lang")) -> dict[str, Any]:
+    """A dictated remark (up to 30 seconds) as text, for the officer's decision."""
+    if lang_code != "unknown":
+        _language_or_422(lang_code)
+    audio = await file.read()
+    if len(audio) > 10 * 1024 * 1024:
+        raise HTTPException(413, "The recording is too long")
+    return _language_call(lang.transcribe, audio, _safe_name(file.filename or "remark.webm"), lang_code)
 
 
 @app.get("/api/projects")
@@ -250,12 +312,18 @@ def page_image(rid: str, doc_id: str, page: int) -> Response:
 
 
 @app.get("/api/reviews/{rid}/export/{kind}")
-def export(rid: str, kind: str) -> Response:
+def export(rid: str, kind: str, lang_code: str = Query("en-IN", alias="lang")) -> Response:
     r = _review_or_404(rid)
     if "result" not in r:
         raise HTTPException(409, "Review is not complete")
     result = r["result"]
     stem = f"DPR-review-R{r['revision']}"
+    translations = None
+    if kind == "letter.docx" and lang_code != "en-IN":
+        _language_or_422(lang_code)
+        kept = [o for o in result["observations"] if o.get("status") != "rejected"]
+        translations = _language_call(lang.translate_result, {"observations": kept}, lang_code, store)
+        stem += f"-{lang_code.split('-')[0]}"
     if kind == "result.json":
         return JSONResponse(result, headers={"Content-Disposition": f'attachment; filename="{stem}.json"'})
     with tempfile.TemporaryDirectory() as tmp:
@@ -266,7 +334,7 @@ def export(rid: str, kind: str) -> Response:
             name = f"{stem}-observation-register.xlsx"
         elif kind == "letter.docx":
             path = os.path.join(tmp, "letter.docx")
-            write_letter(result, path)
+            write_letter(result, path, translations=translations, language=lang.LANGUAGES.get(lang_code))
             media = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             name = f"{stem}-observation-letter.docx"
         else:

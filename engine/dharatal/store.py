@@ -28,6 +28,9 @@ CREATE TABLE IF NOT EXISTS decision_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT, project_id TEXT NOT NULL, observation_id TEXT NOT NULL,
     status TEXT NOT NULL, remark TEXT, officer TEXT, decided_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS translations (
+    key TEXT PRIMARY KEY, lang TEXT NOT NULL, source TEXT NOT NULL, text TEXT NOT NULL, created_at TEXT NOT NULL
+);
 """
 
 DECISIONS = {"pending_review", "accepted", "rejected", "referred"}
@@ -148,3 +151,11 @@ class Store:
 
     def decision_log(self, pid: str) -> list[dict[str, Any]]:
         return [dict(r) for r in self._all("SELECT * FROM decision_log WHERE project_id=? ORDER BY id DESC", (pid,))]
+
+    # ---- translations (cache of accepted machine translations) ----
+    def get_translation(self, key: str) -> str | None:
+        rows = self._all("SELECT text FROM translations WHERE key=?", (key,))
+        return rows[0]["text"] if rows else None
+
+    def put_translation(self, key: str, lang: str, source: str, text: str) -> None:
+        self._run("INSERT OR REPLACE INTO translations VALUES (?,?,?,?,?)", (key, lang, source, text, now()))

@@ -79,6 +79,10 @@ Put the files of the submission in one folder (PDF, XLSX, KML or KMZ; sub-folder
 
 For the ground checks the engine needs the alignment (KML or KMZ in the submission) and a ground layer. The ground layer is a file, `ground_layer.json`, in the submission folder. To let the engine fetch it from an Overpass server of your choice, set `DHARATAL_OVERPASS_URL` and `DHARATAL_GROUND=online`. The request holds a coarse box around the corridor, not the alignment. Without a ground layer the ground checks are reported as not run.
 
+## Indian languages
+
+With a Sarvam AI key (`SARVAM_API_KEY`), the workbench shows each observation in Hindi or nine other Indian languages, reads it aloud, takes the officer's remark by dictation, and exports a bilingual observation letter. A translation is kept only if it holds every number of the English text and no other; the English governs. See [Indian languages](docs/TECHNICAL.md#indian-languages-sarvam-ai).
+
 ## Data policy
 
 The sample DPR that NHAI provides for the hackathon must not be shared or published. **It is not in this repository**, and `.gitignore` keeps `data/` out. Everything here runs on synthetic documents written by `dharatal synth`. The demo corridor uses open map data (© OpenStreetMap contributors, ODbL) for the centre line of an existing road and the features near it.
