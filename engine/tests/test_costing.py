@@ -16,8 +16,10 @@ def test_omitted_structures_are_priced_at_the_dprs_own_rates(tmp_path):
     assert pipe["structure"] == "pipe culvert" and pipe["cost"] == pipe["rate"]
     assert "crore" in river["detail"]
     total = result["summary"]["omission_cost"]
-    assert total == {"crossings": 2, "low": river["cost"]["low"] + stream["cost"]["low"],
-                     "high": river["cost"]["high"] + stream["cost"]["high"]}
+    assert {k: total[k] for k in ("crossings", "low", "high")} == {
+        "crossings": 2, "low": river["cost"]["low"] + stream["cost"]["low"], "high": river["cost"]["high"] + stream["cost"]["high"]}
+    estimate = result["summary"]["estimate"]["amount"]
+    assert total["share_of_estimate_high"] == round(total["high"] / estimate, 4)
 
 
 def test_no_cost_without_omissions(tmp_path):

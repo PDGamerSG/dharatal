@@ -3,8 +3,8 @@
   "name": "dharatal",
   "version": "0.1.0"
  },
- "generated_at": "2026-12-09T23:16:59Z",
- "duration_s": 0.49,
+ "generated_at": "2026-12-10T00:01:50Z",
+ "duration_s": 0.5,
  "project": {
   "nh_number": "753B",
   "nh_mentions": {
@@ -165,7 +165,7 @@
    "kind": "cost_estimate",
    "kind_label": "Cost Estimate / BOQ",
    "format": "xlsx",
-   "sha256": "247c312f17aaa5d887f5cad113ab95da612739461b1b97737609d890d06efb50",
+   "sha256": "99d44f463b2cf122416ed755193c21430d4929bde9070a2bd3a15657d6670f6f",
    "pages": 3,
    "sheets": [
     "Abstract",
@@ -191,7 +191,7 @@
    "kind": "curve_report",
    "kind_label": "Alignment / Curve Report",
    "format": "xlsx",
-   "sha256": "67d19ec94e3ade5235e1a7b55380c739b43f3728e25aed631744978f65b18ce4",
+   "sha256": "2a9ec5f3b738dfdebc1cfd840bb68ab0c2cbd094040964488f20bdb4e39dfa55",
    "pages": 2,
    "sheets": [
     "Horizontal Curves",
@@ -215,7 +215,7 @@
    "kind": "main_report",
    "kind_label": "Main Report",
    "format": "pdf",
-   "sha256": "8971e4b66d0faee61aa06b72f3be507f2c214b1db3fd787d1d9d8487f02c959b",
+   "sha256": "21005855ca6482a7422144218ff774293f4719cf0437e3b776249e6843a4db0d",
    "pages": 4,
    "sheets": [],
    "tables": 6,
@@ -256,7 +256,7 @@
    "kind": "schedule_a",
    "kind_label": "Schedule A (Site of the Project)",
    "format": "pdf",
-   "sha256": "6695780790aada2ff22d8d80f80fd057adc92b25d18e6550ce04852de1dc5cf5",
+   "sha256": "a59abdfe43e45948d5006713759291ff4757a300054d9985363f331d36105893",
    "pages": 1,
    "sheets": [],
    "tables": 1,
@@ -283,7 +283,7 @@
    "kind": "schedule_b",
    "kind_label": "Schedule B (Development of the Project Highway)",
    "format": "pdf",
-   "sha256": "d8b894c049b1599a359e67f2ca4ddb1cc26e6817ffaeec2d2f8eca0b13334570",
+   "sha256": "3fe3e819baf05c7481da39b0247798e53c887b6e68cfd401250ad0b2281362fe",
    "pages": 3,
    "sheets": [],
    "tables": 8,
@@ -322,7 +322,7 @@
    "kind": "schedule_c",
    "kind_label": "Schedule C (Project Facilities)",
    "format": "pdf",
-   "sha256": "63bf5bbb4be2f8ef7e64407b0f3b4abc5cb011c512b7c092905a61b4671d4850",
+   "sha256": "a4bd09f03c7517d61352439ec292776829d6bd6397feef00f1c4250e44c62759",
    "pages": 1,
    "sheets": [],
    "tables": 1,
@@ -349,7 +349,7 @@
    "kind": "schedule_d",
    "kind_label": "Schedule D (Specifications and Standards)",
    "format": "pdf",
-   "sha256": "cafeb81ef3d1395ef23151f957f99d26f97e97ef6769b07c0b2478156ed83159",
+   "sha256": "c4734f5ed27803a798dbb7a3dbd98eebbcd905e71d9ffa60205c157aa71e172f",
    "pages": 1,
    "sheets": [],
    "tables": 0,
@@ -391,7 +391,9 @@
   },
   "checks_run": 49,
   "checks_skipped": 2,
-  "items_examined": 1413
+  "items_examined": 1413,
+  "pdf_pages_ocr": 0,
+  "ocr": null
  },
  "summary": {
   "total": 44,
@@ -411,7 +413,13 @@
   "omission_cost": {
    "crossings": 2,
    "low": 66127500,
-   "high": 270142500
+   "high": 270142500,
+   "share_of_estimate_high": 0.0519,
+   "share_of_estimate_low": 0.0127
+  },
+  "estimate": {
+   "amount": 5209040285,
+   "items": 31
   }
  },
  "observations": [

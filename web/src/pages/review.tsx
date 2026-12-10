@@ -289,7 +289,11 @@ function Workbench({ rid }: { rid: string }) {
             <span className="text-foreground">
               {" "}
               {summary.omission_cost.crossings} crossing{summary.omission_cost.crossings === 1 ? "" : "s"} without a structure would cost{" "}
-              {crore(summary.omission_cost.low)} to {crore(summary.omission_cost.high)} at the DPR's own rates if added during construction.
+              {crore(summary.omission_cost.low)} to {crore(summary.omission_cost.high)} at the DPR's own rates if added during construction
+              {summary.omission_cost.share_of_estimate_high
+                ? `, up to ${(summary.omission_cost.share_of_estimate_high * 100).toFixed(1)}% of the estimate of ${crore(summary.estimate!.amount)}`
+                : ""}
+              .
             </span>
           )}
         </p>

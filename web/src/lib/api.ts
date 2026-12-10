@@ -211,7 +211,8 @@ export interface ReviewResult {
     total: number
     by_severity: Partial<Record<Severity, number>>
     by_category: Partial<Record<Category, number>>
-    omission_cost?: { crossings: number; low: number; high: number } | null
+    omission_cost?: { crossings: number; low: number; high: number; share_of_estimate_high?: number } | null
+    estimate?: { amount: number; items: number } | null
   }
   observations: Observation[]
   checks: CheckRun[]
@@ -388,6 +389,20 @@ export interface Insights {
   }[]
   consultants: { consultant: string; projects: number; findings: number; repeated: string[] }[]
   clauses: { clause: string; status: string; findings: number; projects: number }[]
+  scorecard?: {
+    consultant: string
+    projects: number
+    submissions: number
+    findings: number
+    critical: number
+    findings_per_submission: number
+    carried: number
+    not_borne_out: number
+    omission_low: number
+    omission_high: number
+    estimate: number
+    omission_share: number | null
+  }[]
 }
 
 export interface AskSuggestion {

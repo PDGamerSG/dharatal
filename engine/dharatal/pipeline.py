@@ -163,6 +163,10 @@ def run_review(
             done += 1
 
     omission = costing.annotate(ctx)
+    estimate = costing.estimate_total(ctx)
+    if omission and estimate:
+        omission["share_of_estimate_high"] = round(omission["high"] / estimate["amount"], 4)
+        omission["share_of_estimate_low"] = round(omission["low"] / estimate["amount"], 4)
 
     order = {s: i for i, s in enumerate(SEVERITIES)}
     ctx.observations.sort(key=lambda o: (order[o.severity], o.chainage if o.chainage is not None else 1e12, o.check_id))
@@ -226,6 +230,7 @@ def run_review(
             "by_severity": {s: sum(1 for o in ctx.observations if o.severity == s) for s in SEVERITIES},
             "by_category": dict(Counter(o.category for o in ctx.observations)),
             "omission_cost": omission,
+            "estimate": estimate,
         },
         "observations": [o.to_dict() for o in ctx.observations],
         "checks": [asdict(r) for r in ctx.runs],

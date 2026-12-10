@@ -326,6 +326,7 @@ within 60 m of it and cites a document that lists it (or is a ground finding).
 | Checks that fail on most projects | Insights page |
 | Checks that fail again on more than one project of the same consultant | Insights page |
 | Code clauses behind most findings, and whether they are verified | Insights page |
+| Consultant scorecard: findings and critical findings per submission, findings carried over, claims of compliance not borne out, and the cost of omitted structures as a share of the DPRs' own estimates | Insights page |
 | Documents that hold most findings of a review | Review, **Links** tab |
 | One structure: every list it is in, the crossing it serves, every finding about it | Review, **Links** tab |
 | Findings, documents, checks and structures of a review as a network | Review, **Links** tab (Neo4j Visualization Library) |
@@ -427,7 +428,9 @@ a bridge item priced per square metre of deck gives a typical bridge of this DPR
 number of such bridges the schedules list, times the rate). A stream may need a pipe culvert or a bridge, so the
 cost is a range from the cheapest to the dearest structure that would serve (stream: pipe culvert, box culvert,
 minor bridge; river: minor to major bridge; railway: RUB to ROB). The observation names the BOQ item behind each
-figure, and the review states the total. Nothing is priced when the estimate has no item for the structure.
+figure, and the review states the total and its share of the DPR's estimate (the sum of the BOQ item amounts).
+Nothing is priced when the estimate has no item for the structure. NHAI's draft rating of DPR consultants scores the
+cost of changes of scope as a share of the DPR estimate; this share is the same measure, taken before construction.
 
 ### Site verification sheet
 
