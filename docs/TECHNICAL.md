@@ -437,6 +437,22 @@ map, the structure the DPR lists nearby, what to check, the cost if the structur
 what was seen and the photographs. With a second language each instruction is followed by its translation, kept
 only where every number is unchanged.
 
+### Integration with other systems
+
+An authority's systems can follow the reviews without polling (`hooks.py`). With `DHARATAL_WEBHOOK_URL` set,
+each event is POSTed as JSON:
+
+| Event | Data |
+|---|---|
+| `review.completed` | project (with NH number and consultant), review, summary, coverage, links to the review and its exports |
+| `review.failed` | project, review, message |
+| `decision.recorded` | project, review, observation, decision, remark, officer, time, and the decision log's chain head |
+
+With `DHARATAL_WEBHOOK_SECRET` the body is signed: `X-Dharatal-Signature: sha256=<HMAC-SHA256 of the body>`.
+A delivery is retried three times with back-off, then counted as failed on the Services page; it never affects a
+review. Machine clients read the API with `Authorization: Bearer <token>` for any token in `DHARATAL_API_TOKENS`
+(16 characters or more), also when the workbench asks people for a password.
+
 ## 3. Performance and accuracy assessment
 
 ### Method

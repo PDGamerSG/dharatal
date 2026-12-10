@@ -56,3 +56,5 @@ docker compose up --build   # http://localhost:8000
 | `NEO4J_URI` or `NEO4J_HOST` | unset | Turns on the review graph. `NEO4J_HOST` means `bolt://<host>:7687` |
 | `NEO4J_USERNAME`, `NEO4J_PASSWORD`, `NEO4J_DATABASE` | `neo4j`, empty, `neo4j` | Graph credentials |
 | `DHARATAL_OVERPASS_URL`, `DHARATAL_GROUND` | unset | Fetch the ground layer from an Overpass server (`DHARATAL_GROUND=online`) |
+| `DHARATAL_WEBHOOK_URL`, `DHARATAL_WEBHOOK_SECRET` | unset | POST review and decision events, signed with HMAC-SHA256 |
+| `DHARATAL_API_TOKENS` | unset | Comma-separated bearer tokens (16+ characters) for machine clients of the API |

@@ -18,7 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from .. import __version__, ask as asking, graph, lang, llm, ocr, replies as replying
+from .. import __version__, ask as asking, graph, hooks, lang, llm, ocr, replies as replying
 from ..checks.code import load_rules
 from ..export.letter import write_letter
 from ..export.site import write_site_sheet
@@ -53,6 +53,11 @@ async def password_gate(request: Request, call_next):
     if not password or request.url.path == "/api/health":
         return await call_next(request)
     header = request.headers.get("authorization", "")
+    if header.lower().startswith("bearer ") and request.url.path.startswith("/api/"):
+        # A machine client (a portal or a data lake) with one of DHARATAL_API_TOKENS.
+        given = header[7:].strip()
+        if any(hmac.compare_digest(given.encode(), t.encode()) for t in hooks.tokens()):
+            return await call_next(request)
     if header.lower().startswith("basic "):
         try:
             _, _, given = base64.b64decode(header[6:]).decode("utf-8").partition(":")
@@ -106,6 +111,28 @@ def _sync_review(rid: str) -> None:
     graph.sync_review(project, review, review["result"], store.decisions(review["project_id"]))
 
 
+def _emit_review(event: str, rid: str, message: str | None = None) -> None:
+    if not hooks.configured():
+        return
+    r = store.review(rid)
+    p = store.project(r["project_id"]) if r else None
+    if not r or not p:
+        return
+    data: dict[str, Any] = {
+        "project": {"id": p["id"], "name": p["name"], "nh_number": p["particulars"].get("nh_number"),
+                    "consultant": p["particulars"].get("consultant")},
+        "review": {"id": r["id"], "revision": r["revision"], "label": r["label"], "status": r["status"]},
+        "links": {"review": f"/reviews/{r['id']}", "register": f"/api/reviews/{r['id']}/export/register.xlsx",
+                  "letter": f"/api/reviews/{r['id']}/export/letter.docx", "result": f"/api/reviews/{r['id']}/export/result.json"},
+    }
+    if "result" in r:
+        data["summary"] = r["result"]["summary"]
+        data["coverage"] = r["result"]["coverage"]
+    if message:
+        data["message"] = message
+    hooks.emit(event, data)
+
+
 def _start(rid: str, folder: str, particulars: dict[str, Any], wait: bool = False) -> None:
     def work() -> None:
         try:
@@ -118,7 +145,9 @@ def _start(rid: str, folder: str, particulars: dict[str, Any], wait: bool = Fals
             store.set_result(rid, result)
         except Exception as exc:  # report the failure to the officer, do not hide it
             store.set_progress(rid, "failed", 1.0, f"{type(exc).__name__}: {exc}")
+            _emit_review("review.failed", rid, message=f"{type(exc).__name__}: {exc}"[:300])
             return
+        _emit_review("review.completed", rid)
         _to_graph(_sync_review, rid, wait=wait)
 
     store.set_progress(rid, "running", 0.01, "Starting")
@@ -178,6 +207,7 @@ def services(probe: bool = False) -> dict[str, Any]:
         "language_model": {"configured": llm.configured(), "provider": llm.provider()},
         "graph": graph.status(),
         "ground": {"online": os.environ.get("DHARATAL_GROUND", "").lower() == "online" and bool(os.environ.get("DHARATAL_OVERPASS_URL"))},
+        "integration": {**hooks.status(), "api_tokens": len(hooks.tokens())},
     }
     if probe:
         if lang.configured():
@@ -390,6 +420,11 @@ def decide(rid: str, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
             raise HTTPException(422, str(exc))
     for d in out:
         _to_graph(graph.set_status, r["project_id"], d["observation_id"], d["status"])
+    if hooks.configured() and out:
+        head = store.verify_log(r["project_id"])["head"]
+        for d in out:
+            hooks.emit("decision.recorded", {"project": {"id": r["project_id"]}, "review": {"id": rid, "revision": r["revision"]},
+                                             **d, "log_head": head})
     return {"decisions": out}
 
 
