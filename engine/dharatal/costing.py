@@ -115,3 +115,22 @@ def _attach(o: Observation, costs: dict[str, dict[str, Any]], cheap: str, dear: 
         text = (f"At the DPR's own rates the structure costs about {crore(a['cost'])} as a {LABEL[cheap]} to "
                 f"{crore(b['cost'])} as a {LABEL[dear]}; found during construction it becomes a change of scope.")
     o.detail = f"{o.detail} {text}"
+
+
+def estimate_total(ctx: ReviewContext) -> dict[str, Any] | None:
+    """The DPR's estimated civil cost: the sum of the BOQ item amounts (totals excluded), in rupees."""
+    from .checks.arithmetic import _scale
+
+    amount, items = 0.0, 0
+    seen: set[tuple[str, str]] = set()
+    for r in ctx.of_kind("boq"):
+        a = r.get("amount")
+        if not isinstance(a, (int, float)) or a <= 0:
+            continue
+        key = (r.doc_id, str(r.get("item_no") or r.get("sl") or "") + "|" + str(r.get("description") or "")[:60] + f"|{a}")
+        if key in seen:  # the same item printed in two tables of one document
+            continue
+        seen.add(key)
+        amount += a * _scale(r, "amount")
+        items += 1
+    return {"amount": round(amount), "items": items} if items else None

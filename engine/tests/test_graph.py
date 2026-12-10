@@ -76,6 +76,9 @@ def test_graph_follows_reviews_decisions_and_deletion(tmp_path, monkeypatch):
     diff = client.get(f"/api/reviews/{second['id']}/compare/{first['id']}").json()
     assert len(carried) == len(diff["persisting"])
     assert insights["recurring_checks"]
+    card = next(c for c in insights["scorecard"] if c["consultant"] == "Demo Consultants (synthetic)")
+    assert card["projects"] >= 1 and card["submissions"] >= 2 and card["carried"] >= len(diff["persisting"])
+    assert 0 < card["omission_share"] < 0.2
 
     oid = carried[0]["observation_id"]
     client.post(f"/api/reviews/{second['id']}/decisions", json={"observation_id": oid, "status": "accepted", "remark": "ok"})

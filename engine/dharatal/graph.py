@@ -212,7 +212,11 @@ def rows(project: dict[str, Any], review: dict[str, Any], result: dict[str, Any]
         "project": {"id": pid, "name": project["name"], "nh_number": str(particulars.get("nh_number") or ""),
                     "consultant": str(particulars.get("consultant") or "").strip()},
         "review": {"id": rid, "revision": review["revision"], "label": review.get("label") or f"R{review['revision']}",
-                   "generated_at": result.get("generated_at"), "total": result.get("summary", {}).get("total", 0)},
+                   "generated_at": result.get("generated_at"), "total": result.get("summary", {}).get("total", 0),
+                   "critical": result.get("summary", {}).get("by_severity", {}).get("critical", 0),
+                   "estimate_amount": (result.get("summary", {}).get("estimate") or {}).get("amount"),
+                   "omission_low": (result.get("summary", {}).get("omission_cost") or {}).get("low"),
+                   "omission_high": (result.get("summary", {}).get("omission_cost") or {}).get("high")},
         "documents": docs, "structures": structures, "listed": listed,
         "findings": findings, "cites": cites, "concerns": concerns,
         "crossings": crossings, "served": served,
@@ -349,13 +353,48 @@ def insights(limit: int = 12, project_id: str | None = None) -> dict[str, Any]:
         "ORDER BY findings DESC LIMIT $limit",
         limit=limit,
     )
+    scorecard = consultant_scorecard(limit)
     clauses = _read(
         "MATCH (f:Finding)-[:UNDER]->(k:Clause) "
         "RETURN k.ref AS clause, k.status AS status, count(f) AS findings, count(DISTINCT f.project_id) AS projects "
         "ORDER BY findings DESC LIMIT $limit",
         limit=limit,
     )
-    return {"recurring_checks": recurring, "carried_over": carried, "consultants": consultants, "clauses": clauses}
+    return {"recurring_checks": recurring, "carried_over": carried, "consultants": consultants, "clauses": clauses,
+            "scorecard": scorecard}
+
+
+def consultant_scorecard(limit: int = 20) -> list[dict[str, Any]]:
+    """Indicators per consultant from the reviews in the graph. Not a rating: the officer reads them with the findings.
+
+    For each consultant: projects and submissions reviewed; findings and critical findings per submission; findings
+    carried from one submission to the next; replies of compliance that the next submission did not bear out; and the
+    cost of structures the DPRs omit, as a share of the DPRs' own estimates (the latest submission of each project).
+    """
+    return _read(
+        "MATCH (c:Consultant)-[:PREPARED]->(p:Project)-[:HAS_REVIEW]->(r:Review) "
+        "WITH c, p, r ORDER BY r.revision "
+        "WITH c, p, collect(r) AS reviews "
+        "WITH c, p, reviews, last(reviews) AS latest "
+        "OPTIONAL MATCH (p)-[:HAS_REVIEW]->(:Review)-[:RAISED]->(f:Finding) "
+        "WITH c, p, reviews, latest, f, COUNT { (f)<-[:RAISED]-(:Review) } AS raised_in "
+        "WITH c, p, reviews, latest, "
+        "     count(DISTINCT CASE WHEN raised_in > 1 AND EXISTS { (latest)-[:RAISED]->(f) } THEN f END) AS carried, "
+        "     count(DISTINCT CASE WHEN f.reply_position = 'complied' AND EXISTS { (latest)-[:RAISED]->(f) } "
+        "          AND f.reply_to_revision < latest.revision THEN f END) AS not_borne_out "
+        "WITH c, count(p) AS projects, sum(size(reviews)) AS submissions, "
+        "     sum(reduce(t = 0, r IN reviews | t + coalesce(r.total, 0))) AS findings, "
+        "     sum(reduce(t = 0, r IN reviews | t + coalesce(r.critical, 0))) AS critical, "
+        "     sum(carried) AS carried, sum(not_borne_out) AS not_borne_out, "
+        "     sum(coalesce(latest.omission_high, 0)) AS omission_high, sum(coalesce(latest.omission_low, 0)) AS omission_low, "
+        "     sum(CASE WHEN latest.estimate_amount > 0 THEN latest.estimate_amount ELSE 0 END) AS estimate "
+        "RETURN c.name AS consultant, projects, submissions, findings, critical, "
+        "       round(toFloat(findings) / submissions, 1) AS findings_per_submission, carried, not_borne_out, "
+        "       omission_low, omission_high, estimate, "
+        "       CASE WHEN estimate > 0 THEN round(toFloat(omission_high) / estimate, 4) END AS omission_share "
+        "ORDER BY critical DESC, findings DESC LIMIT $limit",
+        limit=limit,
+    )
 
 
 def review_overview(review_id: str) -> dict[str, Any]:

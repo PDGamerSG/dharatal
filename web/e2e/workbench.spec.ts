@@ -21,7 +21,7 @@ test("the demo project loads two reviewed submissions", async ({ page }) => {
   await page.getByRole("button", { name: "Load demo project" }).first().click()
   await expect(page).toHaveURL(/\/reviews\/[a-f0-9]+/, { timeout: 60_000 })
   await expect(page.getByText(/44 observations: 5 critical, 30 major, 8 minor, 1 advisory/)).toBeVisible()
-  await expect(page.getByText(/2 crossings without a structure would cost ₹ [\d.,]+ crore to ₹ [\d.,]+ crore at the DPR's own rates/)).toBeVisible()
+  await expect(page.getByText(/2 crossings without a structure would cost ₹ [\d.,]+ crore to ₹ [\d.,]+ crore at the DPR's own rates if added during construction, up to [\d.]+% of the estimate of ₹ [\d.,]+ crore\./)).toBeVisible()
 
   const projects = await (await page.request.get("/api/projects")).json()
   const reviews = projects[0].reviews
@@ -228,7 +228,9 @@ test.describe("with the Neo4j review graph", () => {
     await page.goto("/insights")
     await expect(page.getByText("Neo4j connected")).toBeVisible()
     await expect(page.getByTestId("carried-over").getByRole("listitem").first()).toBeVisible()
-    await expect(page.getByRole("cell", { name: "E2E Consultants" })).toBeVisible()
+    await expect(page.getByRole("cell", { name: "E2E Consultants" }).first()).toBeVisible()
+    const card = page.getByTestId("scorecard")
+    await expect(card.getByRole("row", { name: /Demo Consultants \(synthetic\)/ })).toContainText(/\d+\.\d%/)
   })
 
   test("a suggested question and a free question are answered from the graph", async ({ page }) => {

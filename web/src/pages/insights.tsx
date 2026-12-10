@@ -15,7 +15,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useLoad } from "@/hooks/use-load"
 import { api } from "@/lib/api"
-import { CATEGORY_LABEL, chainage, when } from "@/lib/format"
+import { CATEGORY_LABEL, chainage, crore, when } from "@/lib/format"
 
 function Section({ title, lead, children }: { title: string; lead: string; children: React.ReactNode }) {
   return (
@@ -182,6 +182,49 @@ export function InsightsPage() {
                         </TableCell>
                         <TableCell className="text-right tabular-nums">{r.projects}</TableCell>
                         <TableCell className="text-right tabular-nums">{r.findings}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </Section>
+
+            <Section
+              title="Consultant scorecard"
+              lead="Indicators from the reviews here, not a rating: read them with the findings. The omission share compares the cost of structures the latest submissions omit, at their own rates, with their own estimates."
+            >
+              {!insights.data.scorecard?.length ? (
+                <None>No project names its consultant. Add the consultant when you create a project.</None>
+              ) : (
+                <Table data-testid="scorecard">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Consultant</TableHead>
+                      <TableHead className="text-right">Submissions</TableHead>
+                      <TableHead className="text-right">Findings each</TableHead>
+                      <TableHead className="text-right">Critical</TableHead>
+                      <TableHead className="text-right">Carried over</TableHead>
+                      <TableHead className="text-right">Claims not borne out</TableHead>
+                      <TableHead className="text-right">Omissions / estimate</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {insights.data.scorecard.map((c) => (
+                      <TableRow key={c.consultant}>
+                        <TableCell className="font-medium whitespace-normal">
+                          {c.consultant}
+                          <span className="block text-xs text-muted-foreground">
+                            {c.projects} project{c.projects === 1 ? "" : "s"}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">{c.submissions}</TableCell>
+                        <TableCell className="text-right tabular-nums">{c.findings_per_submission}</TableCell>
+                        <TableCell className="text-right tabular-nums">{c.critical}</TableCell>
+                        <TableCell className="text-right tabular-nums">{c.carried}</TableCell>
+                        <TableCell className="text-right tabular-nums">{c.not_borne_out}</TableCell>
+                        <TableCell className="text-right tabular-nums" title={c.omission_high ? `Up to ${crore(c.omission_high)} of ${crore(c.estimate)}` : undefined}>
+                          {c.omission_share === null ? "–" : `${(c.omission_share * 100).toFixed(1)}%`}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
