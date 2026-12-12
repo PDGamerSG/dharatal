@@ -16,6 +16,7 @@ from docx import Document
 from docx.shared import Mm, Pt
 
 from ..chainage import format_chainage
+from ..checks.base import indian
 from ..models import SEVERITIES
 from .letter import _indic
 
@@ -44,7 +45,7 @@ def paragraphs(result: dict[str, Any], review: dict[str, Any], project: dict[str
         ("heading", "1. Scope of the review"),
         ("para",
          f"{cov['files']} files were read: {cov['pdf_pages_read']} of {cov['pdf_pages']} PDF pages and {cov['sheets']} worksheets. "
-         f"{cov['checks_run']} checks examined {cov['items_examined']:,} items: arithmetic, the estimate's formulas, the quantity "
+         f"{cov['checks_run']} checks examined {indian(cov['items_examined'])} items: arithmetic, the estimate's formulas, the quantity "
          f"take-off, agreement between volumes, the design codes, completeness, and the crossings of the alignment on the ground."
          + (f" {cov['pdf_pages'] - cov['pdf_pages_read']} pages could not be read by machine and were read manually." if cov['pdf_pages'] > cov['pdf_pages_read'] else "")),
         ("heading", "2. Observations"),
@@ -65,7 +66,9 @@ def paragraphs(result: dict[str, Any], review: dict[str, Any], project: dict[str
             ("heading", f"3. Compliance since R{change['from']['revision']}"),
             ("para",
              f"Of the observations on R{change['from']['revision']}, {len(change['resolved'])} are resolved and "
-             f"{len(change['persisting'])} are found again; {len(change['new'])} {'is' if len(change['new']) == 1 else 'are'} new in this submission."),
+             f"{len(change['persisting']) + len(change.get('changed', []))} are found again"
+             + (f" ({len(change['changed'])} with changed figures)" if change.get("changed") else "")
+             + f"; {len(change['new'])} {'is' if len(change['new']) == 1 else 'are'} new in this submission."),
         ]
         if claims and claims.get("replies"):
             nb = claims["counts"].get("not_borne_out", 0)

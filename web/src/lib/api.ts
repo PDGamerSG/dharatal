@@ -321,6 +321,8 @@ export interface Comparison {
   to: { id: string; label: string; revision: number }
   resolved: Brief[]
   persisting: Brief[]
+  /** Found again with different figures: the earlier title is in ``was``. */
+  changed?: (Brief & { was: string; was_id: string })[]
   new: Brief[]
 }
 

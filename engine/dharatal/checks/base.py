@@ -128,12 +128,33 @@ def km(metres: float | None) -> str:
     return format_chainage(metres)
 
 
+def indian(whole: int) -> str:
+    """Group digits the Indian way: ``52,09,04,285``."""
+    sign, digits = ("-" if whole < 0 else ""), str(abs(whole))
+    if len(digits) <= 3:
+        return sign + digits
+    head, tail = digits[:-3], digits[-3:]
+    groups = []
+    while len(head) > 2:
+        groups.insert(0, head[-2:])
+        head = head[:-2]
+    if head:
+        groups.insert(0, head)
+    return sign + ",".join(groups) + "," + tail
+
+
 def fmt(value: float | None, digits: int = 2) -> str:
     if value is None:
         return "-"
     if abs(value - round(value)) < 10 ** (-digits) / 2:
-        return f"{int(round(value)):,}"
-    return f"{value:,.{digits}f}"
+        return indian(int(round(value)))
+    whole, frac = f"{abs(value):.{digits}f}".split(".")
+    return ("-" if value < 0 else "") + indian(int(whole)) + "." + frac
+
+
+def plural(n: int, word: str, many: str | None = None) -> str:
+    """``1 row``, ``2 rows``; ``many`` for irregular plurals."""
+    return f"{n} {word if n == 1 else (many or word + 's')}"
 
 
 def consistency(text: str) -> Requirement:

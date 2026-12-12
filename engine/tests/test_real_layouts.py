@@ -183,11 +183,11 @@ def test_workbook_formulas_are_audited(tmp_path):
     doc, ctx = _review_workbook(tmp_path)
     assert doc.hidden_sheets == ["Utilities"]
     found = {o.check_id: o for o in ctx.observations}
-    assert "stops at row 4" in found["WB-02"].title and "2 value(s)" in found["WB-02"].title
+    assert "stops at row 4" in found["WB-02"].title and "2 values" in found["WB-02"].title
     assert "3%" in found["WB-03"].title and "5%" in found["WB-03"].title
     assert len([o for o in ctx.observations if o.check_id == "WB-03"]) == 1    # the GST row is consistent
     assert "1 of 2 sheets" in found["WB-04"].title and found["WB-04"].severity == "minor"
-    assert "1 total(s)" in found["WB-01"].title
+    assert "1 total " in found["WB-01"].title
 
 
 def test_hidden_sheet_is_not_reviewed(tmp_path):

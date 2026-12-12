@@ -11,7 +11,9 @@ import { api, type Brief, type ReviewRow } from "@/lib/api"
 import { chainage } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
-function Column({ title, lead, items, tone }: { title: string; lead: string; items: Brief[]; tone: "settled" | "muted" | "critical" }) {
+type Item = Brief & { was?: string }
+
+function Column({ title, lead, items, tone }: { title: string; lead: string; items: Item[]; tone: "settled" | "muted" | "critical" }) {
   return (
     <section className="flex min-w-0 flex-col gap-2">
       <div className="flex flex-col gap-0.5">
@@ -27,6 +29,11 @@ function Column({ title, lead, items, tone }: { title: string; lead: string; ite
             <SeverityDot severity={o.severity} className="mt-1.5" />
             <span className="flex min-w-0 flex-col gap-0.5">
               <span className={cn(tone === "settled" && "text-muted-foreground line-through decoration-muted-foreground/40")}>{o.title}</span>
+              {o.was && (
+                <span className="text-xs text-muted-foreground" data-testid="changed-figures">
+                  Figures changed. Earlier: <span className="line-through decoration-muted-foreground/40">{o.was}</span>
+                </span>
+              )}
               <span className="text-xs text-muted-foreground">
                 {o.check_id}
                 {o.chainage !== null ? `, Ch. ${chainage(o.chainage)}` : ""}
@@ -105,7 +112,7 @@ export function Changes({
       {data && (
         <div className="grid gap-6 lg:grid-cols-3">
           <Column title="resolved" lead="Raised earlier, not found in this submission." items={data.resolved} tone="settled" />
-          <Column title="still open" lead="Raised earlier and found again. Officer decisions carry over." items={data.persisting} tone="muted" />
+          <Column title="still open" lead="Raised earlier and found again. Officer decisions carry over." items={[...(data.changed ?? []), ...data.persisting]} tone="muted" />
           <Column title="new" lead="Not in the earlier submission. A correction can introduce an error." items={data.new} tone="critical" />
         </div>
       )}

@@ -153,7 +153,7 @@ def ground_checks(ctx: ReviewContext) -> None:
                         water,
                         key=["river-pipe", c["feature_id"], round(c["chainage"], -1)],
                         severity="major",
-                        title=f"River crossing at {km(c['chainage'])} has only a pipe culvert",
+                        title=f"River crossing at {km(round(c['chainage']))} has only a pipe culvert",
                         detail=f"Open map data shows a river at {km(c['chainage'])}. The nearest structure listed is a pipe culvert at {km(D(near))}.",
                         evidence=[_ground_evidence(c, "Watercourse on the ground"), ev(f"Structure listed in {near.doc_name}", near)],
                         requirement=_ground_requirement("The type of cross-drainage structure must suit the watercourse."),
@@ -172,7 +172,7 @@ def ground_checks(ctx: ReviewContext) -> None:
                 water,
                 key=["water", c["feature_id"], round(c["chainage"], -1)],
                 severity=WATER_SEVERITY[c["subtype"]],
-                title=f"No cross-drainage structure within {fmt(reach)} m of the {c['subtype']} crossing at {km(c['chainage'])} ({name})",
+                title=f"No cross-drainage structure within {fmt(reach)} m of the {c['subtype']} crossing at {km(round(c['chainage']))} ({name})",
                 detail=(
                     f"Open map data shows the {c['subtype']} '{name}' crossing the submitted alignment at {km(c['chainage'])}. "
                     + (
@@ -205,7 +205,7 @@ def ground_checks(ctx: ReviewContext) -> None:
                 rail,
                 key=["rail", c["feature_id"], round(c["chainage"], -1)],
                 severity="critical",
-                title=f"No ROB or RUB within {fmt(tol['ground_rail_m'])} m of the railway crossing at {km(c['chainage'])}",
+                title=f"No ROB or RUB within {fmt(tol['ground_rail_m'])} m of the railway crossing at {km(round(c['chainage']))}",
                 detail=f"Open map data shows a railway line crossing the submitted alignment at {km(c['chainage'])}. The structure lists have no ROB or RUB there.",
                 evidence=[_ground_evidence(c, "Railway on the ground")],
                 requirement=_ground_requirement("A National Highway must cross a railway line by a grade-separated structure."),
@@ -236,7 +236,7 @@ def ground_checks(ctx: ReviewContext) -> None:
                 road,
                 key=["road", c["feature_id"], round(c["chainage"], -1)],
                 severity="major",
-                title=f"No junction or grade separator within {fmt(tol['ground_road_m'])} m of the crossing with {name} at {km(c['chainage'])}",
+                title=f"No junction or grade separator within {fmt(tol['ground_road_m'])} m of the crossing with {name} at {km(round(c['chainage']))}",
                 detail=(
                     f"Open map data shows the {c['subtype']} road '{name}' {c['how']} the submitted alignment at {km(c['chainage'])}. "
                     "The junction list and the structure lists have nothing at this place."
@@ -246,7 +246,7 @@ def ground_checks(ctx: ReviewContext) -> None:
                     "Every crossing with a classified road needs a junction or a grade-separated structure in the schedules."
                 ),
                 action="Verify on site. Add the junction or structure to Schedule B, or correct the chainage in the junction list.",
-                subject=f"Road crossing at {km(c['chainage'])}",
+                subject=f"Road crossing at {km(round(c['chainage']))}",
                 chainage=c["chainage"],
                 confidence=0.65,
             )

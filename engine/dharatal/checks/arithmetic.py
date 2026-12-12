@@ -7,7 +7,7 @@ from collections import defaultdict
 
 from ..chainage import parse_number
 from ..models import Evidence, Record
-from .base import ReviewContext, arithmetic, ev, fmt, km
+from .base import ReviewContext, arithmetic, ev, fmt, km, plural
 
 _SIDE = re.compile(r"\b(lhs|rhs|left|right)\b", re.I)
 CONTINUOUS_GROUPS = {"tcs", "lane_configuration"}
@@ -240,7 +240,7 @@ def totals(ctx: ReviewContext) -> None:
 
 
 def boq_arithmetic(ctx: ReviewContext) -> None:
-    run = ctx.start("AR-04", "BOQ amount equals quantity x rate", "arithmetic")
+    run = ctx.start("AR-04", "BOQ amount equals quantity × rate", "arithmetic")
     for r in ctx.of_kind("boq"):
         q, rate, amount = r.get("quantity"), r.get("rate"), r.get("amount")
         if q is None or rate is None or amount is None:
@@ -257,13 +257,13 @@ def boq_arithmetic(ctx: ReviewContext) -> None:
             run,
             key=[r.doc_id, r.ltable, r.row],
             severity="major" if rel > 0.01 else "minor",
-            title=f"Amount {fmt(amount)} is not quantity x rate ({fmt(expected)}): {item}",
+            title=f"Amount {fmt(amount)} is not quantity × rate ({fmt(expected)}): {item}",
             detail=(
                 f"Quantity {fmt(q, 3)} x rate {fmt(rate)} = {fmt(expected)}. The amount column states {fmt(amount)}. "
                 f"The estimate is {'over' if diff > 0 else 'under'}stated by {fmt(abs(diff))} on this item."
             ),
             evidence=[ev("Quantity", r, "quantity"), ev("Rate", r, "rate"), ev("Amount", r, "amount")],
-            requirement=arithmetic("Amount of a BOQ item = quantity x rate."),
+            requirement=arithmetic("Amount of a BOQ item = quantity × rate."),
             action="Correct the quantity, the rate or the amount. Then correct the sub-total and the abstract of cost.",
             subject=item,
         )
@@ -325,7 +325,7 @@ def duplicates(ctx: ReviewContext) -> None:
 
 
 def span_arithmetic(ctx: ReviewContext) -> None:
-    run = ctx.start("AR-06", "Structure length equals number of spans x span", "arithmetic")
+    run = ctx.start("AR-06", "Structure length equals number of spans × span", "arithmetic")
     for r in ctx.of_kind("structure"):
         total, stated = r.get("span_total_m"), r.get("total_length_m")
         if total is None or stated is None:
@@ -346,7 +346,7 @@ def span_arithmetic(ctx: ReviewContext) -> None:
                 f"The length column states {fmt(stated)} m."
             ),
             evidence=[ev("Span arrangement", r, "span_text"), ev("Stated length", r, "total_length_m")],
-            requirement=arithmetic("Total length of a structure = number of spans x span length."),
+            requirement=arithmetic("Total length of a structure = number of spans × span length."),
             action="Correct the span arrangement or the total length. Check the GAD and the quantity of the structure.",
             subject=f"{r.get('type', 'structure')} at {km(r.get('chainage'))}",
             chainage=r.get("chainage"),
@@ -368,7 +368,7 @@ def workbook_errors(ctx: ReviewContext) -> None:
                 run,
                 key=[doc.id, sheet],
                 severity="major" if doc.kind == "cost_estimate" else "minor",
-                title=f"{len(cells)} formula error cell(s) in sheet '{sheet}' of {doc.name}",
+                title=f"{plural(len(cells), 'formula error cell')} in sheet '{sheet}' of {doc.name}",
                 detail=f"Cells that show an error value: {shown}{' ...' if len(cells) > 8 else ''}. "
                 "A total that reads such a cell is not reliable.",
                 evidence=[

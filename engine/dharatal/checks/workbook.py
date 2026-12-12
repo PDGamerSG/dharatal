@@ -12,7 +12,7 @@ import re
 from collections import defaultdict
 
 from ..models import Document, Evidence, Requirement
-from .base import ReviewContext, arithmetic, fmt
+from .base import ReviewContext, arithmetic, fmt, plural
 
 _CELL = re.compile(r"^\$?([A-Z]{1,3})\$?(\d{1,7})$")
 _SUM = re.compile(r"SUM\(\s*\$?([A-Z]{1,3})\$?(\d{1,7})\s*:\s*\$?([A-Z]{1,3})\$?(\d{1,7})\s*\)", re.I)
@@ -94,7 +94,7 @@ def typed_totals(ctx: ReviewContext) -> None:
                 run,
                 key=[doc.id, sheet, "typed-total", len(cells)],
                 severity="major" if doc.kind == "cost_estimate" else "minor",
-                title=f"{len(cells)} total(s) in sheet '{sheet}' of {doc.name} are typed numbers, not formulas",
+                title=f"{plural(len(cells), 'total')} in sheet '{sheet}' of {doc.name} {'is a typed number' if len(cells) == 1 else 'are typed numbers'}, not {'a formula' if len(cells) == 1 else 'formulas'}",
                 detail=(
                     f"The other amounts of these columns are formulas. These totals are typed in: {shown}"
                     f"{' ...' if len(cells) > 8 else ''}. A typed total does not change when a row above it changes."
@@ -139,7 +139,7 @@ def short_sums(ctx: ReviewContext) -> None:
                     run,
                     key=[doc.id, sheet, ref, "short-sum"],
                     severity="major",
-                    title=f"SUM in {sheet}!{ref} stops at row {r1}; {len(left_out)} value(s) below it are left out",
+                    title=f"SUM in {sheet}!{ref} stops at row {r1}; {plural(len(left_out), 'value')} below it {'is' if len(left_out) == 1 else 'are'} left out",
                     detail=(
                         f"The formula is {formula}. Rows {r1 + 1} to {at[1] - 1} of the same column hold values that the "
                         f"sum does not include: {shown}. Together: {fmt(missed)}."
@@ -228,7 +228,7 @@ def hidden_sheets(ctx: ReviewContext) -> None:
         n_cells = sum(len(v) for v in readers.values())
         if readers:
             detail = (
-                f"{n_cells} formula(s) on visible sheets take their value from {len(readers)} hidden sheet(s): "
+                f"{plural(n_cells, 'formula')} on visible sheets {'takes its' if n_cells == 1 else 'take their'} value from {plural(len(readers), 'hidden sheet')}: "
                 + ", ".join(f"'{n}' ({len(v)})" for n, v in sorted(readers.items(), key=lambda kv: -len(kv[1]))[:8])
                 + ". These values are part of the estimate but cannot be seen in the workbook as submitted."
             )
@@ -280,7 +280,7 @@ def typed_amounts(ctx: ReviewContext) -> None:
                 run,
                 key=[doc.id, sheet, "typed-amount", len(rows)],
                 severity="advisory",
-                title=f"{len(rows)} amount(s) in sheet '{sheet}' of {doc.name} are typed in, not linked to a sub-estimate",
+                title=f"{plural(len(rows), 'amount')} in sheet '{sheet}' of {doc.name} {'is' if len(rows) == 1 else 'are'} typed in, not linked to a sub-estimate",
                 detail=(
                     f"{linked[sheet]} amounts of this sheet are formulas. These are typed numbers: {shown}"
                     f"{' ...' if len(rows) > 6 else ''}. A lump sum needs a basis in the report."
