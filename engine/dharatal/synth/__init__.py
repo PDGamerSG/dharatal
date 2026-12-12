@@ -251,6 +251,19 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     add("S29", ["PAR-03"], "main_report", "Pavement design life of 15 years", hint="design life")
     settle()
 
+    # ---- design traffic (IRC:37) ----
+    checkpoint()
+    m = views["main_report"]
+    m["traffic"] = {**m["traffic"], "vdf": 4.5}
+    add("S40", ["TR-01"], "main_report", "Design traffic of 30 msa is below the 54 msa its own inputs give", hint="design traffic")
+    settle()
+
+    checkpoint()
+    m = views["main_report"]
+    m["traffic"] = {**m["traffic"], "ldf": 0.5}
+    add("S41", ["TR-02"], "main_report", "Lane distribution factor of 0.5 used for a divided four-lane road", hint="lane distribution")
+    settle()
+
     # ---- completeness ----
     checkpoint()
     b, m, c, cr = views["schedule_b"], views["main_report"], views["cost_estimate"], views["curve_report"]

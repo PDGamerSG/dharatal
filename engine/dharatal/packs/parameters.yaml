@@ -86,6 +86,35 @@ parameters:
     severity: major
     patterns:
       - 'design\s+traffic[^.;\n]{0,50}?\b(\d{1,3}(?:\.\d)?)\s*msa\b'
+  - name: commercial_traffic_cvpd
+    label: Commercial vehicles per day at opening
+    unit: CVPD
+    tolerance: 0.005
+    severity: major
+    patterns:
+      - '(\d{1,3}(?:,\d{2,3})*|\d+)\s*(?:CVPD|commercial\s+vehicles\s+per\s+day)\b'
+  - name: traffic_growth_pct
+    label: Traffic growth rate
+    unit: '%'
+    tolerance: 0
+    severity: minor
+    patterns:
+      - 'growing\s+at\s+(\d{1,2}(?:\.\d{1,2})?)\s*%'
+      - 'traffic\s+growth\s+(?:rate\s+)?(?:of\s+|is\s+)?(\d{1,2}(?:\.\d{1,2})?)\s*%'
+  - name: vehicle_damage_factor
+    label: Vehicle damage factor
+    unit: ''
+    tolerance: 0
+    severity: major
+    patterns:
+      - '(?:vehicle\s+damage\s+factor|\bVDF\b)\s*(?:\(VDF\)\s*)?(?:is|of|adopted\s+is|=|:)?\s*(\d{1,2}(?:\.\d{1,2})?)\b'
+  - name: lane_distribution_factor
+    label: Lane distribution factor
+    unit: ''
+    tolerance: 0
+    severity: major
+    patterns:
+      - '(?:lane\s+distribution\s+factor|\bLDF\b)\s*(?:\(LDF\)\s*)?(?:is|of|adopted\s+is|=|:)?\s*(0?\.\d{1,2}|1(?:\.0+)?)\b'
   - name: design_cbr_pct
     label: Design subgrade CBR
     unit: '%'

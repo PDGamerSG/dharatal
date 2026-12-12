@@ -14,18 +14,18 @@ reviews both, and scores the result. See `engine/dharatal/synth` for the generat
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 156 |
-| Detected | 156 |
+| Seeded errors | 164 |
+| Detected | 164 |
 | Recall | 100.0% |
-| Detected with evidence in the document that holds the error | 156 |
+| Detected with evidence in the document that holds the error | 164 |
 | Observations raised on the clean packages (false alarms) | 0 |
 
 | Seed | Files | Records | Items examined | Seeded | Detected | Observations | Review time (s) |
 |---|---|---|---|---|---|---|---|
-| 7 | 8 | 392 | 1479 | 39 | 39 | 51 | 0.6 |
-| 11 | 8 | 383 | 1445 | 39 | 39 | 51 | 0.57 |
-| 23 | 8 | 370 | 1370 | 39 | 39 | 51 | 0.56 |
-| 42 | 8 | 377 | 1413 | 39 | 39 | 51 | 0.62 |
+| 7 | 8 | 396 | 1485 | 41 | 41 | 53 | 0.6 |
+| 11 | 8 | 387 | 1451 | 41 | 41 | 53 | 0.61 |
+| 23 | 8 | 374 | 1376 | 41 | 41 | 53 | 0.54 |
+| 42 | 8 | 381 | 1419 | 41 | 41 | 53 | 0.57 |
 
 An error usually raises more than one observation. A bridge whose length is wrong in Schedule B is reported
 by the span arithmetic check and again by the comparison with the Main Report and the estimate.
@@ -64,6 +64,8 @@ These further observations are true findings, counted above under Observations.
 | S20 | Gradient of 4.2% | curve_report | GEO-07 | Yes | Gradient 4.20% from 16+200 to 17+400 is steeper than the limiting gradient of 3.3%. |
 | S21 | VUP vertical clearance of 5.0 m | schedule_b | STR-01 | Yes | Vertical clearance 5 m of the VUP at 5+293 is below 5.5 m. |
 | S29 | Pavement design life of 15 years | main_report | PAR-03 | Yes | A pavement design life of 15 years is stated. National Highways are designed for 20 years. |
+| S40 | Design traffic of 30 msa is below the 54 msa its own inputs give | main_report | TR-01 | Yes | Design traffic of 30 msa is below the 54 msa that the DPR's own traffic inputs give |
+| S41 | Lane distribution factor of 0.5 used for a divided four-lane road | main_report | TR-02 | Yes | Lane distribution factor 0.5 is used; IRC:37 sets 0.75 for a divided 4-lane road (2 lanes each way) |
 | S23 | No Road Safety Audit in the submission | all | CP-01 | Yes | Road Safety Audit is not in the submission |
 | S24 | Span arrangement left blank for two culverts | schedule_b | CP-03 | Yes | 2 row(s) with blank or undecided cells in 'Table 5.3: Culverts to be constructed' of Schedule B (Development of the Project Highway).pdf |
 | S25 | Broken cross-reference text left in the report | main_report | CP-04 | Yes | 1 placeholder or broken-reference text(s) in DPR Main Report.pdf |
