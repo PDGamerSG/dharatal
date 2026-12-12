@@ -178,6 +178,28 @@ export interface CompletenessItem {
   found: string | null
 }
 
+export interface GroundPolygon {
+  id: string
+  kind: "forest" | "protected_area" | "water_body"
+  subtype: string
+  name: string
+  coords: [number, number][]
+  holes: [number, number][][]
+}
+
+export interface Clearance {
+  kind: "forest" | "protected_area" | "water_body"
+  name: string
+  feature_id: string
+  chainage_from: number | null
+  chainage_to: number | null
+  length_m: number
+  distance_m: number
+  row_m: number
+  corridor_area_ha: number
+  mentioned_in_dpr: boolean
+}
+
 export interface ReviewResult {
   engine: { name: string; version: string }
   generated_at: string
@@ -188,6 +210,8 @@ export interface ReviewResult {
     terrain?: string
     lanes?: number
     synthetic?: boolean
+    dpr_date?: string
+    dpr_date_from?: string
     start_chainage_m?: number
     end_chainage_m?: number
   }
@@ -219,6 +243,7 @@ export interface ReviewResult {
   entities: Entity[]
   junctions: { chainage: number; label: string; doc_name: string }[]
   crossings: Crossing[]
+  clearances?: Clearance[]
   takeoff?: {
     group: string
     thickness_from: string
@@ -236,6 +261,7 @@ export interface ReviewResult {
     attribution?: string
     features?: number
     lines?: GroundLine[]
+    polygons?: GroundPolygon[]
     places?: Place[]
     note?: string
   } | null
@@ -307,6 +333,8 @@ export interface Rule {
   status: "cross_checked" | "to_verify"
   action: string
   applies?: Record<string, string[] | number[]>
+  in_force_from?: string | null
+  in_force_to?: string | null
   clause: { code: string; ref: string; text: string }
 }
 

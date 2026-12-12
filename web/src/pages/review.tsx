@@ -231,6 +231,14 @@ function Workbench({ rid }: { rid: string }) {
               {result.project.nh_number && <Badge variant="stone">NH-{result.project.nh_number}</Badge>}
               {result.alignment && <Badge variant="secondary">{km(result.alignment.length_m)} on the alignment</Badge>}
               {result.project.lanes && <Badge variant="secondary">{result.project.lanes}-lane</Badge>}
+              {result.project.dpr_date && (
+                <Badge
+                  variant="outline"
+                  title={`Code rules not in force on this date are not applied. Date from ${result.project.dpr_date_from ?? "the project"}.`}
+                >
+                  Rules in force on {result.project.dpr_date}
+                </Badge>
+              )}
               {result.project.synthetic && <Badge variant="outline">Synthetic data</Badge>}
             </div>
           </div>

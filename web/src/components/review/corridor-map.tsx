@@ -8,7 +8,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useWidth } from "@/hooks/use-width"
-import type { Crossing, ReviewResult } from "@/lib/api"
+import type { Crossing, GroundPolygon, ReviewResult } from "@/lib/api"
 import { chainage, titleCase } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -33,6 +33,12 @@ const STATUS = {
   missing: { label: "No structure", variant: "critical" },
   not_checked: { label: "Not checked", variant: "outline" },
 } as const
+
+const AREA_LABEL: Record<GroundPolygon["kind"], string> = {
+  forest: "forest land",
+  protected_area: "protected area",
+  water_body: "water body",
+}
 
 function kindLabel(c: Crossing): string {
   return c.kind === "waterway" ? titleCase(c.subtype) : `${titleCase(c.subtype)} ${c.kind}`
@@ -151,6 +157,8 @@ export function CorridorMap({ result, focus }: Props) {
   const zoom = (factor: number) => setView({ ...current, k: Math.min(2, Math.max((fit?.k ?? current.k) * 0.6, current.k * factor)) })
 
   const lines = result.ground?.lines ?? []
+  const polygons = result.ground?.polygons ?? []
+  const clearances = [...(result.clearances ?? [])].sort((a, b) => (a.chainage_from ?? 1e12) - (b.chainage_from ?? 1e12))
   const places = result.ground?.places ?? []
   const crossings = [...result.crossings].sort((a, b) => a.chainage - b.chainage)
   const key = (c: Crossing) => `${c.feature_id}:${Math.round(c.chainage)}`
@@ -186,6 +194,28 @@ export function CorridorMap({ result, focus }: Props) {
               onPointerUp={() => (drag.current = null)}
               onPointerCancel={() => (drag.current = null)}
             >
+              {polygons.map((poly) => {
+                const ring = (pts: [number, number][]) => `${path(pts.map(([lon, lat]) => metres(lon, lat)))}Z`
+                const tone =
+                  poly.kind === "forest"
+                    ? "fill-settled/15 stroke-settled/60"
+                    : poly.kind === "water_body"
+                      ? "fill-water/25 stroke-water/70"
+                      : "fill-critical/5 stroke-critical/60"
+                return (
+                  <path
+                    key={poly.id}
+                    d={[ring(poly.coords), ...poly.holes.map(ring)].join("")}
+                    fillRule="evenodd"
+                    strokeWidth={1.5}
+                    strokeDasharray={poly.kind === "protected_area" ? "5 3" : undefined}
+                    className={tone}
+                  >
+                    <title>{`${poly.name || titleCase(poly.subtype)} (${AREA_LABEL[poly.kind]})`}</title>
+                  </path>
+                )
+              })}
+
               {lines.map((l, index) => {
                 const pts = l.coords.map(([lon, lat]) => metres(lon, lat))
                 const water = l.kind === "waterway"
@@ -280,6 +310,51 @@ export function CorridorMap({ result, focus }: Props) {
             {result.ground?.fetched_at ? ` Map layer of ${result.ground.fetched_at}.` : ""} The map can be out of date or
             incomplete; confirm each crossing on site or on survey drawings.
           </p>
+          {clearances.length > 0 && (
+            <section className="flex flex-col gap-2" aria-label="Clearances along the alignment">
+              <h3 className="text-sm font-semibold">Clearances along the alignment</h3>
+              <p className="text-xs text-muted-foreground">
+                Forest land, protected areas and water bodies the alignment passes through or near, with the corridor area for the
+                right of way. Each one needs a clearance or a structure, and the DPR should address it.
+              </p>
+              <div className="rounded-lg border bg-sheet" data-testid="clearances">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Area</TableHead>
+                      <TableHead>Chainage</TableHead>
+                      <TableHead className="text-right">Inside the corridor</TableHead>
+                      <TableHead>In the DPR</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {clearances.map((c) => (
+                      <TableRow key={`${c.feature_id}:${c.chainage_from}`}>
+                        <TableCell className="whitespace-normal">
+                          {c.name}
+                          <div className="text-xs text-muted-foreground">{titleCase(AREA_LABEL[c.kind])}</div>
+                        </TableCell>
+                        <TableCell className="whitespace-normal">
+                          {c.chainage_from !== null && c.chainage_to !== null
+                            ? `${chainage(c.chainage_from)} to ${chainage(c.chainage_to)}`
+                            : "–"}
+                          {c.distance_m > 0 && <div className="text-xs text-muted-foreground">{Math.round(c.distance_m)} m away</div>}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {c.length_m > 0 ? `${Math.round(c.length_m)} m, ${c.corridor_area_ha.toFixed(2)} ha` : "Near, not crossed"}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={c.mentioned_in_dpr ? "settled" : "critical"}>
+                            {c.mentioned_in_dpr ? "Addressed" : "Not addressed"}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </section>
+          )}
         </div>
 
         <ScrollArea className="h-[560px] rounded-lg border bg-sheet">
