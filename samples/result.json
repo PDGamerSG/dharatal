@@ -3,8 +3,8 @@
   "name": "dharatal",
   "version": "0.1.0"
  },
- "generated_at": "2026-12-10T00:01:50Z",
- "duration_s": 0.5,
+ "generated_at": "2026-12-12T20:42:54Z",
+ "duration_s": 0.7,
  "project": {
   "nh_number": "753B",
   "nh_mentions": {
@@ -165,7 +165,7 @@
    "kind": "cost_estimate",
    "kind_label": "Cost Estimate / BOQ",
    "format": "xlsx",
-   "sha256": "99d44f463b2cf122416ed755193c21430d4929bde9070a2bd3a15657d6670f6f",
+   "sha256": "9ae867dce05960c44e00d71f9a2247a5e33e59858c838cafed237f53170b0f16",
    "pages": 3,
    "sheets": [
     "Abstract",
@@ -191,7 +191,7 @@
    "kind": "curve_report",
    "kind_label": "Alignment / Curve Report",
    "format": "xlsx",
-   "sha256": "2a9ec5f3b738dfdebc1cfd840bb68ab0c2cbd094040964488f20bdb4e39dfa55",
+   "sha256": "98e62035ffc91063ac4a7660a94c9dcdd619a8868e3f6c20dbcef8b46dae7fb4",
    "pages": 2,
    "sheets": [
     "Horizontal Curves",
@@ -215,7 +215,7 @@
    "kind": "main_report",
    "kind_label": "Main Report",
    "format": "pdf",
-   "sha256": "21005855ca6482a7422144218ff774293f4719cf0437e3b776249e6843a4db0d",
+   "sha256": "c51f5811a8a5eae8c17901256bf1f80d307c2250d5a795168abe6c902943c04b",
    "pages": 4,
    "sheets": [],
    "tables": 6,
@@ -256,16 +256,21 @@
    "kind": "schedule_a",
    "kind_label": "Schedule A (Site of the Project)",
    "format": "pdf",
-   "sha256": "a59abdfe43e45948d5006713759291ff4757a300054d9985363f331d36105893",
-   "pages": 1,
+   "sha256": "ce97cd97bfd4276839f76c047b3d01b9d21ce58fc6c53a26659804a9206a240b",
+   "pages": 2,
    "sheets": [],
-   "tables": 1,
+   "tables": 4,
    "tables_by_kind": {
-    "structure": 1
+    "structure": 1,
+    "row": 3
    },
-   "records": 10,
+   "records": 28,
    "unread_pages": [],
    "page_sizes": [
+    [
+     595.3,
+     841.9
+    ],
     [
      595.3,
      841.9
@@ -283,7 +288,7 @@
    "kind": "schedule_b",
    "kind_label": "Schedule B (Development of the Project Highway)",
    "format": "pdf",
-   "sha256": "3fe3e819baf05c7481da39b0247798e53c887b6e68cfd401250ad0b2281362fe",
+   "sha256": "4c2c206257afa073e4cd27a8c967720cad226473f1b874db4e662ac7f77a922f",
    "pages": 3,
    "sheets": [],
    "tables": 8,
@@ -322,7 +327,7 @@
    "kind": "schedule_c",
    "kind_label": "Schedule C (Project Facilities)",
    "format": "pdf",
-   "sha256": "a4bd09f03c7517d61352439ec292776829d6bd6397feef00f1c4250e44c62759",
+   "sha256": "8c27d5de1b0e06d2ffa0ba67c3a1141c517b63791f465d1d3f0ea8d4273d66b9",
    "pages": 1,
    "sheets": [],
    "tables": 1,
@@ -349,7 +354,7 @@
    "kind": "schedule_d",
    "kind_label": "Schedule D (Specifications and Standards)",
    "format": "pdf",
-   "sha256": "c4734f5ed27803a798dbb7a3dbd98eebbcd905e71d9ffa60205c157aa71e172f",
+   "sha256": "99c8b2b37cbe5cb5eaf56684559e3fc3a10985720626ba535f2e9a42f57d6ed6",
    "pages": 1,
    "sheets": [],
    "tables": 0,
@@ -370,12 +375,12 @@
  ],
  "coverage": {
   "files": 8,
-  "pdf_pages": 10,
-  "pdf_pages_read": 10,
+  "pdf_pages": 11,
+  "pdf_pages_read": 11,
   "sheets": 5,
-  "tables": 21,
-  "tables_understood": 21,
-  "records": 374,
+  "tables": 24,
+  "tables_understood": 24,
+  "records": 392,
   "records_by_kind": {
    "abstract": 10,
    "boq": 42,
@@ -386,29 +391,30 @@
    "junction": 20,
    "param": 30,
    "count": 15,
+   "row": 18,
    "layer": 4,
    "facility": 9
   },
-  "checks_run": 49,
+  "checks_run": 53,
   "checks_skipped": 2,
-  "items_examined": 1413,
+  "items_examined": 1476,
   "pdf_pages_ocr": 0,
   "ocr": null
  },
  "summary": {
-  "total": 44,
+  "total": 48,
   "by_severity": {
    "critical": 5,
-   "major": 30,
+   "major": 33,
    "minor": 8,
-   "advisory": 1
+   "advisory": 2
   },
   "by_category": {
    "code": 7,
-   "cross_document": 21,
+   "cross_document": 24,
    "ground": 3,
    "arithmetic": 10,
-   "completeness": 3
+   "completeness": 4
   },
   "omission_cost": {
    "crossings": 2,
@@ -1078,6 +1084,55 @@
    "cost": null
   },
   {
+   "id": "937f97396ea6",
+   "check_id": "LA-03",
+   "category": "cross_document",
+   "severity": "major",
+   "title": "Land area from 9+600 to 14+210 is 23.5110 ha against 15.6740 ha calculated",
+   "detail": "4,610 m x 34 m of additional width gives 15.6740 ha. The difference exceeds 10% of the calculated area.",
+   "evidence": [
+    {
+     "label": "Land statement",
+     "value": "9+600 | 14+210 | Village 2 | District 1 | 34 | 23.5110",
+     "doc_id": "schedule_a",
+     "doc_name": "Schedule A (Site of the Project).pdf",
+     "doc_kind": "schedule_a",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": 2,
+     "row": 2,
+     "bbox": [
+      59.5,
+      698.0,
+      535.7,
+      712.0
+     ],
+     "caption": "Table 4.2: Land acquisition statement",
+     "snippet": "9+600 | 14+210 | Village 2 | District 1 | 34 | 23.5110",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "Arithmetic accuracy of schedules and estimates",
+    "text": "Acquired area in hectares equals length times additional width in metres divided by 10,000. The total must agree with the sum of the areas.",
+    "basis": "arithmetic",
+    "status": "n/a",
+    "rule_id": null
+   },
+   "action": "Check the land widths, chainages and hectare conversion, then reconcile the total.",
+   "subject": "Land area from 9+600 to 14+210",
+   "chainage": 9600.0,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
    "id": "c790451ad30a",
    "check_id": "GT-01",
    "category": "ground",
@@ -1474,9 +1529,9 @@
      "table": 0,
      "row": 3,
      "bbox": [
-      76.5,
+      65.2,
       360.0,
-      518.7,
+      530.1,
       374.0
      ],
      "caption": "Table 3.1: Typical cross-section schedule",
@@ -1498,9 +1553,9 @@
      "table": 0,
      "row": 3,
      "bbox": [
-      76.5,
+      65.2,
       360.0,
-      518.7,
+      530.1,
       374.0
      ],
      "caption": "Table 3.1: Typical cross-section schedule",
@@ -1522,9 +1577,9 @@
      "table": 0,
      "row": 3,
      "bbox": [
-      76.5,
+      65.2,
       360.0,
-      518.7,
+      530.1,
       374.0
      ],
      "caption": "Table 3.1: Typical cross-section schedule",
@@ -1543,6 +1598,103 @@
     "rule_id": null
    },
    "action": "Correct the chainages or the length. Then correct every total that uses this row.",
+   "subject": "14+210 to 16+620",
+   "chainage": 14210.0,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "5222338233af",
+   "check_id": "LA-01",
+   "category": "cross_document",
+   "severity": "major",
+   "title": "Proposed ROW of 40 m cannot fit the 45 m formation at 14+210",
+   "detail": "From 14+210 to 16+620 the cross-section needs 5 m more land width.",
+   "evidence": [
+    {
+     "label": "Right of way",
+     "value": "14+210 | 16+620 | Village 3 | District 1 | 28 | 40",
+     "doc_id": "schedule_a",
+     "doc_name": "Schedule A (Site of the Project).pdf",
+     "doc_kind": "schedule_a",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": 1,
+     "row": 3,
+     "bbox": [
+      59.5,
+      550.0,
+      535.7,
+      564.0
+     ],
+     "caption": "Table 4.1: Right of way by stretch",
+     "snippet": "14+210 | 16+620 | Village 3 | District 1 | 28 | 40",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Typical cross-section",
+     "value": "3 | 14+210 | 16+620 | 2410 | TCS-3 | 45",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": 0,
+     "row": 3,
+     "bbox": [
+      65.2,
+      618.0,
+      530.1,
+      632.0
+     ],
+     "caption": "Table 6.1: Proposed typical cross-section schedule",
+     "snippet": "3 | 14+210 | 16+620 | 2410 | TCS-3 | 45",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Typical cross-section",
+     "value": "3 | 14+210 | 16+620 | 2560 | TCS-3 | 45",
+     "doc_id": "schedule_b",
+     "doc_name": "Schedule B (Development of the Project Highway).pdf",
+     "doc_kind": "schedule_b",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": 0,
+     "row": 3,
+     "bbox": [
+      65.2,
+      360.0,
+      530.1,
+      374.0
+     ],
+     "caption": "Table 3.1: Typical cross-section schedule",
+     "snippet": "3 | 14+210 | 16+620 | 2560 | TCS-3 | 45",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "Internal consistency of the DPR",
+    "text": "The proposed right of way must contain the full formation.",
+    "basis": "consistency",
+    "status": "n/a",
+    "rule_id": null
+   },
+   "action": "Reconcile the land plan and the typical cross-section for this stretch.",
    "subject": "14+210 to 16+620",
    "chainage": 14210.0,
    "confidence": 1.0,
@@ -1969,9 +2121,9 @@
      "table": 0,
      "row": 5,
      "bbox": [
-      76.5,
+      65.2,
       388.0,
-      518.7,
+      530.1,
       402.0
      ],
      "caption": "Table 3.1: Typical cross-section schedule",
@@ -1993,9 +2145,9 @@
      "table": 0,
      "row": 6,
      "bbox": [
-      76.5,
+      65.2,
       402.0,
-      518.7,
+      530.1,
       416.0
      ],
      "caption": "Table 3.1: Typical cross-section schedule",
@@ -2016,6 +2168,79 @@
    "action": "Remove the gap: correct the end chainage of the first row or the start chainage of the next.",
    "subject": "35+900 to 36+020",
    "chainage": 35900.0,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "d88ce948b255",
+   "check_id": "LA-02",
+   "category": "completeness",
+   "severity": "major",
+   "title": "3,880 m gap in ROW coverage from 39+790 to 43+670",
+   "detail": "The right-of-way schedule omits this stretch.",
+   "evidence": [
+    {
+     "label": "ROW stretch",
+     "value": "35+900 | 39+790 | Village 6 | District 2 | 28 | 60",
+     "doc_id": "schedule_a",
+     "doc_name": "Schedule A (Site of the Project).pdf",
+     "doc_kind": "schedule_a",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": 1,
+     "row": 6,
+     "bbox": [
+      59.5,
+      592.0,
+      535.7,
+      606.0
+     ],
+     "caption": "Table 4.1: Right of way by stretch",
+     "snippet": "35+900 | 39+790 | Village 6 | District 2 | 28 | 60",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "ROW stretch",
+     "value": "43+670 | 48+010 | Village 8 | District 2 | 26 | 60",
+     "doc_id": "schedule_a",
+     "doc_name": "Schedule A (Site of the Project).pdf",
+     "doc_kind": "schedule_a",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": 1,
+     "row": 7,
+     "bbox": [
+      59.5,
+      606.0,
+      535.7,
+      620.0
+     ],
+     "caption": "Table 4.1: Right of way by stretch",
+     "snippet": "43+670 | 48+010 | Village 8 | District 2 | 26 | 60",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "Completeness of the right-of-way schedule",
+    "text": "Each stretch of the project must be covered once.",
+    "basis": "completeness",
+    "status": "n/a",
+    "rule_id": null
+   },
+   "action": "Check the adjoining chainages and supply a continuous right-of-way schedule.",
+   "subject": "39+790 to 43+670",
+   "chainage": 39790.0,
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
@@ -2658,7 +2883,7 @@
    "evidence": [
     {
      "label": "TCS-1 in DPR Main Report.pdf: 23,280 m in total",
-     "value": "1 | 0+000 | 9+600 | 9600 | TCS-1",
+     "value": "1 | 0+000 | 9+600 | 9600 | TCS-1 | 32",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -2668,13 +2893,13 @@
      "table": 0,
      "row": 1,
      "bbox": [
-      76.5,
+      65.2,
       590.0,
-      518.7,
+      530.1,
       604.0
      ],
      "caption": "Table 6.1: Proposed typical cross-section schedule",
-     "snippet": "1 | 0+000 | 9+600 | 9600 | TCS-1",
+     "snippet": "1 | 0+000 | 9+600 | 9600 | TCS-1 | 32",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -2682,7 +2907,7 @@
     },
     {
      "label": "TCS-1 in Schedule B (Development of the Project Highway).pdf: 23,080 m in total",
-     "value": "1 | 0+000 | 9+600 | 9600 | TCS-1",
+     "value": "1 | 0+000 | 9+600 | 9600 | TCS-1 | 32",
      "doc_id": "schedule_b",
      "doc_name": "Schedule B (Development of the Project Highway).pdf",
      "doc_kind": "schedule_b",
@@ -2692,13 +2917,13 @@
      "table": 0,
      "row": 1,
      "bbox": [
-      76.5,
+      65.2,
       332.0,
-      518.7,
+      530.1,
       346.0
      ],
      "caption": "Table 3.1: Typical cross-section schedule",
-     "snippet": "1 | 0+000 | 9+600 | 9600 | TCS-1",
+     "snippet": "1 | 0+000 | 9+600 | 9600 | TCS-1 | 32",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -2731,7 +2956,7 @@
    "evidence": [
     {
      "label": "TCS-2 in DPR Main Report.pdf: 8,500 m in total",
-     "value": "2 | 9+600 | 14+210 | 4610 | TCS-2",
+     "value": "2 | 9+600 | 14+210 | 4610 | TCS-2 | 36",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -2741,13 +2966,13 @@
      "table": 0,
      "row": 2,
      "bbox": [
-      76.5,
+      65.2,
       604.0,
-      518.7,
+      530.1,
       618.0
      ],
      "caption": "Table 6.1: Proposed typical cross-section schedule",
-     "snippet": "2 | 9+600 | 14+210 | 4610 | TCS-2",
+     "snippet": "2 | 9+600 | 14+210 | 4610 | TCS-2 | 36",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -2755,7 +2980,7 @@
     },
     {
      "label": "TCS-2 in Schedule B (Development of the Project Highway).pdf: 8,380 m in total",
-     "value": "2 | 9+600 | 14+210 | 4610 | TCS-2",
+     "value": "2 | 9+600 | 14+210 | 4610 | TCS-2 | 36",
      "doc_id": "schedule_b",
      "doc_name": "Schedule B (Development of the Project Highway).pdf",
      "doc_kind": "schedule_b",
@@ -2765,13 +2990,13 @@
      "table": 0,
      "row": 2,
      "bbox": [
-      76.5,
+      65.2,
       346.0,
-      518.7,
+      530.1,
       360.0
      ],
      "caption": "Table 3.1: Typical cross-section schedule",
-     "snippet": "2 | 9+600 | 14+210 | 4610 | TCS-2",
+     "snippet": "2 | 9+600 | 14+210 | 4610 | TCS-2 | 36",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -2804,7 +3029,7 @@
    "evidence": [
     {
      "label": "TCS-4 in DPR Main Report.pdf: 9,940 m in total",
-     "value": "5 | 25+960 | 35+900 | 9940 | TCS-4",
+     "value": "5 | 25+960 | 35+900 | 9940 | TCS-4 | 42",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -2814,13 +3039,13 @@
      "table": 0,
      "row": 5,
      "bbox": [
-      76.5,
+      65.2,
       646.0,
-      518.7,
+      530.1,
       660.0
      ],
      "caption": "Table 6.1: Proposed typical cross-section schedule",
-     "snippet": "5 | 25+960 | 35+900 | 9940 | TCS-4",
+     "snippet": "5 | 25+960 | 35+900 | 9940 | TCS-4 | 42",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -2828,7 +3053,7 @@
     },
     {
      "label": "TCS-4 in Schedule B (Development of the Project Highway).pdf: 10,140 m in total",
-     "value": "5 | 25+760 | 35+900 | 10140 | TCS-4",
+     "value": "5 | 25+760 | 35+900 | 10140 | TCS-4 | 42",
      "doc_id": "schedule_b",
      "doc_name": "Schedule B (Development of the Project Highway).pdf",
      "doc_kind": "schedule_b",
@@ -2838,13 +3063,13 @@
      "table": 0,
      "row": 5,
      "bbox": [
-      76.5,
+      65.2,
       388.0,
-      518.7,
+      530.1,
       402.0
      ],
      "caption": "Table 3.1: Typical cross-section schedule",
-     "snippet": "5 | 25+760 | 35+900 | 10140 | TCS-4",
+     "snippet": "5 | 25+760 | 35+900 | 10140 | TCS-4 | 42",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -2877,7 +3102,7 @@
    "evidence": [
     {
      "label": "Cross-section schedule: 56,888 m in total",
-     "value": "1 | 0+000 | 9+600 | 9600 | TCS-1",
+     "value": "1 | 0+000 | 9+600 | 9600 | TCS-1 | 32",
      "doc_id": "schedule_b",
      "doc_name": "Schedule B (Development of the Project Highway).pdf",
      "doc_kind": "schedule_b",
@@ -2887,13 +3112,13 @@
      "table": 0,
      "row": 1,
      "bbox": [
-      76.5,
+      65.2,
       332.0,
-      518.7,
+      530.1,
       346.0
      ],
      "caption": "Table 3.1: Typical cross-section schedule",
-     "snippet": "1 | 0+000 | 9+600 | 9600 | TCS-1",
+     "snippet": "1 | 0+000 | 9+600 | 9600 | TCS-1 | 32",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -3548,6 +3773,55 @@
    "cost": null
   },
   {
+   "id": "ec8fb2148bb1",
+   "check_id": "LA-04",
+   "category": "cross_document",
+   "severity": "advisory",
+   "title": "Four-lane ROW of 40 m is below 60 m at 14+210",
+   "detail": "From 14+210 to 16+620 the proposed right of way is 40 m. No ROW deviation covering this stretch was found in the schedules.",
+   "evidence": [
+    {
+     "label": "Proposed right of way",
+     "value": "14+210 | 16+620 | Village 3 | District 1 | 28 | 40",
+     "doc_id": "schedule_a",
+     "doc_name": "Schedule A (Site of the Project).pdf",
+     "doc_kind": "schedule_a",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": 1,
+     "row": 3,
+     "bbox": [
+      59.5,
+      550.0,
+      535.7,
+      564.0
+     ],
+     "caption": "Table 4.1: Right of way by stretch",
+     "snippet": "14+210 | 16+620 | Village 3 | District 1 | 28 | 40",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:84-2019, clause 2.3 (Right-of-Way)",
+    "text": "A minimum right of way of 60 m should be available for a four-lane highway.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Confirm the available land or cite the approved deviation for this stretch.",
+   "subject": "14+210 to 16+620",
+   "chainage": 14210.0,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
    "id": "8314bc4250e8",
    "check_id": "XD-07",
    "category": "cross_document",
@@ -3773,7 +4047,39 @@
    "check_id": "XD-07",
    "title": "No other highway's number is left in the text",
    "category": "cross_document",
+   "examined": 11,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "LA-01",
+   "title": "Formation fits the proposed right of way",
+   "category": "cross_document",
+   "examined": 17,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "LA-02",
+   "title": "ROW covers the project exactly once",
+   "category": "completeness",
+   "examined": 8,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "LA-03",
+   "title": "Land areas agree with widths and totals",
+   "category": "cross_document",
    "examined": 10,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "LA-04",
+   "title": "Four-lane right of way",
+   "category": "cross_document",
+   "examined": 8,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -3949,7 +4255,7 @@
    "check_id": "CP-03",
    "title": "Schedule tables have no blank or 'to be decided' cells",
    "category": "completeness",
-   "examined": 96,
+   "examined": 113,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -3957,7 +4263,7 @@
    "check_id": "CP-04",
    "title": "No placeholder or broken-reference text is left",
    "category": "completeness",
-   "examined": 10,
+   "examined": 11,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -3965,7 +4271,7 @@
    "check_id": "CP-05",
    "title": "Pages that could not be read by machine are declared",
    "category": "completeness",
-   "examined": 10,
+   "examined": 11,
    "flagged": 0,
    "skipped_reason": null
   },

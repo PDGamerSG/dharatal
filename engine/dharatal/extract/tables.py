@@ -39,6 +39,7 @@ LAYER_PARAMS = [
     ("gsb_thickness_mm", r"granular\s+sub|\bgsb\b"),
 ]
 
+LAND_ROLES = {"existing_row_m", "proposed_row_m", "additional_width_m", "land_area_ha"}
 NUMERIC_ROLES = {
     "width", "carriageway_width", "vertical_clearance", "lateral_clearance", "radius", "min_radius",
     "design_speed", "superelevation", "gradient", "grade_in", "grade_out", "k_value", "curve_length",
@@ -110,6 +111,10 @@ def _first_wins(roles: list[str | None]) -> list[str | None]:
 def table_layout(table: Table) -> Layout:
     lex = lexicon()
     base = [lex.role_of(h) for h in table.header]
+    # A bridge's total width is still a structure width.
+    context = " ".join(filter(None, [table.caption, table.section]))
+    if "tcs_type" not in base and not re.search(r"cross[\s-]*section|\btcs\b", context, re.I):
+        base = ["width" if r == "formation_width_m" else r for r in base]
     side = [_side(h) for h in table.header]
     ch_cols = [i for i, r in enumerate(base) if r in CH_ROLES]
     existing_ch = [i for i in ch_cols if side[i] == "E"]
@@ -172,6 +177,14 @@ def table_kind(table: Table, roles: list[str | None]) -> str | None:
         return "gradient"
     if "layer" in have and "thickness" in have:
         return "layer"
+    if "modified_provision" in have and "description" in have:
+        return "deviation"
+    if located and LAND_ROLES & have:
+        if re.search(r"deviat|relax", context):
+            return "deviation"
+        return "row"
+    if not located and {"tcs_type", "formation_width_m"} <= have:
+        return "tcs_width"
     if "ch_from" in have and "ch_to" in have:
         if "span" in have or "structure_type" in have:
             return "structure"
@@ -386,6 +399,22 @@ def records_from_table(doc: Document, table: Table) -> tuple[str | None, list[Re
                     value = parsed.get("span_m") if parsed.get("span_m") is not None else parse_number(text)
                     if value is None:
                         continue
+                elif role == "tcs_type" and "formation_width_m" not in roles:
+                    width = re.search(r"\b(?:total|formation)\s+width\s*[:=-]?\s*(\d+(?:\.\d+)?)\s*m\b", text, re.I)
+                    if width:
+                        rec.attrs["formation_width_m"] = float(width.group(1))
+                        rec.sources["formation_width_m"] = source(col, text)
+                        value = text[:width.start()].rstrip(" (:-,") or text
+                elif role in LAND_ROLES or role == "formation_width_m":
+                    # Do not turn a width range or a combined left/right entry into a single width.
+                    unit = r"ha|hectares?" if role == "land_area_ha" else r"m|metres?"
+                    if re.search(r"\b(mm|cm|km|sq|m2|m²|acres?)\b", header):
+                        continue
+                    if not re.fullmatch(rf"\d[\d,]*(?:\.\d+)?\s*(?:{unit})?\.?", text.strip(), re.I):
+                        continue
+                    value = parse_number(text)
+                    if value is None:
+                        continue
                 elif role in NUMERIC_ROLES:
                     value = parse_number(text)
                     twin = _SPAN.fullmatch(text.strip()) if role in ("width", "carriageway_width") else None
@@ -422,7 +451,7 @@ def records_from_table(doc: Document, table: Table) -> tuple[str | None, list[Re
                 rec.scope = forced_scope or _scope(
                     doc.kind, table.caption, table.section, str(rec.attrs.get("remarks", "")), frame=row_frame
                 )
-            elif kind in ("segment", "gradient"):
+            elif kind in ("segment", "gradient", "row"):
                 if not rec.is_total and ("ch_from" not in rec.attrs or "ch_to" not in rec.attrs):
                     continue
                 rec.scope = _scope(doc.kind, table.caption, table.section, frame=frame)

@@ -36,6 +36,7 @@ and the path for further development.
  |  arithmetic   AR    |
  |  workbook     WB    |
  |  cross-doc    XD    |
+ |  land and ROW LA    |
  |  code         rules |
  |  completeness CP    |
  |  ground       GT    |
@@ -70,7 +71,7 @@ failure in either never stops a review.
 | `ingest/__init__.py` | Chooses the reader. A PDF above a size limit (60 MB by default) is read as text only and the result says that its tables were not read. |
 | `ingest/classify.py` | Assigns a document kind from the file name and the first pages. |
 | `extract/lexicon.py` | Loads the header vocabulary. Maps a header to a role and a structure name to a type. |
-| `extract/tables.py` | Infers what a table lists (BOQ, horizontal and vertical curves, gradients, structures, segments, junctions, facilities, counts) and turns rows into records. Decides from the headings whether a table uses the existing or the design chainage. |
+| `extract/tables.py` | Infers what a table lists (BOQ, horizontal and vertical curves, gradients, structures, segments, ROW and land statements, junctions, facilities, counts) and turns rows into records. Decides from the headings whether a table uses the existing or the design chainage. |
 | `frames.py` | Builds the conversion between existing and design chainage from every row that prints both. |
 | `extract/narrative.py` | Reads stated parameters and counts from prose, outside tables. |
 | `checks/*` | The checks. Each registers a run with the number of items it examined. |
@@ -121,8 +122,9 @@ identifier, which is what makes revision comparison and carried-over decisions w
 
 ## 2. Validation logic
 
-Fifty-one checks: 8 arithmetic, 5 workbook, 4 quantity take-off, 6 cross-document, 19 code rules, 5 completeness, 4 ground. Each
-check reports how many items it examined and how many it flagged.
+The 55 checks cover arithmetic (8), workbooks (5), quantity take-off (4), cross-document comparisons (6),
+land and right of way (4), code rules (19), completeness (5) and ground features (4). Each check reports
+how many items it examined and how many it flagged.
 
 A check applies a rule to a table only where the table shows that the rule holds there. Three examples: the
 length rule (AR-01) runs on a table when most of its rows satisfy it; the continuity rule (AR-02) runs on a
@@ -199,6 +201,25 @@ drains are not taken as pavement of the carriageway.
 | XD-07 | No other highway's number is left in the text | A sign of text copied from another DPR. |
 
 A structure found within 300 m but beyond 60 m is reported as a chainage shift, not as two missing structures.
+
+### Land acquisition and right of way
+
+Schedule A and land statements give the right of way (ROW) and land to acquire by stretch. Widths are in
+metres. When a row gives only the existing ROW and additional width, their sum gives the proposed ROW.
+The checks match stretches in design chainage. Without a ROW or land statement table, all four report why
+they were skipped.
+
+| Id | Check | Method |
+|---|---|---|
+| LA-01 | The proposed road fits inside the ROW | Compare each overlapping typical cross-section (TCS) with the proposed ROW. A narrower ROW is major. Cite both rows. Use a separate table or text definition only when the TCS type has one unambiguous formation width. |
+| LA-02 | The ROW schedule covers the highway once | Sort each ROW table by start chainage and track the furthest end. Check gaps and overlaps, including gaps at known project limits. Ignore up to 1 m. Differences below 100 m are minor and those of 100 m or more are major. An acquisition-only statement cannot fill a ROW gap. |
+| LA-03 | The acquisition areas and total agree | Multiply the stretch length in its printed frame by the additional width and divide by 10,000 for hectares. If needed, derive additional width from proposed less existing ROW, with a floor of zero. A separate statement can use a unique width for identical stretch limits. Compare the printed total with the sum of all stated row areas. A difference over 10% of either calculated value is major. |
+| LA-04 | The four-lane ROW meets the manual's minimum | Advisory below 60 m unless Schedule B or D declares a ROW deviation covering the stretch or project. The deviation does not waive LA-01. Other lane counts are skipped. |
+
+[IRC:SP:84-2019, clause 2.3, printed page 9](https://law.resource.org/pub/in/bis/irc/irc.gov.in.sp.084.2019.pdf#page=19)
+gives the four-lane minimum of 60 m. [NHAI Schedule D, Annex I, section 2, item 1](https://nhai.gov.in/nhai/sites/default/files/2020/Schedules%20D_Rev_PKG%201_09.12.2022_0.pdf#page=1)
+confirms the clause and value and illustrates a project-specific modification. LA-04 records the source as
+`cross_checked`. A missing formation width, a width range or an unclear split between sides needs manual review.
 
 ### Code compliance (the DPR against the rule pack)
 
@@ -471,7 +492,7 @@ review. Machine clients read the API with `Authorization: Bearer <token>` for an
 
 `dharatal synth` writes a consistent DPR package from one design: Main Report, Schedules A to D, cost estimate
 with BOQ, curve report and alignment. The alignment follows the open-map centre line of NH-753B (57 km), so the
-ground checks run on real geometry with real rivers and roads. A second copy gets 33 known errors of 33 kinds,
+ground checks run on real geometry with real rivers and roads. A second copy gets 36 known errors of 36 kinds,
 and an answer key. `dharatal benchmark` reviews both and scores:
 
 - **Detected**: an observation of the expected check exists for the seeded error.
@@ -483,14 +504,14 @@ and an answer key. `dharatal benchmark` reviews both and scores:
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 132 |
-| Detected | 132 (100%) |
-| Evidence located | 132 |
+| Seeded errors | 144 |
+| Detected | 144 (100%) |
+| Evidence located | 144 |
 | False alarms on the clean packages | 0 |
-| Review time per package (8 files, about 370 records, about 1,400 items examined) | about 0.5 s |
+| Review time per package (8 files, 370–392 records, 1,367–1,476 items examined) | 0.54–0.67 s |
 
 The full table of seeded errors and the observations they raised is in [BENCHMARK.md](BENCHMARK.md).
-The engine has over 50 automated tests (units, real-document layouts, pipeline, API, wording and translation guards, graph, questions, take-off), and the workbench has an end-to-end suite.
+The engine has over 80 automated tests (units, real-document layouts, pipeline, API, wording and translation guards, graph, questions, take-off), and the workbench has an end-to-end suite.
 
 ### Calibration on the hackathon sample
 
@@ -504,7 +525,7 @@ published, so this section gives figures about the run and nothing from the docu
 | Worksheets | 84 |
 | Tables found | about 690, of which about 200 are of a kind the checks use |
 | Records extracted | about 2,700 |
-| Checks run | 49 of 51 (2 code rules did not apply to the terrain or lane configuration of the project) |
+| Checks run | 49 of the 51 available at calibration (before LA-01 to LA-04). Two code rules did not apply to this project. |
 | Quantity take-off | Main carriageway: the layer quantities agree with the pavement design to the square metre. Three low-severity leads on secondary abstracts (one minor, two advisory) |
 | Items examined | about 7,400 |
 | Chainage labels in the alignment file that fall on the line | all, with a residual under 10 m |

@@ -287,6 +287,24 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     prime["amount"] = round(prime["qty"] * prime["rate"], 2)
     add("S33", ["QT-03"], "cost_estimate", "Prime coat area 40% short of the base it seals", hint="Prime coat")
     settle()
+
+    # ---- right of way and acquisition ----
+    checkpoint()
+    stretch = views["schedule_a"]["right_of_way"][2]
+    stretch["proposed"] = 40
+    add("S37", ["LA-01"], "schedule_a", "Proposed ROW of 40 m cannot fit the 45 m formation", stretch["from"])
+    settle()
+
+    checkpoint()
+    missing = views["schedule_a"]["right_of_way"].pop(6)
+    add("S38", ["LA-02"], "schedule_a", "A stretch is missing from the ROW schedule", missing["from"])
+    settle()
+
+    checkpoint()
+    land = views["schedule_a"]["land"][1]
+    land["area"] *= 1.5
+    add("S39", ["LA-03"], "schedule_a", "Acquisition area overstated by 50% on one stretch", land["from"])
+    settle()
     return truth
 
 

@@ -116,7 +116,7 @@ def _tcs_rows(v: dict[str, Any]) -> tuple[list[list[Any]], float]:
     for i, t in enumerate(v["tcs"], start=1):
         length = t.get("length_print", t["to"] - t["from"])
         total += length
-        rows.append([i, km(t["from"]), km(t["to"]), _f(length, 0), t["type"]])
+        rows.append([i, km(t["from"]), km(t["to"]), _f(length, 0), t["type"], t["formation"]])
     return rows, total
 
 
@@ -148,6 +148,23 @@ def write_schedule_a(v: dict[str, Any], path: str) -> None:
         rows,
         [12, 28, 28, 40, 30, 18, 18],
     )
+    pdf.h("4 Right of Way and Land Acquisition")
+    headers = ["Design Chainage From (km)", "Design Chainage To (km)", "Village", "District"]
+    pdf.table(
+        "Table 4.1: Right of way by stretch",
+        headers + ["Existing ROW (m)", "Proposed ROW (m)"],
+        [[km(r["from"]), km(r["to"]), r["village"], r["district"], r["existing"], r["proposed"]]
+         for r in v["right_of_way"]],
+        [31, 31, 26, 26, 27, 27],
+    )
+    areas = [[km(r["from"]), km(r["to"]), r["village"], r["district"], r["additional"], _f(r["area"], 4)]
+             for r in v["land"]]
+    areas.append(["Total", "", "", "", "", _f(sum(r["area"] for r in v["land"]), 4)])
+    pdf.table(
+        "Table 4.2: Land acquisition statement",
+        headers + ["Additional land width (m)", "Land area (ha)"],
+        areas, [31, 31, 26, 26, 27, 27],
+    )
     pdf.build()
 
 
@@ -164,12 +181,12 @@ def write_schedule_b(v: dict[str, Any], path: str) -> None:
     pdf.p(f"The carriageway width shall be {_f(v['carriageway_m'])} m for each direction of travel, with paved shoulders of 1.5 m.")
     pdf.h("3 Typical Cross Sections")
     rows, total = _tcs_rows(v)
-    rows.append(["Total", "", "", _f(v.get("tcs_total_print", total), 0), ""])
+    rows.append(["Total", "", "", _f(v.get("tcs_total_print", total), 0), "", ""])
     pdf.table(
         "Table 3.1: Typical cross-section schedule",
-        ["Sl No", "Design Chainage From (km)", "Design Chainage To (km)", "Length (m)", "TCS Type"],
+        ["Sl No", "Design Chainage From (km)", "Design Chainage To (km)", "Length (m)", "TCS Type", "Total formation width (m)"],
         rows,
-        [16, 40, 40, 30, 30],
+        [14, 34, 34, 24, 24, 34],
     )
     pdf.h("4 Junctions")
     pdf.table(
@@ -273,12 +290,12 @@ def write_main_report(v: dict[str, Any], path: str) -> None:
     )
     pdf.h("6 Improvement Proposals")
     rows, total = _tcs_rows(v)
-    rows.append(["Total", "", "", _f(total, 0), ""])
+    rows.append(["Total", "", "", _f(total, 0), "", ""])
     pdf.table(
         "Table 6.1: Proposed typical cross-section schedule",
-        ["Sl No", "Design Chainage From (km)", "Design Chainage To (km)", "Length (m)", "TCS Type"],
+        ["Sl No", "Design Chainage From (km)", "Design Chainage To (km)", "Length (m)", "TCS Type", "Total formation width (m)"],
         rows,
-        [16, 40, 40, 30, 30],
+        [14, 34, 34, 24, 24, 34],
     )
     pdf.h("6.1 Proposed Structures", 2)
     pdf.table("Table 6.2: Proposed bridges", STRUCT_HEADER, _structure_rows(v, BRIDGES), STRUCT_W)
