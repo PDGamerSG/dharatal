@@ -1,17 +1,20 @@
 import type { ReactNode } from "react"
-import { Link, NavLink } from "react-router"
+import { Link, NavLink, useLocation } from "react-router"
 
 import { KmStone } from "@/components/marks"
 import { cn } from "@/lib/utils"
 
-function TopLink({ to, children }: { to: string; children: ReactNode }) {
+function TopLink({ to, also = [], children }: { to: string; also?: string[]; children: ReactNode }) {
+  const { pathname } = useLocation()
+  const within = also.some((prefix) => pathname.startsWith(prefix))
   return (
     <NavLink
       to={to}
+      end={to === "/"}
       className={({ isActive }) =>
         cn(
           "shrink-0 rounded-sm px-2 py-1 text-sm whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
-          isActive && "text-foreground",
+          (isActive || within) && "text-foreground",
         )
       }
     >
@@ -35,7 +38,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
           </Link>
           <nav aria-label="Main" className="-mr-4 flex min-w-0 items-center gap-1 overflow-x-auto pr-4 [scrollbar-width:none] sm:mr-0 sm:pr-0">
-            <TopLink to="/">Projects</TopLink>
+            <TopLink to="/" also={["/projects/", "/reviews/"]}>
+              Projects
+            </TopLink>
             <TopLink to="/board">Board</TopLink>
             <TopLink to="/insights">Insights</TopLink>
             <TopLink to="/rules">Rule pack</TopLink>

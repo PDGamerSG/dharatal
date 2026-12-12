@@ -7,7 +7,7 @@ import { SeverityDot } from "@/components/marks"
 import { POSITION_LABEL } from "@/components/review/replies"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Dialog,
   DialogClose,
@@ -34,6 +34,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useLoad } from "@/hooks/use-load"
+import { useTitle } from "@/hooks/use-title"
 import { api, type Board, type BoardCard, type BoardProject, type Decision, type Severity } from "@/lib/api"
 import { chainage, CATEGORY_LABEL, count, crore, DECISION_LABEL, SEVERITIES, SEVERITY_LABEL } from "@/lib/format"
 import { useWorkbench } from "@/lib/store"
@@ -294,6 +295,7 @@ function Column({
 }
 
 export function BoardPage() {
+  useTitle("Board")
   const { data, error, loading, setData } = useLoad(api.board, "board")
   const { officer, setOfficer } = useWorkbench()
   const [search, setSearch] = useState("")
@@ -408,9 +410,9 @@ export function BoardPage() {
             <EmptyDescription>Observations appear here once a submission has been reviewed.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button variant="outline" nativeButton={false} render={<Link to="/" />}>
+            <Link to="/" className={buttonVariants({ variant: "outline" })}>
               Go to the projects
-            </Button>
+            </Link>
           </EmptyContent>
         </Empty>
       )}

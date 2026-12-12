@@ -32,6 +32,7 @@ import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useLoad } from "@/hooks/use-load"
+import { useTitle } from "@/hooks/use-title"
 import { api, type ReviewRow } from "@/lib/api"
 import { titleCase, when } from "@/lib/format"
 
@@ -51,6 +52,7 @@ export function ProjectPage() {
   const { pid = "" } = useParams()
   const navigate = useNavigate()
   const { data: project, error, loading, reload } = useLoad(() => api.project(pid), `project:${pid}`)
+  useTitle(project?.name ?? (error ? "Project not found" : "Project"))
 
   const running = project?.reviews.some((review) => review.status === "running" || review.status === "uploaded")
   useEffect(() => {
@@ -63,7 +65,8 @@ export function ProjectPage() {
     try {
       await api.deleteProject(pid)
       toast.success("Project deleted")
-      navigate("/")
+      // Replace the address: going back must not land on the deleted project.
+      navigate("/", { replace: true })
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "The project was not deleted")
     }
@@ -73,7 +76,9 @@ export function ProjectPage() {
     return (
       <Alert variant="destructive">
         <AlertTitle>The project did not load</AlertTitle>
-        <AlertDescription>{error}</AlertDescription>
+        <AlertDescription>
+          {error}. <Link to="/">Go to the project list</Link>
+        </AlertDescription>
       </Alert>
     )
   }

@@ -33,6 +33,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useLoad } from "@/hooks/use-load"
+import { useTitle } from "@/hooks/use-title"
 import { api, type Decision } from "@/lib/api"
 import { crore, km, SEVERITIES, SEVERITY_LABEL } from "@/lib/format"
 import { applyFilters, sortObservations } from "@/lib/review"
@@ -71,6 +72,23 @@ function Workbench({ rid }: { rid: string }) {
     `project-of:${projectId ?? ""}`,
   )
   const { data: health } = useLoad(api.health, "health")
+  useTitle(review ? `R${review.revision} · ${project?.name ?? review.result?.project.name ?? "Review"}` : error ? "Review not found" : "Review")
+
+  // A review still running is opened from its project or a shared link: follow it until it finishes.
+  const pending = review?.status === "running" || review?.status === "uploaded"
+  useEffect(() => {
+    if (!pending) return
+    const timer = window.setInterval(async () => {
+      try {
+        const row = await api.status(rid)
+        if (row.status === "done" || row.status === "failed") void reload()
+        else setData((was) => (was ? { ...was, progress: row.progress, message: row.message } : was))
+      } catch {
+        // keep the last state; the next tick tries again
+      }
+    }, 1500)
+    return () => window.clearInterval(timer)
+  }, [pending, rid, reload, setData])
 
   const { filters, setFilters, clearFilters, selected, select, officer, language } = useWorkbench()
   const { choices: languageChoices } = useLanguages()
@@ -153,7 +171,9 @@ function Workbench({ rid }: { rid: string }) {
     return (
       <Alert variant="destructive">
         <AlertTitle>The review did not load</AlertTitle>
-        <AlertDescription>{error}</AlertDescription>
+        <AlertDescription>
+          {error}. <Link to="/">Go to the project list</Link>
+        </AlertDescription>
       </Alert>
     )
   }
@@ -171,7 +191,8 @@ function Workbench({ rid }: { rid: string }) {
       <Alert>
         <AlertTitle>{review.status === "failed" ? "This review failed" : "This review is still running"}</AlertTitle>
         <AlertDescription>
-          {review.message}. <Link to={`/projects/${review.project_id}`}>Go back to the project</Link>
+          {review.status === "failed" ? review.message : `${review.message || "Waiting"} (${Math.round(review.progress * 100)}%). This page opens the review when it finishes.`}{" "}
+          <Link to={`/projects/${review.project_id}`}>Go back to the project</Link>
         </AlertDescription>
       </Alert>
     )

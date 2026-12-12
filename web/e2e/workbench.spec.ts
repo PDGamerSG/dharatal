@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { readdirSync, writeFileSync } from "node:fs"
+import { readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 import { expect, test, type Page } from "@playwright/test"
@@ -245,6 +245,73 @@ test("the board moves observations across projects from review to a decision", a
   await referred.getByRole("link", { name: title, exact: true }).click()
   await expect(page).toHaveURL(/\/reviews\/[a-f0-9]+\?o=/)
   await expect(page.getByRole("heading", { name: title })).toBeVisible()
+})
+
+test("pages redirect, name the tab and lead back from a missing address", async ({ page }) => {
+  await page.goto("/projects")
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveTitle("Projects · Dharatal")
+  await page.goto("/rule-pack")
+  await expect(page).toHaveURL(/\/rules$/)
+  await expect(page).toHaveTitle("Rule pack · Dharatal")
+
+  // Inside a review the Projects menu entry stays lit, and the tab names the submission.
+  await page.goto(`/reviews/${r1}`)
+  await expect(page).toHaveTitle(/^R1 · Demo: .+ · Dharatal$/)
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Projects" })).toHaveClass(/(^| )text-foreground( |$)/)
+
+  // A new page opens at the top, even from the foot of a long one.
+  await page.goto("/board")
+  const last = page.getByRole("region", { name: "To review", exact: true }).getByRole("listitem").last().getByRole("link")
+  await last.scrollIntoViewIfNeeded()
+  expect(await page.evaluate<number>("window.scrollY")).toBeGreaterThan(200)
+  await last.click()
+  await expect(page).toHaveURL(/\/reviews\/[a-f0-9]+\?o=/)
+  await expect(page.getByRole("tab", { name: "Observations" })).toBeVisible()
+  await expect.poll(() => page.evaluate<number>("window.scrollY")).toBe(0)
+
+  for (const [address, title] of [
+    ["/reviews/nonexistent", "Review not found · Dharatal"],
+    ["/projects/nonexistent", "Project not found · Dharatal"],
+    ["/no/such/page", "Page not found · Dharatal"],
+  ]) {
+    await page.goto(address)
+    await expect(page).toHaveTitle(title)
+    await page.getByRole("main").getByRole("link", { name: "Go to the project list" }).click()
+    await expect(page).toHaveURL(/\/$/)
+  }
+
+  const miss = await page.request.get("/api/no-such-call")
+  expect(miss.status()).toBe(404)
+  expect(await miss.json()).toEqual({ detail: "Not found" })
+})
+
+test("a deleted project is not reached again with the back button", async ({ page }) => {
+  const project = await (await page.request.post("/api/projects", { data: { name: "E2E project to delete" } })).json()
+  await page.goto("/")
+  await page.getByRole("link", { name: "E2E project to delete" }).click()
+  await expect(page).toHaveURL(new RegExp(`/projects/${project.id}$`))
+  await page.getByRole("button", { name: "Delete project" }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete project" }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole("link", { name: "E2E project to delete" })).toHaveCount(0)
+  await page.goBack()
+  await expect(page).not.toHaveURL(new RegExp(`/projects/${project.id}`))
+})
+
+test("a review opened while it runs shows its result when it finishes", async ({ page }) => {
+  const project = await (await page.request.post("/api/projects", { data: { name: "E2E running review", nh_number: "753B" } })).json()
+  const folder = join(import.meta.dirname, ".work", "upload")
+  const form = new FormData()
+  for (const name of readdirSync(folder).filter((f) => /\.(pdf|xlsx|kml|json)$/.test(f))) {
+    form.append("files", new File([readFileSync(join(folder, name))], name))
+  }
+  const upload = await page.request.post(`/api/projects/${project.id}/reviews`, { multipart: form })
+  expect(upload.ok()).toBeTruthy()
+  const review = await upload.json()
+  await page.goto(`/reviews/${review.id}`)
+  await expect(page.getByText(/\d+ observations:/)).toBeVisible({ timeout: 60_000 })
+  await page.request.delete(`/api/projects/${project.id}`)
 })
 
 test.describe("with the Neo4j review graph", () => {

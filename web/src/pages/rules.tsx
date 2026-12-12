@@ -12,11 +12,13 @@ import {
 } from "@/components/ui/table"
 import { AgreementNote } from "@/components/officer-feedback"
 import { useLoad } from "@/hooks/use-load"
+import { useTitle } from "@/hooks/use-title"
 import { api } from "@/lib/api"
 import { titleCase } from "@/lib/format"
 
 /** The rule pack as data: every threshold, its clause, and whether the clause was cross-checked. */
 export function RulesPage() {
+  useTitle("Rule pack")
   const { data, error, loading } = useLoad(api.rules, "rules")
   const { data: feedback } = useLoad(api.feedback, "feedback")
   const agreement = new Map(
