@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useLoad } from "@/hooks/use-load"
+import { useTitle } from "@/hooks/use-title"
 import { api } from "@/lib/api"
 import { CATEGORY_LABEL, chainage, crore, when } from "@/lib/format"
 
@@ -38,6 +39,7 @@ function None({ children }: { children: React.ReactNode }) {
 }
 
 export function InsightsPage() {
+  useTitle("Insights")
   const status = useLoad(api.graphStatus, "graph-status")
   const graphOn = status.data?.connected ?? false
   const insights = useLoad(() => (graphOn ? api.insights() : Promise.resolve(null)), `insights:${graphOn}`)

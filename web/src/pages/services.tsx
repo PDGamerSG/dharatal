@@ -14,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { useLoad } from "@/hooks/use-load"
+import { useTitle } from "@/hooks/use-title"
 import { api, type Services } from "@/lib/api"
 
 type Probe = { ok: boolean; ms: number; detail: string } | undefined
@@ -91,6 +92,7 @@ function rows(s: Services) {
 }
 
 export function ServicesPage() {
+  useTitle("Services")
   const [probe, setProbe] = useState(false)
   const { data, error, reload } = useLoad(
     () => api.services(probe),

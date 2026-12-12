@@ -6,12 +6,13 @@ import { ArrowRightIcon, FolderOpenIcon } from "lucide-react"
 import { SeverityDot } from "@/components/marks"
 import { NewProjectDialog } from "@/components/project-form"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useLoad } from "@/hooks/use-load"
+import { useTitle } from "@/hooks/use-title"
 import { api, type Project, type ReviewRow } from "@/lib/api"
 import { count, crore, SEVERITIES, SEVERITY_LABEL, when } from "@/lib/format"
 
@@ -86,15 +87,16 @@ function Portfolio() {
         )}
         .
       </p>
-      <Button variant="outline" size="sm" className="sm:ml-auto" nativeButton={false} render={<Link to="/board" />}>
+      <Link to="/board" className={buttonVariants({ variant: "outline", size: "sm", className: "sm:ml-auto" })}>
         Open the board
         <ArrowRightIcon data-icon="inline-end" />
-      </Button>
+      </Link>
     </section>
   )
 }
 
 export function ProjectsPage() {
+  useTitle("Projects")
   const { data, error, loading } = useLoad(api.projects, "projects")
 
   return (

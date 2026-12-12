@@ -757,8 +757,13 @@ if os.path.isdir(WEB_DIR):
     app.mount("/assets", StaticFiles(directory=os.path.join(WEB_DIR, "assets")), name="assets")
 
     @app.get("/{path:path}")
-    def spa(path: str) -> FileResponse:
+    def spa(path: str) -> Response:
+        # An unknown API address is an error, not the workbench page: a client expecting JSON would get HTML.
+        if path == "api" or path.startswith("api/"):
+            return JSONResponse({"detail": "Not found"}, status_code=404)
         target = os.path.normpath(os.path.join(WEB_DIR, path))
         if path and target.startswith(os.path.abspath(WEB_DIR)) and os.path.isfile(target):
             return FileResponse(target)
-        return FileResponse(os.path.join(WEB_DIR, "index.html"))
+        # Every other address is a page of the workbench; the browser router draws it. The page is not cached,
+        # so after a deploy the browser asks for the new bundle instead of an old one that is gone.
+        return FileResponse(os.path.join(WEB_DIR, "index.html"), headers={"Cache-Control": "no-cache"})
