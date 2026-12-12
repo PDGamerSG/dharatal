@@ -113,6 +113,17 @@ def build_design(seed: int = 7) -> dict[str, Any]:
     tcs_types = ["TCS-1", "TCS-2", "TCS-3", "TCS-1", "TCS-4", "TCS-2", "TCS-5", "TCS-1", "TCS-3"]
     tcs = [{"from": a, "to": b, "type": tcs_types[i % len(tcs_types)]} for i, (a, b) in enumerate(zip(bounds, bounds[1:]))]
 
+    formation = {"TCS-1": 32, "TCS-2": 36, "TCS-3": 45, "TCS-4": 42, "TCS-5": 38}
+    row_m = 60
+    right_of_way, land = [], []
+    for i, t in enumerate(tcs):
+        t["formation"] = formation[t["type"]]
+        stretch = {"from": t["from"], "to": t["to"], "village": f"Village {i + 1}", "district": f"District {1 + i // 5}"}
+        existing_width = 24 + 2 * (i % 3)
+        right_of_way.append({**stretch, "existing": existing_width, "proposed": row_m})
+        additional = row_m - existing_width
+        land.append({**stretch, "additional": additional, "area": (t["to"] - t["from"]) * additional / 10000})
+
     curves = []
     ch = 700
     n = 1
@@ -152,7 +163,9 @@ def build_design(seed: int = 7) -> dict[str, Any]:
         "lanes": 4,
         "design_speed": 100,
         "carriageway_m": 7.0,
-        "row_m": 60,
+        "row_m": row_m,
+        "right_of_way": right_of_way,
+        "land": land,
         "msa": 30,
         "cbr": 8,
         "design_life": 20,

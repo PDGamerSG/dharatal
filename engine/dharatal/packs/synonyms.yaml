@@ -9,9 +9,9 @@ roles:
   - role: sl
     any: ['^s(l|r)?\.?\s*no\.?$', '^sl\.?$', '^sr\.?$', '^item\s*no', '^s\.?\s*n\.?$', '^#$', '^curve\s*no', '^hip\s*no', '^index$']
   - role: ch_from
-    any: ['^from\b', '(chainage|km|location|station)[\s\S]*\bfrom\b', '\bfrom\s*\(?km', 'start(ing)?\s+(chainage|station)', 'chainage\s+start']
+    any: ['^from\b', '^(design|existing|proposed)\s+(ch\.?\s+)?from\b', '(chainage|km|location|station)[\s\S]*\bfrom\b', '\bfrom\s*\(?km', 'start(ing)?\s+(chainage|station)', 'chainage\s+start']
   - role: ch_to
-    any: ['^to\b', '(chainage|km|location|station)[\s\S]*\bto\b', '\bto\s*\(?km', 'end(ing)?\s+(chainage|station)', 'chainage\s+end']
+    any: ['^to\b', '^(design|existing|proposed)\s+(ch\.?\s+)?to\b', '(chainage|km|location|station)[\s\S]*\bto\b', '\bto\s*\(?km', 'end(ing)?\s+(chainage|station)', 'chainage\s+end']
   - role: chainage
     any: ['chainage', 'location\s*\(?km', 'location\s+at\s+km', '^km\.?$', 'centre\s+ch', 'pvi\s+station', '^station$']
   - role: lat
@@ -40,6 +40,22 @@ roles:
     any: ['type\s+of\s+(junction|intersection)', 'junction\s+type', 'intersection']
   - role: cross_road
     any: ['cross\s*road', 'category\s+of\s+(cross\s+)?road', 'intersecting\s+road', 'leads\s+to']
+  - role: land_area_ha
+    any: ['\b(area|land|la|acquisition)\b.*\b(ha|hectares?|hect)\b', '\b(ha|hectares?)\b.*\barea\b']
+  - role: additional_width_m
+    any: ['\b(additional|addl\.?|extra)\s+((land|row)\s+)?width\b', '\b(additional|addl\.?|extra)\s+(row|right[\s-]+of[\s-]+way)\b', 'width\s+of\s+(additional\s+)?land', '\badditional\s+land\s*\(\s*m\s*\)']
+  - role: existing_row_m
+    any: ['\berow\b', '\b(existing|available|exg|extg)\b.*\b(r\.?o\.?w|right[\s-]+of[\s-]+way)\b', '\b(row|right[\s-]+of[\s-]+way)\b.*\bexisting\b']
+  - role: proposed_row_m
+    any: ['\bprow\b', '\b(proposed|required|prop|design)\b.*\b(r\.?o\.?w|right[\s-]+of[\s-]+way)\b', '\b(row|right[\s-]+of[\s-]+way)\b.*\b(proposed|required)\b']
+  - role: village
+    any: ['\bvillage\b']
+  - role: district
+    any: ['\bdistrict\b']
+  - role: formation_width_m
+    any: ['\b(total|overall|formation)\s+(formation\s+)?width\b', 'width\s+of\s+(the\s+)?formation']
+  - role: modified_provision
+    any: ['modified\s+provision']
   - role: tcs_type
     any: ['\btcs\b', 'cross[\s-]*section\s+type', 'typical\s+cross']
   - role: lane_config

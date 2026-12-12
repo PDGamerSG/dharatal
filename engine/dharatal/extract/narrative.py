@@ -13,6 +13,13 @@ from .lexicon import lexicon, load_pack
 from .tables import FACILITY_WORDS
 
 
+_TCS_WIDTH = re.compile(
+    r"\b(TCS[\s-]*\d+[A-Za-z]?)\b[\s:,(–-]*(?:has\s+(?:a\s+)?)?"
+    r"(?:total|overall|formation)\s+(?:formation\s+)?width\s*(?:is|of|[:=-])?\s*(\d+(?:\.\d+)?)\s*m\b",
+    re.I,
+)
+
+
 @lru_cache(maxsize=1)
 def _pack() -> dict[str, Any]:
     pack = load_pack("parameters.yaml")
@@ -118,6 +125,16 @@ def records_from_text(doc: Document) -> list[Record]:
                             sources={"_row": src, "value": src},
                         )
                     )
+
+        for m in _TCS_WIDTH.finditer(flat):
+            n += 1
+            src = source(m)
+            records.append(Record(
+                id=f"{doc.id}:p{page.number}:tcs{n}", kind="tcs_width",
+                doc_id=doc.id, doc_name=doc.name, doc_kind=doc.kind,
+                attrs={"tcs_type": m.group(1), "formation_width_m": float(m.group(2))},
+                sources={"_row": src, "formation_width_m": src},
+            ))
 
         for m in pack["_count"].finditer(flat):
             label = m.group(2)

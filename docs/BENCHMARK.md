@@ -14,18 +14,18 @@ reviews both, and scores the result. See `engine/dharatal/synth` for the generat
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 132 |
-| Detected | 132 |
+| Seeded errors | 144 |
+| Detected | 144 |
 | Recall | 100.0% |
-| Detected with evidence in the document that holds the error | 132 |
+| Detected with evidence in the document that holds the error | 144 |
 | Observations raised on the clean packages (false alarms) | 0 |
 
 | Seed | Files | Records | Items examined | Seeded | Detected | Observations | Review time (s) |
 |---|---|---|---|---|---|---|---|
-| 7 | 8 | 374 | 1413 | 33 | 33 | 44 | 0.52 |
-| 11 | 8 | 365 | 1379 | 33 | 33 | 44 | 0.47 |
-| 23 | 8 | 352 | 1304 | 33 | 33 | 44 | 0.48 |
-| 42 | 8 | 359 | 1350 | 33 | 33 | 44 | 0.47 |
+| 7 | 8 | 392 | 1476 | 36 | 36 | 48 | 0.54 |
+| 11 | 8 | 383 | 1442 | 36 | 36 | 48 | 0.57 |
+| 23 | 8 | 370 | 1367 | 36 | 36 | 48 | 0.67 |
+| 42 | 8 | 377 | 1410 | 36 | 36 | 48 | 0.61 |
 
 An error usually raises more than one observation. A bridge whose length is wrong in Schedule B is reported
 by the span arithmetic check and again by the comparison with the Main Report and the estimate.
@@ -68,3 +68,6 @@ These further observations are true findings, counted above under Observations.
 | S31 | BOQ describes GSB as 150 mm against 200 mm in the pavement design | cost_estimate | QT-01 | Yes | BOQ describes Granular Sub-Base (GSB) as 150 mm; the pavement design gives 200 mm. |
 | S32 | DBM quantity 15% short of the area the BC covers | cost_estimate | QT-02 | Yes | BC and DBM quantities imply different pavement areas: 1,026,150 sqm and 872,221 sqm. |
 | S33 | Prime coat area 40% short of the base it seals | cost_estimate | QT-03 | Yes | Prime coat of 615,686 sqm against 1,026,144 sqm of WMM it seals. |
+| S37 | Proposed ROW of 40 m cannot fit the 45 m formation | schedule_a | LA-01 | Yes | Proposed ROW of 40 m cannot fit the 45 m formation at 14+210 |
+| S38 | A stretch is missing from the ROW schedule | schedule_a | LA-02 | Yes | 3,880 m gap in ROW coverage from 39+790 to 43+670 |
+| S39 | Acquisition area overstated by 50% on one stretch | schedule_a | LA-03 | Yes | Land area from 9+600 to 14+210 is 23.5110 ha against 15.6740 ha calculated |

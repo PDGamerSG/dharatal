@@ -31,6 +31,7 @@ def test_every_document_is_recognised(clean):
 
 def test_every_seeded_error_is_found(seeded):
     truth, result = seeded
+    assert {"S37", "S38", "S39"} <= {error["id"] for error in truth}
     s = score(truth, result["observations"])
     missed = [r["id"] for r in s["rows"] if not r["detected"]]
     assert missed == []

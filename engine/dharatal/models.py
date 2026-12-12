@@ -103,7 +103,7 @@ class Record:
     """One extracted item: a structure, a road segment, a BOQ line, a parameter..."""
 
     id: str
-    kind: str                        # structure | segment | junction | facility | boq | curve | gradient | layer | count | abstract | param
+    kind: str                        # structure | segment | row | tcs_width | deviation | junction | facility | boq | curve | gradient | layer | count | abstract | param
     doc_id: str
     doc_name: str
     doc_kind: str

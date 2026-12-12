@@ -70,8 +70,9 @@ It does not approve or reject a DPR.
 3. **Extract.** Table headers are mapped to roles (chainage, span, radius, quantity, rate, amount) through an
    editable vocabulary. Each table becomes typed records. Each value keeps its source: file, page, table, row, cell.
    Stated parameters (length, lanes, design speed, crust thickness) are read from the narrative by pattern.
-4. **Check.** Deterministic checks run on the records. Rules for code limits live in a YAML rule pack, each with its
-   clause and a status that says whether the clause was cross-checked.
+4. **Check.** The 55 checks include comparing the proposed formation with the right of way, finding gaps and
+   overlaps in the land schedule, recomputing acquisition areas and checking the four-lane ROW minimum.
+   Each code requirement identifies its clause and verification status.
 5. **Locate.** The alignment is projected to metres. Each map feature that crosses it gets a chainage. Each crossing
    is matched to the structures in the DPR within a tolerance.
 6. **Report.** Observations get stable identifiers, so a later submission can be compared with an earlier one.
@@ -118,8 +119,8 @@ system runs fully without any of it, on an air-gapped machine.
 document-comparison tools. The coverage statement makes the limits of the automated review visible. Stable
 observation identifiers make resubmission review a diff.
 
-**Feasibility.** A working prototype is in this repository. On synthetic DPR packages with 132 seeded errors it
-detects all 132 and raises nothing on the clean packages; a review takes under a second
+**Feasibility.** A working prototype is in this repository. Across four synthetic DPR packages with 36 seeded errors each,
+it detects all 144 and raises nothing on the clean packages. Each review takes under a second
 ([BENCHMARK.md](BENCHMARK.md)). It also reviews the sample DPR that NHAI provided end to end: 14 files, about
 650 pages and 84 worksheets in about 90 seconds ([TECHNICAL.md](TECHNICAL.md), section 3). It needs no GPU, no
 licence fee and no internet connection.
