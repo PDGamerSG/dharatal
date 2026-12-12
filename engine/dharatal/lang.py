@@ -203,6 +203,7 @@ def translate_observation(observation: dict[str, Any], lang: str, cache: Cache |
     """Title, detail and action of one observation in ``lang``; a field that fails the guard stays in English."""
     fields: dict[str, str] = {}
     rejected: dict[str, str] = {}
+    rejected_text: dict[str, str] = {}
     for name in FIELDS:
         source = observation.get(name) or ""
         if name == "detail" and source == observation.get("title"):
@@ -211,6 +212,7 @@ def translate_observation(observation: dict[str, Any], lang: str, cache: Cache |
         fields[name] = out["text"]
         if not out["accepted"]:
             rejected[name] = out["reason"]
+            rejected_text[name] = out.get("rejected_text") or ""
     if "detail" not in fields:
         fields["detail"] = fields["title"]
     return {
@@ -220,6 +222,8 @@ def translate_observation(observation: dict[str, Any], lang: str, cache: Cache |
         "fields": fields,
         "accepted": not rejected,
         "rejected": rejected,
+        # What the service returned for a rejected field, for diagnosis. The workbench does not show it.
+        "rejected_text": rejected_text,
         "note": "Machine translation, checked for numbers. The English text governs.",
     }
 

@@ -50,6 +50,7 @@ def test_translation_is_cached_and_guarded(configured):
     assert out["fields"]["title"].startswith("हिन्दी:")
     assert out["fields"]["detail"] == out["fields"]["title"]
     assert out["fields"]["action"] == obs["action"] and "action" in out["rejected"]
+    assert out["rejected_text"]["action"].startswith("हिन्दी:")
     assert not out["accepted"]
     first = configured.calls.count("translate")
     lang.translate_observation(obs, "hi-IN", cache)
