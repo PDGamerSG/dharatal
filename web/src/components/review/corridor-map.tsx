@@ -335,9 +335,11 @@ export function CorridorMap({ result, focus }: Props) {
                           <div className="text-xs text-muted-foreground">{titleCase(AREA_LABEL[c.kind])}</div>
                         </TableCell>
                         <TableCell className="whitespace-normal">
-                          {c.chainage_from !== null && c.chainage_to !== null
-                            ? `${chainage(c.chainage_from)} to ${chainage(c.chainage_to)}`
-                            : "–"}
+                          {c.chainage_from === null || c.chainage_to === null
+                            ? "–"
+                            : c.length_m > 0
+                              ? `${chainage(c.chainage_from)} to ${chainage(c.chainage_to)}`
+                              : `Nearest at ${chainage(c.chainage_from)}`}
                           {c.distance_m > 0 && <div className="text-xs text-muted-foreground">{Math.round(c.distance_m)} m away</div>}
                         </TableCell>
                         <TableCell className="text-right tabular-nums">

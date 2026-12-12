@@ -69,7 +69,7 @@ test("the corridor map shows forest, sanctuary and water the DPR does not addres
   const table = page.getByTestId("clearances")
   await expect(table.getByRole("row")).toHaveCount(4)
   await expect(table.getByRole("row", { name: /Synthetic reserve forest/ })).toContainText("Not addressed")
-  await expect(table.getByRole("row", { name: /Synthetic wildlife sanctuary/ })).toContainText("m away")
+  await expect(table.getByRole("row", { name: /Synthetic wildlife sanctuary/ })).toContainText(/Nearest at 40\+200.*m away/)
   await expect(page.locator("svg path title", { hasText: "Synthetic irrigation tank (water body)" })).toHaveCount(1)
 })
 
