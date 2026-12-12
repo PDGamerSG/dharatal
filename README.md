@@ -22,6 +22,7 @@ Every finding is an observation with its evidence (document, page, table, row, v
 | **Review** | 51 checks over every row of every table: arithmetic, the estimate's formulas, the pavement quantity take-off, agreement between volumes, the IRC and MoRTH rule pack, completeness, and the crossings of the alignment on the ground. Each finding cites the page, table, row or cell, and the workbench opens the page with the row outlined. Scanned pages are read by Sarvam Vision. |
 | **Weight** | A crossing with no structure is priced at the DPR's own rates: what it would cost as a change of scope. |
 | **Decide** | Accept, reject (with a remark) or refer each finding, typed or dictated. The decision log is hash-chained, so a later edit shows. |
+| **Board** | Every observation in the latest submission of each project on one board: to review, referred, accepted, rejected. The most severe come first, with the cost of a missing structure on its card. Move a card to record the decision (a rejection asks for the remark); open it to see the evidence. |
 | **Resubmission** | Resolved, still open and new findings; the consultant's replies read back from the returned register, and every "complied" that the checks still find. |
 | **Issue** | Observation register (Excel), letter to the consultant, note for approval and site verification sheet (Word), each optionally bilingual. |
 | **Languages** | Every finding in Hindi or nine other Indian languages, read aloud, with numbers guarded (Sarvam AI). |

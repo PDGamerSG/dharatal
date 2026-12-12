@@ -392,6 +392,51 @@ def demo() -> dict[str, Any]:
     return store.project(p["id"])
 
 
+@app.get("/api/board")
+def board() -> dict[str, Any]:
+    """Every observation of each project's latest finished review, with the officer's decision, for triage
+    across projects. Evidence and requirement text stay in the review; a card links to it."""
+    projects: list[dict[str, Any]] = []
+    cards: list[dict[str, Any]] = []
+    for p in store.projects():
+        done = [r for r in p["reviews"] if r["status"] == "done"]
+        if not done:
+            continue
+        latest = store.review(done[-1]["id"])
+        if latest is None or "result" not in latest:
+            continue
+        projects.append({
+            "id": p["id"],
+            "name": p["name"],
+            "consultant": p["particulars"].get("consultant"),
+            "nh_number": p["particulars"].get("nh_number"),
+            "review_id": latest["id"],
+            "revision": latest["revision"],
+            "label": latest["label"],
+        })
+        for o in latest["result"]["observations"]:
+            cost = o.get("cost") or {}
+            reply = o.get("reply") or {}
+            cards.append({
+                "id": o["id"],
+                "project_id": p["id"],
+                "review_id": latest["id"],
+                "check_id": o["check_id"],
+                "category": o["category"],
+                "severity": o["severity"],
+                "title": o["title"],
+                "chainage": o.get("chainage"),
+                "status": o.get("status", "pending_review"),
+                "remark": o.get("remark", ""),
+                "officer": o.get("officer", ""),
+                "decided_at": o.get("decided_at"),
+                "cost_low": cost.get("low"),
+                "cost_high": cost.get("high"),
+                "reply_position": reply.get("position"),
+            })
+    return {"projects": projects, "cards": cards}
+
+
 @app.get("/api/reviews/{rid}")
 def review(rid: str) -> dict[str, Any]:
     return _review_or_404(rid)
