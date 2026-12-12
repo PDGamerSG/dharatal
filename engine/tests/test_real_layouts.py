@@ -146,7 +146,7 @@ def test_map_request_holds_a_coarse_box_and_not_the_alignment():
     assert query_box(line) == (20.5, 77.4, 20.65, 77.55)
     query = overpass_query(line)
     assert "77.4567" not in query and "around" not in query
-    assert "around" in overpass_query(line, mode="corridor")
+    assert overpass_query(line, mode="corridor") == query
 
 
 def _estimate(path):

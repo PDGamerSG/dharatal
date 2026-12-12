@@ -3,8 +3,8 @@
   "name": "dharatal",
   "version": "0.1.0"
  },
- "generated_at": "2026-12-12T20:42:54Z",
- "duration_s": 0.7,
+ "generated_at": "2026-12-12T20:54:01Z",
+ "duration_s": 0.66,
  "project": {
   "nh_number": "753B",
   "nh_mentions": {
@@ -165,7 +165,7 @@
    "kind": "cost_estimate",
    "kind_label": "Cost Estimate / BOQ",
    "format": "xlsx",
-   "sha256": "9ae867dce05960c44e00d71f9a2247a5e33e59858c838cafed237f53170b0f16",
+   "sha256": "9edf6b2092df738cc6de0e4c4ad1dbc31f8335d1b4e41136b087cbd447bcd8ff",
    "pages": 3,
    "sheets": [
     "Abstract",
@@ -191,7 +191,7 @@
    "kind": "curve_report",
    "kind_label": "Alignment / Curve Report",
    "format": "xlsx",
-   "sha256": "98e62035ffc91063ac4a7660a94c9dcdd619a8868e3f6c20dbcef8b46dae7fb4",
+   "sha256": "77e70e48219c863742c36a744074eee5739f7b275dbb52932dbeaa7dc7a918ab",
    "pages": 2,
    "sheets": [
     "Horizontal Curves",
@@ -215,7 +215,7 @@
    "kind": "main_report",
    "kind_label": "Main Report",
    "format": "pdf",
-   "sha256": "c51f5811a8a5eae8c17901256bf1f80d307c2250d5a795168abe6c902943c04b",
+   "sha256": "574ed85cfce102264984bebe2521243536bf099379efca66dc10900bdb383eca",
    "pages": 4,
    "sheets": [],
    "tables": 6,
@@ -256,7 +256,7 @@
    "kind": "schedule_a",
    "kind_label": "Schedule A (Site of the Project)",
    "format": "pdf",
-   "sha256": "ce97cd97bfd4276839f76c047b3d01b9d21ce58fc6c53a26659804a9206a240b",
+   "sha256": "3f0cbd7536b7204e10d83c76e7b79d9c81100e8a4ef55e0dc96d9690e30fd9f4",
    "pages": 2,
    "sheets": [],
    "tables": 4,
@@ -288,7 +288,7 @@
    "kind": "schedule_b",
    "kind_label": "Schedule B (Development of the Project Highway)",
    "format": "pdf",
-   "sha256": "4c2c206257afa073e4cd27a8c967720cad226473f1b874db4e662ac7f77a922f",
+   "sha256": "ab8b709c32a1c332105b1cc04452d26574eef881007e4198bf7507af73f4396e",
    "pages": 3,
    "sheets": [],
    "tables": 8,
@@ -327,7 +327,7 @@
    "kind": "schedule_c",
    "kind_label": "Schedule C (Project Facilities)",
    "format": "pdf",
-   "sha256": "8c27d5de1b0e06d2ffa0ba67c3a1141c517b63791f465d1d3f0ea8d4273d66b9",
+   "sha256": "f24262d48cbd25b509f2e8dc2c0114b6e2378ede55f556c1256c5b1235ea5f08",
    "pages": 1,
    "sheets": [],
    "tables": 1,
@@ -354,7 +354,7 @@
    "kind": "schedule_d",
    "kind_label": "Schedule D (Specifications and Standards)",
    "format": "pdf",
-   "sha256": "99c8b2b37cbe5cb5eaf56684559e3fc3a10985720626ba535f2e9a42f57d6ed6",
+   "sha256": "2b60b64b4f2ffc86005f66aa5977c7db09e75eccc94dfc689942500c6447e3f8",
    "pages": 1,
    "sheets": [],
    "tables": 0,
@@ -395,24 +395,24 @@
    "layer": 4,
    "facility": 9
   },
-  "checks_run": 53,
+  "checks_run": 56,
   "checks_skipped": 2,
-  "items_examined": 1476,
+  "items_examined": 1479,
   "pdf_pages_ocr": 0,
   "ocr": null
  },
  "summary": {
-  "total": 48,
+  "total": 51,
   "by_severity": {
    "critical": 5,
-   "major": 33,
+   "major": 36,
    "minor": 8,
    "advisory": 2
   },
   "by_category": {
    "code": 7,
    "cross_document": 24,
-   "ground": 3,
+   "ground": 6,
    "arithmetic": 10,
    "completeness": 4
   },
@@ -869,6 +869,69 @@
    "subject": "Structure listed as a minor bridge is longer than 60 m",
    "chainage": 1550.0,
    "confidence": 0.95,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "3656626c6dbd",
+   "check_id": "GT-05",
+   "category": "ground",
+   "severity": "major",
+   "title": "No forest clearance reference for mapped forest from 2+100 to 2+500",
+   "detail": "The alignment crosses Synthetic reserve forest for 400 m from 2+100 to 2+500. The readable DPR text does not address forest land or diversion.",
+   "evidence": [
+    {
+     "label": "Entry on the alignment",
+     "value": "Synthetic reserve forest at 2+100 (21.53549, 73.81933)",
+     "doc_id": null,
+     "doc_name": null,
+     "doc_kind": null,
+     "page": null,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": null,
+     "caption": null,
+     "snippet": "OpenStreetMap lines and places with synthetic polygons, feature synthetic/forest. Position computed from Alignment.kml.",
+     "kind": "ground",
+     "lat": 21.535487,
+     "lon": 73.819332,
+     "url": "https://www.openstreetmap.org/?mlat=21.535487&mlon=73.819332#map=17/21.535487/73.819332"
+    },
+    {
+     "label": "DPR text searched",
+     "value": "No forest land or clearance reference in 16 readable pages and sheets",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 3,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": null,
+     "caption": null,
+     "snippet": "Environmental Impact Assessment and Social Assessment Environmental screening and a social impact assessment were carried out. 11 Land Acquisition Plan Additional land is required ",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "Forest (Conservation) Act, 1980",
+    "text": "Verify forest status, land proposed for diversion and the applicable Stage-I and Stage-II approvals.",
+    "basis": "ground",
+    "status": "to_verify",
+    "rule_id": null
+   },
+   "action": "Verify the boundary and land status on site. Document diversion area and the forest clearance plan.",
+   "subject": "Synthetic reserve forest",
+   "chainage": 2100.0,
+   "confidence": 0.65,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
@@ -2175,6 +2238,74 @@
    "cost": null
   },
   {
+   "id": "128dc0819e46",
+   "check_id": "GT-07",
+   "category": "ground",
+   "severity": "major",
+   "title": "No bridge or culvert for the water body crossing from 36+480 to 36+520",
+   "detail": "The alignment crosses Synthetic irrigation tank for 40 m from 36+480 to 36+520. No bridge or culvert is listed within 150 m of this stretch.",
+   "evidence": [
+    {
+     "label": "Entry on the alignment",
+     "value": "Synthetic irrigation tank at 36+480 (21.61541, 73.54856)",
+     "doc_id": null,
+     "doc_name": null,
+     "doc_kind": null,
+     "page": null,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": null,
+     "caption": null,
+     "snippet": "OpenStreetMap lines and places with synthetic polygons, feature synthetic/tank. Position computed from Alignment.kml.",
+     "kind": "ground",
+     "lat": 21.615412,
+     "lon": 73.548563,
+     "url": "https://www.openstreetmap.org/?mlat=21.615412&mlon=73.548563#map=17/21.615412/73.548563"
+    },
+    {
+     "label": "Nearest bridge or culvert at 37+400",
+     "value": "24 | 37+400 | Pipe Culvert | 1 x 1.2 m dia | 1.20 | 12.5",
+     "doc_id": "schedule_b",
+     "doc_name": "Schedule B (Development of the Project Highway).pdf",
+     "doc_kind": "schedule_b",
+     "page": 2,
+     "sheet": null,
+     "cell": null,
+     "table": 4,
+     "row": 24,
+     "bbox": [
+      56.7,
+      631.0,
+      538.6,
+      645.0
+     ],
+     "caption": "Table 5.3: Culverts to be constructed",
+     "snippet": "24 | 37+400 | Pipe Culvert | 1 x 1.2 m dia | 1.20 | 12.5",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "Agreement of the DPR with site conditions",
+    "text": "Check provision of drainage structures where the road crosses a water body.",
+    "basis": "ground",
+    "status": "n/a",
+    "rule_id": null
+   },
+   "action": "Verify the shoreline and water levels on site. Reconcile the crossing with Schedule B, drawings and estimate.",
+   "subject": "Synthetic irrigation tank",
+   "chainage": 36480.0,
+   "confidence": 0.65,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
    "id": "d88ce948b255",
    "check_id": "LA-02",
    "category": "completeness",
@@ -2242,6 +2373,69 @@
    "subject": "39+790 to 43+670",
    "chainage": 39790.0,
    "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "b004cc9f657b",
+   "check_id": "GT-06",
+   "category": "ground",
+   "severity": "major",
+   "title": "No wildlife clearance reference within 1 km of Synthetic wildlife sanctuary at 40+200",
+   "detail": "The alignment comes within 550 m of Synthetic wildlife sanctuary at 40+200. No wildlife clearance, NBWL or eco-sensitive zone reference was found in readable DPR text.",
+   "evidence": [
+    {
+     "label": "Closest point on the alignment",
+     "value": "Synthetic wildlife sanctuary at 40+200 (21.60900, 73.51431)",
+     "doc_id": null,
+     "doc_name": null,
+     "doc_kind": null,
+     "page": null,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": null,
+     "caption": null,
+     "snippet": "OpenStreetMap lines and places with synthetic polygons, feature synthetic/reserve. Position computed from Alignment.kml.",
+     "kind": "ground",
+     "lat": 21.609001,
+     "lon": 73.514314,
+     "url": "https://www.openstreetmap.org/?mlat=21.609001&mlon=73.514314#map=17/21.609001/73.514314"
+    },
+    {
+     "label": "DPR text searched",
+     "value": "No wildlife clearance or eco-sensitive zone reference in 16 readable pages and sheets",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 3,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": null,
+     "caption": null,
+     "snippet": "Environmental Impact Assessment and Social Assessment Environmental screening and a social impact assessment were carried out. 11 Land Acquisition Plan Additional land is required ",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "Wild Life (Protection) Act, 1972 and applicable eco-sensitive zone notification",
+    "text": "Check the notified boundary and whether wildlife clearance or National Board for Wildlife review applies.",
+    "basis": "ground",
+    "status": "to_verify",
+    "rule_id": null
+   },
+   "action": "Verify the protected area and notified zone boundaries. Record the applicable wildlife review and approvals.",
+   "subject": "Synthetic wildlife sanctuary",
+   "chainage": 40200.0,
+   "confidence": 0.65,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
@@ -4305,6 +4499,30 @@
    "category": "ground",
    "examined": 1,
    "flagged": 0,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "GT-05",
+   "title": "Forest crossings and diversion area are addressed in the DPR",
+   "category": "ground",
+   "examined": 1,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "GT-06",
+   "title": "The DPR addresses wildlife clearance near protected areas",
+   "category": "ground",
+   "examined": 1,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "GT-07",
+   "title": "Water body crossings over 30 m have a structure",
+   "category": "ground",
+   "examined": 1,
+   "flagged": 1,
    "skipped_reason": null
   }
  ],
@@ -7538,6 +7756,44 @@
    "matched": "Junction at 57+008"
   }
  ],
+ "clearances": [
+  {
+   "kind": "forest",
+   "name": "Synthetic reserve forest",
+   "feature_id": "synthetic/forest",
+   "chainage_from": 2100.0,
+   "chainage_to": 2500.0,
+   "length_m": 400.0,
+   "distance_m": 0.0,
+   "row_m": 60.0,
+   "corridor_area_ha": 2.4,
+   "mentioned_in_dpr": false
+  },
+  {
+   "kind": "water_body",
+   "name": "Synthetic irrigation tank",
+   "feature_id": "synthetic/tank",
+   "chainage_from": 36480.0,
+   "chainage_to": 36520.0,
+   "length_m": 40.0,
+   "distance_m": 0.0,
+   "row_m": 60.0,
+   "corridor_area_ha": 0.24,
+   "mentioned_in_dpr": false
+  },
+  {
+   "kind": "protected_area",
+   "name": "Synthetic wildlife sanctuary",
+   "feature_id": "synthetic/reserve",
+   "chainage_from": 40200.0,
+   "chainage_to": 40200.0,
+   "length_m": 0.0,
+   "distance_m": 550.0,
+   "row_m": 60.0,
+   "corridor_area_ha": 0.0,
+   "mentioned_in_dpr": false
+  }
+ ],
  "takeoff": [
   {
    "group": "Cost Estimate and BOQ.xlsx, sheet BOQ",
@@ -9208,10 +9464,99 @@
   ]
  },
  "ground": {
-  "source": "OpenStreetMap",
+  "source": "OpenStreetMap lines and places with synthetic polygons",
   "fetched_at": "2026-12-09",
   "attribution": "Map data \u00a9 OpenStreetMap contributors, available under the Open Database Licence (ODbL).",
-  "features": 114,
+  "features": 117,
+  "polygons": [
+   {
+    "id": "synthetic/forest",
+    "kind": "forest",
+    "subtype": "forest",
+    "name": "Synthetic reserve forest",
+    "coords": [
+     [
+      73.819537,
+      21.536822
+     ],
+     [
+      73.815708,
+      21.537332
+     ],
+     [
+      73.815296,
+      21.534661
+     ],
+     [
+      73.819126,
+      21.534151
+     ],
+     [
+      73.819537,
+      21.536822
+     ]
+    ],
+    "holes": []
+   },
+   {
+    "id": "synthetic/reserve",
+    "kind": "protected_area",
+    "subtype": "nature_reserve",
+    "name": "Synthetic wildlife sanctuary",
+    "coords": [
+     [
+      73.516936,
+      21.604697
+     ],
+     [
+      73.514411,
+      21.603367
+     ],
+     [
+      73.515603,
+      21.601411
+     ],
+     [
+      73.518127,
+      21.60274
+     ],
+     [
+      73.516936,
+      21.604697
+     ]
+    ],
+    "holes": []
+   },
+   {
+    "id": "synthetic/tank",
+    "kind": "water_body",
+    "subtype": "tank",
+    "name": "Synthetic irrigation tank",
+    "coords": [
+     [
+      73.548521,
+      21.616311
+     ],
+     [
+      73.548134,
+      21.616295
+     ],
+     [
+      73.548218,
+      21.614498
+     ],
+     [
+      73.548605,
+      21.614514
+     ],
+     [
+      73.548521,
+      21.616311
+     ]
+    ],
+    "holes": []
+   }
+  ],
   "lines": [
    {
     "kind": "road",

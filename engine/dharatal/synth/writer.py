@@ -15,7 +15,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 
 from ..chainage import format_chainage as km
 from ..geo.alignment import write_kml
-from .design import TYPE_NAMES, boq_total, span_text
+from .design import FOREST_END, FOREST_START, RESERVE_OFFSET, RESERVE_START, TYPE_NAMES, boq_total, span_text
 
 NOTICE = "Synthetic document for software testing. Not a real project."
 _styles = getSampleStyleSheet()
@@ -314,9 +314,21 @@ def write_main_report(v: dict[str, Any], path: str) -> None:
     )
     layer_text = ", ".join(f"{x['mm']} mm {x['layer']}" for x in v["layers"])
     pdf.p(f"The pavement composition is {layer_text}.")
+    environment = "Environmental screening and a social impact assessment were carried out."
+    if not v.get("omit_forest"):
+        area = (FOREST_END - FOREST_START) * v["row_m"] / 10_000
+        environment += (
+            f" The alignment crosses the Synthetic reserve forest from {km(FOREST_START)} to {km(FOREST_END)}."
+            f" Diversion of {area:.2f} ha of forest land requires Stage-I and Stage-II forest clearance."
+        )
+    if not v.get("omit_wildlife"):
+        environment += (
+            f" The Synthetic wildlife sanctuary is {RESERVE_OFFSET} m from the road at {km(RESERVE_START)}."
+            " Check the notified eco-sensitive zone and seek wildlife clearance where applicable."
+        )
     chapters = [
         ("8 Hydrology and Drainage Design", "Design discharge was computed for every cross-drainage structure."),
-        ("9 Environmental Impact Assessment and Social Assessment", "Environmental screening and a social impact assessment were carried out."),
+        ("9 Environmental Impact Assessment and Social Assessment", environment),
         ("10 Road Safety Audit", "A design-stage road safety audit was carried out and its recommendations are included."),
         ("11 Land Acquisition Plan", "Additional land is required at realignments and at the toll plaza."),
         ("12 Utility Relocation Plan", "Electric lines and water pipelines within the Right of Way will be relocated."),

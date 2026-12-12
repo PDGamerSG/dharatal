@@ -7,7 +7,7 @@ Dharatal (धरातल, "ground level") reads a DPR submission and tests ever
 
 1. **Against the DPR itself.** Do the schedules, the report, the drawings and the estimate agree? Is the arithmetic right?
 2. **Against the codes.** Do design values meet the IRC and MoRTH limits?
-3. **Against the ground.** Does the highway have a structure wherever its alignment crosses a river, a stream, a railway or a classified road?
+3. **Against the ground.** Does the highway have a structure wherever its alignment crosses a watercourse, a water body, a railway or a classified road? Does the DPR address forest crossings and nearby protected areas?
 
 The third test is what other DPR checkers do not do. A DPR can agree with itself in every volume and still be wrong: if a stream was missed, the schedule, the drawings and the estimate are all wrong together. Dharatal lays the submitted alignment over map data and finds the crossing that has no structure.
 
@@ -19,7 +19,7 @@ Every finding is an observation with its evidence (document, page, table, row, v
 
 | | |
 |---|---|
-| **Review** | 55 checks over every row of every table: arithmetic, the estimate's formulas, the pavement quantity take-off, agreement between volumes, land acquisition and right of way, the IRC and MoRTH rule pack, completeness, and the crossings of the alignment on the ground. Each finding cites the page, table, row or cell, and the workbench opens the page with the row outlined. Scanned pages are read by Sarvam Vision. |
+| **Review** | 58 checks over every row of every table: arithmetic, the estimate's formulas, the pavement quantity take-off, agreement between volumes, land acquisition and right of way, forest, protected areas and water bodies on the ground, the IRC and MoRTH rule pack, completeness, and the crossings of the alignment on the ground. Each finding cites the page, table, row or cell, and the workbench opens the page with the row outlined. Scanned pages are read by Sarvam Vision. |
 | **Weight** | A crossing with no structure is priced at the DPR's own rates: what it would cost as a change of scope. |
 | **Decide** | Accept, reject (with a remark) or refer each finding, typed or dictated. The decision log is hash-chained, so a later edit shows. |
 | **Board** | Every observation in the latest submission of each project on one board: to review, referred, accepted, rejected. The most severe come first, with the cost of a missing structure on its card. Move a card to record the decision (a rejection asks for the remark); open it to see the evidence. |
@@ -33,9 +33,9 @@ Every finding is an observation with its evidence (document, page, table, row, v
 
 | Measure | Value |
 |---|---|
-| Seeded errors (4 synthetic packages, 36 each) | 144 |
-| Detected | 144 |
-| Detected with evidence in the document that holds the error | 144 |
+| Seeded errors (4 synthetic packages, 39 each) | 156 |
+| Detected | 156 |
+| Detected with evidence in the document that holds the error | 156 |
 | Observations raised on the 4 clean packages (false alarms) | 0 |
 | Review time per package (8 files, 370–392 records) | under 1 second |
 
@@ -55,7 +55,7 @@ uv venv --python 3.11
 uv pip install -e ".[dev]"
 ```
 
-Write a synthetic DPR with 36 seeded errors and review it:
+Write a synthetic DPR with 39 seeded errors and review it:
 
 ```bash
 .venv/bin/dharatal synth ../data/demo
@@ -84,7 +84,7 @@ cd ../engine && .venv/bin/dharatal serve
 
 Open http://127.0.0.1:8000 and choose **Load demo project**.
 
-The demo loads a synthetic DPR with 36 planted errors (R1) and a resubmission that corrects ten of them (R2).
+The demo loads a synthetic DPR with 39 planted errors (R1) and a resubmission that corrects ten of them (R2).
 
 | | |
 |---|---|
@@ -103,7 +103,7 @@ For work on the workbench, run `npm run dev` in `web/`. The dev server proxies `
 
 Put the files of the submission in one folder (PDF, XLSX, KML or KMZ; sub-folders are read) and run `dharatal review <folder>`, or upload them in the workbench. A zip of the files can be uploaded as it is.
 
-For the ground checks the engine needs the alignment (KML or KMZ in the submission) and a ground layer. The ground layer is a file, `ground_layer.json`, in the submission folder. To let the engine fetch it from an Overpass server of your choice, set `DHARATAL_OVERPASS_URL` and `DHARATAL_GROUND=online`. The request holds a coarse box around the corridor, not the alignment. Without a ground layer the ground checks are reported as not run.
+For the ground checks the engine needs the alignment (KML or KMZ in the submission) and a ground layer. The ground layer is a file, `ground_layer.json`, in the submission folder. To let the engine fetch it from an Overpass server of your choice, set `DHARATAL_OVERPASS_URL` and `DHARATAL_GROUND=online`. Only a coarse bounding box leaves the machine. Older layers containing only lines still work. The review reports which polygon checks it skipped and why.
 
 ## Indian languages
 
@@ -120,7 +120,7 @@ With Neo4j (`NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`), every review is al
 
 ## Data policy
 
-The sample DPR that NHAI provides for the hackathon must not be shared or published. **It is not in this repository**, and `.gitignore` keeps `data/` out. Everything here runs on synthetic documents written by `dharatal synth`. The demo corridor uses open map data (© OpenStreetMap contributors, ODbL) for the centre line of an existing road and the features near it.
+The sample DPR that NHAI provides for the hackathon must not be shared or published. **It is not in this repository**, and `.gitignore` keeps `data/` out. Everything here runs on synthetic documents written by `dharatal synth`. The demo corridor uses open map data (© OpenStreetMap contributors, ODbL) for the centre line of an existing road and the nearby lines and places. The forest, wildlife sanctuary and tank polygons are synthetic.
 
 ## Repository layout
 
@@ -130,7 +130,7 @@ engine/dharatal/
   extract/     tables to typed records with provenance; parameters from text
   frames.py    existing chainage and design chainage, and the conversion between them
   checks/      arithmetic, workbook formulas, quantity take-off, cross-document, code, completeness, ground
-  geo/         alignment geometry, ground features, crossings
+  geo/         alignment geometry, ground features, crossings and polygon spans
   packs/       editable YAML: header vocabulary, parameters, rule pack, completeness
   export/      observation register (XLSX), observation letter (DOCX)
   synth/       synthetic DPR generator with seeded errors

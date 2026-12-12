@@ -66,6 +66,34 @@ def test_ground_checks_report_what_they_tested(seeded):
     assert water["examined"] >= 5 and water["flagged"] == 2
 
 
+def test_clearances_in_the_demo(clean, seeded):
+    truth, result = seeded
+    assert len(truth) == 39 and len(result["checks"]) == 58
+    assert {e["id"] for e in truth} >= {"S34", "S35", "S36"}
+    assert clean["ground"]["polygons"] == result["ground"]["polygons"]
+    assert len(result["ground"]["polygons"]) == 3
+    assert all(p["name"].startswith("Synthetic") and p["coords"][0] == p["coords"][-1]
+               for p in result["ground"]["polygons"])
+    forest, water, reserve = result["clearances"]
+    assert (forest["chainage_from"], forest["chainage_to"], forest["corridor_area_ha"]) == (2100, 2500, 2.4)
+    assert water["length_m"] == 40 and reserve["distance_m"] == 550
+    assert all(c["mentioned_in_dpr"] for c in clean["clearances"])
+    assert not any(c["mentioned_in_dpr"] for c in result["clearances"])
+    for check in ("GT-05", "GT-06", "GT-07"):
+        run = next(r for r in result["checks"] if r["check_id"] == check)
+        assert run["examined"] == run["flagged"] == 1
+        obs = next(o for o in result["observations"] if o["check_id"] == check)
+        assert obs["severity"] == "major"
+        assert obs["evidence"][0]["url"].startswith("https://www.openstreetmap.org/")
+        assert obs["evidence"][1]["page"] and obs["evidence"][1]["snippet"]
+
+
+def test_clearance_errors_can_be_corrected_independently(tmp_path):
+    generate(str(tmp_path), skip={"S34", "S36"})
+    result = run_review(str(tmp_path))
+    assert [c["kind"] for c in result["clearances"] if not c["mentioned_in_dpr"]] == ["protected_area"]
+
+
 def test_ground_checks_are_skipped_without_alignment(tmp_path):
     generate(str(tmp_path), seeded=False)
     (tmp_path / "Alignment.kml").unlink()

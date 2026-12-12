@@ -44,7 +44,7 @@ and the path for further development.
             |
             v
  Review result (JSON): observations, coverage, checks run,
- entities, crossings, alignment, completeness matrix
+ entities, crossings, clearances, alignment, ground, completeness matrix
             |
    +--------+---------+----------------+
    v                  v                v
@@ -77,6 +77,8 @@ failure in either never stops a review.
 | `checks/*` | The checks. Each registers a run with the number of items it examined. |
 | `geo/alignment.py` | Reads KML and KMZ, stitches segments, projects to metres, locates a point at a chainage. Reads chainage labels placed along the line and fits the start chainage and the direction to them. |
 | `geo/ground.py` | Ground features, a grid index, segment intersection, crossings with chainage. Builds the request to a map server as a coarse box, so that the alignment stays on the machine. |
+| `geo/areas.py` | Shapely spatial index, chainage spans inside polygons, nearest approach and corridor area estimates. |
+| `checks/clearances.py` | Forest and wildlife disclosures, forest diversion area and structures at water bodies. |
 | `pipeline.py` | Runs the stages and assembles the result. |
 | `store.py` | Projects, reviews by revision, officer decisions and the decision log (SQLite). |
 | `api/app.py` | HTTP API, page images, exports, the static workbench. |
@@ -122,8 +124,8 @@ identifier, which is what makes revision comparison and carried-over decisions w
 
 ## 2. Validation logic
 
-The 55 checks cover arithmetic (8), workbooks (5), quantity take-off (4), cross-document comparisons (6),
-land and right of way (4), code rules (19), completeness (5) and ground features (4). Each check reports
+The 58 checks cover arithmetic (8), workbooks (5), quantity take-off (4), cross-document comparisons (6),
+land and right of way (4), code rules (19), completeness (5) and ground features (7). Each check reports
 how many items it examined and how many it flagged.
 
 A check applies a rule to a table only where the table shows that the rule holds there. Three examples: the
@@ -275,14 +277,18 @@ lists as a deviation. The radius rules do not report a curve that the DPR has al
 ### Ground (the DPR against the site)
 
 1. The alignment is read from KML or KMZ and projected to a local metric plane.
-2. The ground layer is a file, `ground_layer.json`, with waterways, railways and roads as polylines. It can be
-   prepared from any source. The engine can also fetch it from an Overpass server when one is configured. The
+2. The ground layer is a file, `ground_layer.json`, with waterways, railways and roads as polylines,
+   place points and optional polygons for forest, protected areas and water bodies. Older files without
+   polygons still load and the three area checks report why they were skipped. The engine can also fetch it from an Overpass server when one is configured. The
    request holds a box around the alignment, rounded outward to a 0.05 degree grid (about 5 km). The alignment
    itself is not sent; features near the centre line are picked out after the answer arrives.
    When the alignment file carries chainage labels, the engine fits the start chainage and the direction of the
    line to them, so a crossing is reported at the chainage the DPR uses.
 3. Every ground polyline is intersected with the alignment. Each crossing gets a chainage.
-4. Each crossing is matched to the structures the DPR proposes:
+4. Each polygon is projected into the same plane. The engine clips individual alignment segments to its
+   interior, excludes holes and joins consecutive intervals. A road that leaves and re-enters a site has
+   separate stretches. A road that follows a boundary has no interior length.
+5. The engine compares the crossings with the structure lists and the readable text of the DPR.
 
 | Id | Crossing | Expected in the DPR | Tolerance |
 |---|---|---|---|
@@ -291,9 +297,37 @@ lists as a deviation. The radius rules do not report a curve that the DPR has al
 | GT-02 | Railway | ROB or RUB | 200 m |
 | GT-03 | Motorway, trunk, primary or secondary road | Junction, interchange, underpass or overpass | 150 m |
 | GT-04 | Whole alignment | Stated length within 0.5% of the alignment length | |
+| GT-05 | Mapped forest | Forest land, diversion or clearance discussion. Missing disclosure is major. A large difference between stated and estimated area is advisory. | Difference exceeds both 25% of the estimate and 0.01 ha |
+| GT-06 | Protected area | Wildlife clearance, National Board for Wildlife or eco-sensitive zone discussion. Missing disclosure is critical inside and major nearby. | Up to 1,000 m from the centre line |
+| GT-07 | Water body crossed for more than 30 m | Bridge or culvert in the lists used by GT-01. A missing structure is major. | 150 m from any part of the stretch, plus conversion uncertainty |
 
 Minor roads are listed as "not checked", not as passed. A crossing with no match raises an observation with
 the coordinates, the feature identifier and the nearest structure the DPR does list.
+
+#### Area coverage and evidence
+
+The ground layer stores each polygon as an exterior ring in `coords` and optional inner rings in `holes`,
+all in longitude, latitude order. The Overpass reader assembles closed ways and multipolygon relations.
+It recognises `landuse=forest` and `natural=wood`, `boundary=protected_area`, `boundary=national_park`
+and `leisure=nature_reserve`, and `natural=water` and `landuse=reservoir`. Filtering happens locally.
+A coarse box query can miss a large enclosing boundary whose members lie outside the box.
+
+Each check counts polygons of its kind, including those outside its threshold. The result includes simplified
+rings in `ground.polygons` and a `clearances` entry per relevant stretch. The entry reports the feature,
+entry and exit chainages in metres, length, distance, ROW width, estimated hectares and `mentioned_in_dpr`.
+For a nearby protected area both chainages mark the closest point and the length is zero. For water bodies
+the boolean records a matching structure. For forest and wildlife it records a topic match across readable
+pages and worksheets. It cannot establish that a particular site has approval.
+
+GT-05 estimates hectares as length inside in metres times ROW in metres divided by 10,000. It prefers the
+proposed width and assumes 60 m when the DPR gives no width. Overlapping forest stretches count once
+when comparing the first stated forest area with the corridor total. The relative tolerance is configurable
+as `forest_area_rel`. A narrow polygon, existing road land or a varying ROW can change the actual diversion area.
+
+Observations cite the entry or closest point, feature identifier and map link. Missing disclosures cite a
+page or sheet searched, preferring the environmental assessment. Area differences cite the printed area and
+the ROW when available. The 1 km distance is a screening threshold. Statutory references remain `to_verify`
+pending confirmation of the notified boundaries and applicable requirements.
 
 ### The optional language model
 
@@ -492,8 +526,10 @@ review. Machine clients read the API with `Authorization: Bearer <token>` for an
 
 `dharatal synth` writes a consistent DPR package from one design: Main Report, Schedules A to D, cost estimate
 with BOQ, curve report and alignment. The alignment follows the open-map centre line of NH-753B (57 km), so the
-ground checks run on real geometry with real rivers and roads. A second copy gets 36 known errors of 36 kinds,
-and an answer key. `dharatal benchmark` reviews both and scores:
+ground checks run on real geometry with real rivers and roads. The forest, sanctuary and tank polygons
+are synthetic. The clean report covers the forest diversion and wildlife review, and the schedules include
+a bridge across the tank. A second copy gets 39 known errors of 39 kinds and an answer key, including the
+omissions S34–S36 and the land errors S37–S39. `dharatal benchmark` reviews both and scores:
 
 - **Detected**: an observation of the expected check exists for the seeded error.
 - **Evidence located**: that observation cites the document that holds the error.
@@ -504,9 +540,9 @@ and an answer key. `dharatal benchmark` reviews both and scores:
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 144 |
-| Detected | 144 (100%) |
-| Evidence located | 144 |
+| Seeded errors | 156 |
+| Detected | 156 (100%) |
+| Evidence located | 156 |
 | False alarms on the clean packages | 0 |
 | Review time per package (8 files, 370–392 records, 1,367–1,476 items examined) | 0.54–0.67 s |
 
@@ -525,7 +561,7 @@ published, so this section gives figures about the run and nothing from the docu
 | Worksheets | 84 |
 | Tables found | about 690, of which about 200 are of a kind the checks use |
 | Records extracted | about 2,700 |
-| Checks run | 49 of the 51 available at calibration (before LA-01 to LA-04). Two code rules did not apply to this project. |
+| Checks run | 49 of the 51 available at calibration (before LA-01 to LA-04 and GT-05 to GT-07). Two code rules did not apply to this project. |
 | Quantity take-off | Main carriageway: the layer quantities agree with the pavement design to the square metre. Three low-severity leads on secondary abstracts (one minor, two advisory) |
 | Items examined | about 7,400 |
 | Chainage labels in the alignment file that fall on the line | all, with a residual under 10 m |
@@ -588,8 +624,8 @@ In order of value to a reviewing officer:
    comments, from several consultants. Extend the header vocabulary and measure precision from officer decisions.
 2. **OCR and layout models** for scanned volumes and stamped drawings.
 3. **Authoritative ground layers.** PM GatiShakti and BISAG-N layers, Survey of India, forest and protected-area
-   boundaries, utility corridors. New ground checks: forest and wildlife clearance stretches, built-up area and
-   service roads, existing right of way against Bhoomirashi land records.
+   boundaries, utility corridors. Further ground checks include service roads in built-up areas
+   and existing right of way against Bhoomirashi land records.
 4. **Rate checks.** BOQ rates against the Schedule of Rates and the MoRTH Standard Data Book.
 5. **Quantity checks from geometry.** Earthwork and pavement quantities recomputed from the alignment, the
    cross-sections and the crust.
@@ -611,7 +647,6 @@ See the [README](../README.md) for installation, the command line and the workbe
 | `DHARATAL_WEB_DIR` | The built workbench | `web/dist` |
 | `DHARATAL_GROUND` | `online` lets the engine fetch a ground layer | off |
 | `DHARATAL_OVERPASS_URL` | The Overpass server to fetch from | none |
-| `DHARATAL_GROUND_QUERY` | `box` sends a coarse box. `corridor` sends the simplified centre line, for a map server the Authority runs itself | `box` |
 | `DHARATAL_LARGE_PDF_MB` | A PDF above this size is read as text only | 60 |
 | `DHARATAL_LLM_URL`, `DHARATAL_LLM_KEY`, `DHARATAL_LLM_MODEL` | Optional wording model, OpenAI-compatible | none |
 | `DHARATAL_CORS` | Origins allowed to call the API | the local dev server |

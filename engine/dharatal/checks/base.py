@@ -27,6 +27,7 @@ DEFAULT_TOLERANCES = {
     "span_rel": 0.02,
     "ground_river_m": 150.0,    # a bridge must be this close to a river crossing
     "ground_stream_m": 100.0,
+    "forest_area_rel": 0.25,    # advisory difference from estimated corridor area
     "ground_rail_m": 200.0,
     "ground_road_m": 150.0,
     "length_rel": 0.005,        # alignment length against stated length
@@ -46,6 +47,7 @@ class ReviewContext:
     observations: list[Observation] = field(default_factory=list)
     runs: list[CheckRun] = field(default_factory=list)
     crossings: list[dict[str, Any]] = field(default_factory=list)
+    clearances: list[dict[str, Any]] = field(default_factory=list)
     entities: list[dict[str, Any]] = field(default_factory=list)
     chainages: ChainageMap = field(default_factory=ChainageMap)
 

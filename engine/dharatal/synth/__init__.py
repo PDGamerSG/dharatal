@@ -13,7 +13,7 @@ import json
 import os
 from typing import Any, Callable
 
-from .design import build_design
+from .design import FOREST_START, RESERVE_START, TANK_BRIDGE, build_boq, build_design
 from .writer import FILES, write_package
 
 ALL_VIEWS = list(FILES)
@@ -55,6 +55,18 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
 
 
     # ---- changes to the design itself (every document agrees, the ground does not) ----
+    if "S34" not in skip:
+        views["main_report"]["omit_forest"] = True
+        add("S34", ["GT-05"], "main_report", "Forest crossing omitted from the environmental assessment", FOREST_START)
+    if "S35" not in skip:
+        views["main_report"]["omit_wildlife"] = True
+        add("S35", ["GT-06"], "main_report", "No wildlife clearance discussion for a sanctuary within 1 km", RESERVE_START)
+    if "S36" not in skip:
+        for view in views.values():
+            view["structures"] = [s for s in view["structures"] if s["ch"] != TANK_BRIDGE]
+            view["boq"] = build_boq(view)
+        add("S36", ["GT-07"], "all", "Bridge across an irrigation tank omitted from every volume", TANK_BRIDGE)
+
     checkpoint()
     b, m, c, cr = views["schedule_b"], views["main_report"], views["cost_estimate"], views["curve_report"]
     rivers = [s for s in b["structures"] if s["type"] == "minor_bridge" and not s["name"]]
@@ -310,6 +322,8 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
 
 def generate(out_dir: str, seed: int = 7, seeded: bool = True, skip: set[str] | None = None) -> dict[str, Any]:
     design = build_design(seed)
+    # Map features are independent of the submission. Keep them out of the error snapshots.
+    layer = design.pop("layer")
     views = {k: copy.deepcopy(design) for k in ALL_VIEWS}
     truth = seed_errors(views, skip) if seeded else []
     write_package(views, out_dir)
@@ -323,7 +337,7 @@ def generate(out_dir: str, seed: int = 7, seeded: bool = True, skip: set[str] | 
     with open(os.path.join(out_dir, "project.json"), "w", encoding="utf-8") as fh:
         json.dump(project, fh, indent=2)
     with open(os.path.join(out_dir, "ground_layer.json"), "w", encoding="utf-8") as fh:
-        json.dump(design["layer"], fh, separators=(",", ":"))
+        json.dump(layer, fh, separators=(",", ":"))
     with open(os.path.join(out_dir, "truth.json"), "w", encoding="utf-8") as fh:
         json.dump({"seed": seed, "seeded": seeded, "errors": truth}, fh, indent=2)
     return {"project": project, "errors": truth, "out_dir": out_dir}

@@ -70,11 +70,15 @@ It does not approve or reject a DPR.
 3. **Extract.** Table headers are mapped to roles (chainage, span, radius, quantity, rate, amount) through an
    editable vocabulary. Each table becomes typed records. Each value keeps its source: file, page, table, row, cell.
    Stated parameters (length, lanes, design speed, crust thickness) are read from the narrative by pattern.
-4. **Check.** The 55 checks include comparing the proposed formation with the right of way, finding gaps and
-   overlaps in the land schedule, recomputing acquisition areas and checking the four-lane ROW minimum.
-   Each code requirement identifies its clause and verification status.
+4. **Check.** The engine runs 58 deterministic checks, seven of them against the ground. They include comparing the
+   proposed formation with the right of way, finding gaps and overlaps in the land schedule, recomputing acquisition
+   areas, and finding forest land, protected areas and water bodies the alignment crosses that the DPR does not
+   address. Rules for code limits live in a YAML rule pack, each with its clause and a status that says whether the
+   clause was cross-checked.
 5. **Locate.** The alignment is projected to metres. Each map feature that crosses it gets a chainage. Each crossing
-   is matched to the structures in the DPR within a tolerance.
+   is matched to the structures in the DPR within a tolerance. The engine estimates how much forest land the
+   corridor covers, checks for wildlife clearance discussion within 1 km of a protected area and looks for a
+   bridge or culvert wherever the road crosses more than 30 m of a water body.
 6. **Report.** Observations get stable identifiers, so a later submission can be compared with an earlier one.
 
 ### Where AI is used, and where it is not
@@ -94,7 +98,7 @@ system runs fully without any of it, on an air-gapped machine.
 |---|---|---|
 | Engine | Python 3.11, pdfplumber, openpyxl | Reads text-layer PDFs and workbooks with positions. No GPU. |
 | Rules | YAML packs, sandboxed expression evaluator | An engineer can read and edit a rule. A new circular is a data change. |
-| Geometry | Own projection, grid index and intersection code | No heavy GIS dependency. Runs offline on a cached ground layer. |
+| Geometry | Local metric projection, grid index and Shapely | Measures crossings, polygon spans and distances offline on a cached ground layer. |
 | Ground data | A plain file per project; optional fetch from an Overpass server | Any source can fill the file: open map data, Survey of India, GatiShakti layers. |
 | Service | FastAPI, SQLite | One process, one file. Moves to PostgreSQL without a change of design. |
 | Workbench | React, TypeScript, Tailwind, shadcn/ui | Served by the same process. |
@@ -119,8 +123,8 @@ system runs fully without any of it, on an air-gapped machine.
 document-comparison tools. The coverage statement makes the limits of the automated review visible. Stable
 observation identifiers make resubmission review a diff.
 
-**Feasibility.** A working prototype is in this repository. Across four synthetic DPR packages with 36 seeded errors each,
-it detects all 144 and raises nothing on the clean packages. Each review takes under a second
+**Feasibility.** A working prototype is in this repository. Across four synthetic DPR packages with 39 seeded errors each,
+it detects all 156 and raises nothing on the clean packages. Each review takes under a second
 ([BENCHMARK.md](BENCHMARK.md)). It also reviews the sample DPR that NHAI provided end to end: 14 files, about
 650 pages and 84 worksheets in about 90 seconds ([TECHNICAL.md](TECHNICAL.md), section 3). It needs no GPU, no
 licence fee and no internet connection.
