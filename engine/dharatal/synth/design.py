@@ -11,8 +11,33 @@ import random
 from typing import Any
 
 from ..geo.alignment import Alignment
-from ..geo.ground import GroundLayer, find_crossings
+from ..geo.ground import GroundLayer, GroundPolygon, find_crossings
 from .fixture import load_fixture
+
+# Straight stretches of the fixture, in design metres. These sites are invented.
+FOREST_START, FOREST_END = 2100, 2500
+TANK_BRIDGE = 36500
+RESERVE_START, RESERVE_OFFSET = 40200, 550
+
+
+def _synthetic_areas(line: Alignment) -> list[GroundPolygon]:
+    """Place rectangles by station and signed perpendicular offset from the road."""
+    def rectangle(start, end, low, high):
+        x, y = line.project(*line.point_at(start))
+        u, v = line.project(*line.point_at(end))
+        dx, dy = (u - x) / (end - start), (v - y) / (end - start)
+        corners = [(x, y, low), (u, v, low), (u, v, high), (x, y, high), (x, y, low)]
+        return [line.unproject(a - dy * offset, b + dx * offset) for a, b, offset in corners]
+
+    return [
+        GroundPolygon("synthetic/forest", "forest", "forest", "Synthetic reserve forest",
+                      coords=rectangle(FOREST_START, FOREST_END, -150, 150)),
+        GroundPolygon("synthetic/reserve", "protected_area", "nature_reserve", "Synthetic wildlife sanctuary",
+                      coords=rectangle(RESERVE_START, RESERVE_START + 300, RESERVE_OFFSET, 800)),
+        GroundPolygon("synthetic/tank", "water_body", "tank", "Synthetic irrigation tank",
+                      coords=rectangle(TANK_BRIDGE - 20, TANK_BRIDGE + 20, -100, 100)),
+    ]
+
 
 RIVER_SPANS = [(5, 30.0), (3, 30.0), (2, 25.0), (3, 18.0), (1, 30.0), (2, 20.0)]
 STREAM_OPTIONS = [
@@ -47,6 +72,8 @@ def build_design(seed: int = 7) -> dict[str, Any]:
     fix = load_fixture()
     alignment = Alignment(points=[tuple(p) for p in fix["alignment"]], name="alignment.kml")
     layer = GroundLayer.from_dict(fix["layer"])
+    layer.source = "OpenStreetMap lines and places with synthetic polygons"
+    layer.polygons = _synthetic_areas(alignment)
     crossings = find_crossings(alignment, layer, own_ref=fix["ref"])
     length = round(alignment.length_m)
 
@@ -83,7 +110,7 @@ def build_design(seed: int = 7) -> dict[str, Any]:
     taken = sorted(s["ch"] for s in structures)
     ch = 600
     while ch < length - 400:
-        if all(abs(ch - t) > 450 for t in taken):
+        if abs(ch - TANK_BRIDGE) > 200 and all(abs(ch - t) > 450 for t in taken):
             structures.append({"type": "pipe_culvert", "ch": ch, "n": rng.choice([1, 1, 2]), "span": 1.2, "width": 12.5, "name": ""})
             taken.append(ch)
         ch += rng.choice([1100, 1300, 1500, 1700])
@@ -107,6 +134,11 @@ def build_design(seed: int = 7) -> dict[str, Any]:
                  "ch": s["ch"], "ech": s["ch"] + rng.randrange(-40, 40, 5), "n": old_n,
                  "span": round(s["span"] * 0.6, 1), "width": 8.4, "condition": rng.choice(["Fair", "Poor", "Good"])}
             )
+
+    # A new bridge, with no existing structure in Schedule A.
+    structures.append({"type": "minor_bridge", "ch": TANK_BRIDGE, "n": 2, "span": 25.0,
+                       "length": 50.0, "width": 12.5, "name": "Synthetic irrigation tank"})
+    structures.sort(key=lambda s: s["ch"])
 
     cuts = sorted(rng.sample(range(3000, length - 3000, 10), 8))
     bounds = [0] + cuts + [length]
@@ -178,13 +210,13 @@ def build_design(seed: int = 7) -> dict[str, Any]:
         "facilities": facilities,
         "layers": layers,
         "alignment": fix["alignment"],
-        "layer": fix["layer"],
+        "layer": layer.to_dict(),
     }
-    design["boq"] = build_boq(design, rng)
+    design["boq"] = build_boq(design)
     return design
 
 
-def build_boq(d: dict[str, Any], rng: random.Random) -> list[dict[str, Any]]:
+def build_boq(d: dict[str, Any]) -> list[dict[str, Any]]:
     length = d["length_m"]
     area = length * 2 * 9.0                      # two carriageways with paved shoulders
     count = lambda t: sum(1 for s in d["structures"] if s["type"] == t)  # noqa: E731

@@ -79,6 +79,12 @@ def _all_structures(ctx: ReviewContext) -> tuple[list[Record], str]:
     return _placed(ctx, rows), label
 
 
+def reach_of(ctx: ReviewContext, base: float, rec: Record | None) -> float:
+    """Allow for the uncertainty of conversion from existing chainage."""
+    converted = rec is not None and not rec.attrs.get("_design_exact", True)
+    return base + (ctx.chainages.spread_m if converted else 0.0)
+
+
 def ground_checks(ctx: ReviewContext) -> None:
     lex = lexicon()
     water = ctx.start("GT-01", "Every watercourse the alignment crosses has a cross-drainage structure", "ground")
@@ -128,11 +134,6 @@ def ground_checks(ctx: ReviewContext) -> None:
     structures, list_label = _all_structures(ctx)
     junctions = _placed(ctx, [r for r in ctx.of_kind("junction") if r.get("chainage") is not None])
     tol = ctx.tolerances
-    spread = ctx.chainages.spread_m
-
-    def reach_of(base: float, rec: Record | None) -> float:
-        # A structure listed by existing chainage was converted: allow for the conversion.
-        return base + (spread if rec is not None and not rec.attrs.get("_design_exact", True) else 0.0)
 
     for c in crossings:
         c["status"] = "not_checked"
@@ -144,7 +145,7 @@ def ground_checks(ctx: ReviewContext) -> None:
             water.examined += 1
             reach = tol["ground_river_m"] if c["subtype"] == "river" else tol["ground_stream_m"]
             near, dist = _nearest(structures, c["chainage"], CD_FAMILIES)
-            if near is not None and dist <= reach_of(reach, near):
+            if near is not None and dist <= reach_of(ctx, reach, near):
                 c["status"] = "provided"
                 c["matched"] = f"{lex.label(near.get('type'))} at {km(D(near))}"
                 if c["subtype"] == "river" and near.get("type") == "pipe_culvert":
@@ -196,7 +197,7 @@ def ground_checks(ctx: ReviewContext) -> None:
         elif c["kind"] == "railway":
             rail.examined += 1
             near, dist = _nearest(structures, c["chainage"], {"rail"})
-            if near is not None and dist <= reach_of(tol["ground_rail_m"], near):
+            if near is not None and dist <= reach_of(ctx, tol["ground_rail_m"], near):
                 c["status"], c["matched"] = "provided", f"{lex.label(near.get('type'))} at {km(D(near))}"
                 continue
             c["status"] = "missing"
@@ -220,10 +221,10 @@ def ground_checks(ctx: ReviewContext) -> None:
             near_j = min(junctions, key=lambda r: abs(D(r) - c["chainage"]), default=None)
             dist_j = abs(D(near_j) - c["chainage"]) if near_j else float("inf")
             near_s, dist_s = _nearest(structures, c["chainage"], {"underpass", "overpass"})
-            if dist_j <= reach_of(tol["ground_road_m"], near_j):
+            if dist_j <= reach_of(ctx, tol["ground_road_m"], near_j):
                 c["status"], c["matched"] = "provided", f"Junction at {km(D(near_j))}"
                 continue
-            if near_s is not None and dist_s <= reach_of(tol["ground_road_m"], near_s):
+            if near_s is not None and dist_s <= reach_of(ctx, tol["ground_road_m"], near_s):
                 c["status"], c["matched"] = "provided", f"{lex.label(near_s.get('type'))} at {km(D(near_s))}"
                 continue
             c["status"] = "missing"

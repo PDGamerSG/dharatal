@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from typing import Any, Callable
 
 from . import __version__, costing, ocr
-from .checks import arithmetic, code, completeness, crossdoc, ground, land, quantity, workbook
+from .checks import arithmetic, clearances, code, completeness, crossdoc, ground, land, quantity, workbook
 from .checks.base import DEFAULT_TOLERANCES, ReviewContext
 from .extract.narrative import infer_context, records_from_text
 from .extract.tables import records_from_table
@@ -22,7 +22,7 @@ from .ingest import list_files, read_document
 from .ingest.classify import DOC_KINDS, classify
 from .models import SEVERITIES, Document, Record
 
-CHECK_GROUPS = [arithmetic.ALL, workbook.ALL, quantity.ALL, crossdoc.ALL, land.ALL, code.ALL, completeness.ALL, ground.ALL]
+CHECK_GROUPS = [arithmetic.ALL, workbook.ALL, quantity.ALL, crossdoc.ALL, land.ALL, code.ALL, completeness.ALL, ground.ALL, clearances.ALL]
 Progress = Callable[[str, float], None]
 
 
@@ -241,6 +241,7 @@ def run_review(
             if ctx.pos(r, "design") is not None
         ],
         "crossings": ctx.crossings,
+        "clearances": sorted(ctx.clearances, key=lambda c: c["chainage_from"]),
         "takeoff": quantity.summary(ctx),
         "alignment": alignment.to_dict() if alignment is not None else None,
         "ground": (
@@ -248,7 +249,8 @@ def run_review(
                 "source": layer.source,
                 "fetched_at": layer.fetched_at,
                 "attribution": layer.attribution,
-                "features": len(layer.features),
+                "features": len(layer.features) + len(layer.polygons),
+                "polygons": [p.for_map() for p in layer.polygons],
                 "lines": [
                     {"kind": f.kind, "subtype": f.subtype, "name": f.name or f.ref,
                      "coords": [[round(x, 5), round(y, 5)] for x, y in f.coords[:: max(1, len(f.coords) // 60)]]}

@@ -60,8 +60,8 @@ def write_site_sheet(result: dict[str, Any], project: dict[str, Any], path: str,
     doc.styles["Normal"].font.size = Pt(9)
     doc.add_heading("Site verification sheet", level=1)
     doc.add_paragraph(f"Project: {project['name']}. Review of {result['generated_at'][:10]}. {len(rows)} places to verify, in order of chainage.")
-    intro = ("Each place is where the submitted alignment crosses a watercourse, railway or road on open map data and the DPR "
-             "lists no structure for it. Go to the coordinates, check what is on the ground, and fill in the last two columns.")
+    intro = ("These locations need verification of a crossing, a mapped boundary or a clearance disclosure. "
+             "Go to the coordinates, check what is on the ground, and fill in the last two columns.")
     doc.add_paragraph(intro)
     if translate:
         t = translate(intro)

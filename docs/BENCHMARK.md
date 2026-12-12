@@ -14,18 +14,18 @@ reviews both, and scores the result. See `engine/dharatal/synth` for the generat
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 144 |
-| Detected | 144 |
+| Seeded errors | 156 |
+| Detected | 156 |
 | Recall | 100.0% |
-| Detected with evidence in the document that holds the error | 144 |
+| Detected with evidence in the document that holds the error | 156 |
 | Observations raised on the clean packages (false alarms) | 0 |
 
 | Seed | Files | Records | Items examined | Seeded | Detected | Observations | Review time (s) |
 |---|---|---|---|---|---|---|---|
-| 7 | 8 | 392 | 1476 | 36 | 36 | 48 | 0.54 |
-| 11 | 8 | 383 | 1442 | 36 | 36 | 48 | 0.57 |
-| 23 | 8 | 370 | 1367 | 36 | 36 | 48 | 0.67 |
-| 42 | 8 | 377 | 1410 | 36 | 36 | 48 | 0.61 |
+| 7 | 8 | 392 | 1479 | 39 | 39 | 51 | 0.6 |
+| 11 | 8 | 383 | 1445 | 39 | 39 | 51 | 0.57 |
+| 23 | 8 | 370 | 1370 | 39 | 39 | 51 | 0.56 |
+| 42 | 8 | 377 | 1413 | 39 | 39 | 51 | 0.62 |
 
 An error usually raises more than one observation. A bridge whose length is wrong in Schedule B is reported
 by the span arithmetic check and again by the comparison with the Main Report and the estimate.
@@ -35,6 +35,9 @@ These further observations are true findings, counted above under Observations.
 
 | Id | Seeded error | Document | Expected check | Detected | Observation raised |
 |---|---|---|---|---|---|
+| S34 | Forest crossing omitted from the environmental assessment | main_report | GT-05 | Yes | No forest clearance reference for mapped forest from 2+100 to 2+500 |
+| S35 | No wildlife clearance discussion for a sanctuary within 1 km | main_report | GT-06 | Yes | No wildlife clearance reference within 1 km of Synthetic wildlife sanctuary at 40+200 |
+| S36 | Bridge across an irrigation tank omitted from every volume | all | GT-07 | Yes | No bridge or culvert for the water body crossing from 36+480 to 36+520 |
 | S26 | Bridge at a river crossing left out of every document | all | GT-01 | Yes | No cross-drainage structure within 150 m of the river crossing at 51+307.60 (unnamed river) |
 | S27 | Culvert at a stream crossing left out of every document | all | GT-01 | Yes | No cross-drainage structure within 100 m of the stream crossing at 10+181.30 (unnamed stream) |
 | S28 | Junction with a classified road left out of every document | all | GT-03 | Yes | No junction or grade separator within 150 m of the crossing with SH65 at 14+372.70 |
