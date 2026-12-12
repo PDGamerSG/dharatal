@@ -164,20 +164,24 @@ def cache_key(text: str, lang: str) -> str:
     return hashlib.sha256(f"mayura:v1|formal|{lang}|{text}".encode()).hexdigest()[:32]
 
 
-def _translate_raw(text: str, lang: str) -> str:
+# Tried in order. On the live service mayura:v1 sometimes drops a decimal ("below 5.5 m" became "below 5 m" in
+# Bengali and Marathi) or repeats itself (Tamil); the number guard catches that, and the next model is tried.
+MODELS = ["mayura:v1", "sarvam-translate:v1"]
+
+
+def _translate_raw(text: str, lang: str, model: str = "mayura:v1") -> str:
     pieces = []
-    for chunk in _chunks(text):
-        body = _post(
-            "/translate",
-            json={
-                "input": chunk,
-                "source_language_code": "en-IN",
-                "target_language_code": lang,
-                "model": "mayura:v1",
-                "mode": "formal",
-                "numerals_format": "international",
-            },
-        )
+    for chunk in _chunks(text, CHUNK if model == "mayura:v1" else 1800):
+        request: dict[str, Any] = {
+            "input": chunk,
+            "source_language_code": "en-IN",
+            "target_language_code": lang,
+            "model": model,
+            "mode": "formal",
+        }
+        if model == "mayura:v1":
+            request["numerals_format"] = "international"
+        body = _post("/translate", json=request)
         pieces.append(str(body.get("translated_text", "")).strip())
     return " ".join(p for p in pieces if p)
 
@@ -190,13 +194,19 @@ def translate(text: str, lang: str, cache: Cache | None = None) -> dict[str, Any
         return {"text": text, "accepted": True, "reason": "No translation needed."}
     key = cache_key(text, lang)
     translated = cache.get_translation(key) if cache else None
-    cached = translated is not None
-    if translated is None:
-        translated = _translate_raw(text, lang)
-    ok, reason = same_numbers(text, translated)
-    if ok and cache and not cached:
-        cache.put_translation(key, lang, text, translated)
-    return {"text": translated if ok else text, "accepted": ok, "reason": reason, "rejected_text": None if ok else translated, "cached": cached}
+    if translated is not None:
+        return {"text": translated, "accepted": True, "reason": "From the cache of accepted translations.", "cached": True}
+    first: tuple[str, str] | None = None
+    for model in MODELS:
+        out = _translate_raw(text, lang, model)
+        ok, reason = same_numbers(text, out)
+        if ok:
+            if cache:
+                cache.put_translation(key, lang, text, out)
+            return {"text": out, "accepted": True, "reason": reason, "model": model, "cached": False}
+        first = first or (out, reason)
+    out, reason = first
+    return {"text": text, "accepted": False, "reason": reason, "rejected_text": out, "cached": False}
 
 
 def translate_observation(observation: dict[str, Any], lang: str, cache: Cache | None = None) -> dict[str, Any]:

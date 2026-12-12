@@ -54,8 +54,8 @@ def test_translation_is_cached_and_guarded(configured):
     assert not out["accepted"]
     first = configured.calls.count("translate")
     lang.translate_observation(obs, "hi-IN", cache)
-    # The accepted title comes from the cache; only the rejected action is asked again.
-    assert configured.calls.count("translate") == first + 1
+    # The accepted title comes from the cache; only the rejected action is asked again, of both models.
+    assert configured.calls.count("translate") == first + 2
 
 
 def test_speech_and_dictation(configured):
@@ -111,3 +111,9 @@ def test_api_language_endpoints(configured, tmp_path, monkeypatch):
     # Accepted translations stay readable from the cache; a new language needs the service.
     assert client.post(f"/api/reviews/{first}/observations/{oid}/translation", json={"lang": "hi-IN"}).status_code == 200
     assert client.post(f"/api/reviews/{first}/observations/{oid}/translation", json={"lang": "ta-IN"}).status_code == 503
+
+
+def test_a_second_model_is_tried_when_the_first_drops_a_number(configured):
+    out = lang.translate("SLIP: clearance below 5.5 m", "hi-IN")
+    assert out["accepted"] and out["model"] == "sarvam-translate:v1" and "5.5" in out["text"]
+    assert [c for c in configured.calls if c.startswith("translate:")] == ["translate:mayura:v1", "translate:sarvam-translate:v1"]
