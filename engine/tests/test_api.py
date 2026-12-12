@@ -37,6 +37,10 @@ def test_demo_review_decisions_and_exports(client):
 
     diff = client.get(f"/api/reviews/{second['id']}/compare/{first['id']}").json()
     assert len(diff["resolved"]) >= 10 and len(diff["persisting"]) >= 15
+    # The LVUP count corrected from 2 to 3 is still wrong: paired as changed, not resolved plus new.
+    changed = [c for c in diff["changed"] if c["check_id"] == "XD-04"]
+    assert changed and "states 2" in changed[0]["was"] and "states 3" in changed[0]["title"]
+    assert not any(n["id"] == changed[0]["id"] for n in diff["new"])
 
     doc = next(d for d in review["result"]["documents"] if d["kind"] == "schedule_b")
     png = client.get(f"/api/reviews/{first['id']}/pages/{doc['id']}/1.png")

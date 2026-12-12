@@ -19,6 +19,7 @@ from ..chainage import format_chainage
 from ..checks.base import indian
 from ..models import SEVERITIES
 from .letter import _indic
+from .dates import review_day
 
 SEVERITY_WORD = {"critical": "critical", "major": "major", "minor": "minor", "advisory": "advisory"}
 
@@ -41,7 +42,7 @@ def paragraphs(result: dict[str, Any], review: dict[str, Any], project: dict[str
     out: list[tuple[str, str]] = [
         ("heading", f"Note for approval: review of the DPR, submission R{review['revision']}"),
         ("para", f"Project: {project['name']}. National Highway: NH-{nh}." + (f" DPR consultant: {consultant}." if consultant else "")),
-        ("para", f"Submission: {review['label']}. Reviewed on {result['generated_at'][:10]}."),
+        ("para", f"Submission: {review['label']}. Reviewed on {review_day(result['generated_at'])}."),
         ("heading", "1. Scope of the review"),
         ("para",
          f"{cov['files']} files were read: {cov['pdf_pages_read']} of {cov['pdf_pages']} PDF pages and {cov['sheets']} worksheets. "

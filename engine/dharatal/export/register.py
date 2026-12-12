@@ -10,6 +10,9 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
 from ..chainage import format_chainage
+
+CATEGORY = {"arithmetic": "Arithmetic", "cross_document": "Across documents", "code": "Codes",
+            "completeness": "Completeness", "ground": "Ground"}
 from ..models import REVIEW_NOTE
 
 FILL = {
@@ -105,7 +108,7 @@ def write_register(result: dict[str, Any], path: str, log: dict[str, Any] | None
                 n,
                 o["id"],
                 o["severity"].capitalize(),
-                o["category"].replace("_", " "),
+                CATEGORY.get(o["category"], o["category"]),
                 o["check_id"],
                 format_chainage(o["chainage"]) if o.get("chainage") is not None else "",
                 o["title"],
@@ -138,7 +141,7 @@ def write_register(result: dict[str, Any], path: str, log: dict[str, Any] | None
     ws = wb.create_sheet("Checks run")
     _header(ws, ["Check", "What it verifies", "Category", "Items examined", "Observations", "Not run because"], [10, 70, 16, 15, 14, 60])
     for c in result["checks"]:
-        ws.append([c["check_id"], c["title"], c["category"].replace("_", " "), c["examined"], c["flagged"], c["skipped_reason"] or ""])
+        ws.append([c["check_id"], c["title"], CATEGORY.get(c["category"], c["category"]), c["examined"], c["flagged"], c["skipped_reason"] or ""])
 
     ws = wb.create_sheet("Documents")
     _header(ws, ["File", "Recognised as", "Pages / sheets", "Tables", "Records", "Pages not machine-readable", "SHA-256"], [50, 44, 14, 9, 10, 30, 68])
@@ -153,7 +156,7 @@ def write_register(result: dict[str, Any], path: str, log: dict[str, Any] | None
         _header(ws, ["Chainage", "Feature", "Type", "Name", "Latitude", "Longitude", "In the DPR as", "Status", "Map link"], [12, 12, 12, 30, 12, 12, 44, 14, 46])
         for c in result["crossings"]:
             ws.append(
-                [format_chainage(c["chainage"]), c["kind"], c["subtype"], c.get("name") or c.get("ref") or "",
+                [format_chainage(round(c["chainage"])), c["kind"], c["subtype"], c.get("name") or c.get("ref") or "",
                  c["lat"], c["lon"], c.get("matched") or "", c.get("status", "").replace("_", " "), c.get("url", "")]
             )
         ws.append([])

@@ -22,10 +22,11 @@ def _ground_requirement(text: str) -> Requirement:
 
 
 def _ground_evidence(c: dict, label: str) -> Evidence:
-    name = c.get("name") or c.get("ref") or c["subtype"]
+    name = c.get("name") or c.get("ref")
+    what = f"{c['subtype']} '{name}'" if name else f"Unnamed {c['subtype']}"
     return Evidence(
         label=label,
-        value=f"{c['subtype']} '{name}' at {km(c['chainage'])} ({c['lat']:.5f}, {c['lon']:.5f})",
+        value=f"{what} at {km(round(c['chainage']))} ({c['lat']:.5f}, {c['lon']:.5f})",
         kind="ground",
         lat=c["lat"],
         lon=c["lon"],
@@ -154,11 +155,11 @@ def ground_checks(ctx: ReviewContext) -> None:
                         key=["river-pipe", c["feature_id"], round(c["chainage"], -1)],
                         severity="major",
                         title=f"River crossing at {km(round(c['chainage']))} has only a pipe culvert",
-                        detail=f"Open map data shows a river at {km(c['chainage'])}. The nearest structure listed is a pipe culvert at {km(D(near))}.",
+                        detail=f"Open map data shows a river at {km(round(c['chainage']))}. The nearest structure listed is a pipe culvert at {km(D(near))}.",
                         evidence=[_ground_evidence(c, "Watercourse on the ground"), ev(f"Structure listed in {near.doc_name}", near)],
                         requirement=_ground_requirement("The type of cross-drainage structure must suit the watercourse."),
                         action="Check the hydrology of this crossing and confirm the structure type.",
-                        subject=f"River at {km(c['chainage'])}",
+                        subject=f"River at {km(round(c['chainage']))}",
                         chainage=c["chainage"],
                         confidence=0.6,
                     )
@@ -167,16 +168,16 @@ def ground_checks(ctx: ReviewContext) -> None:
             name = c["name"] or f"unnamed {c['subtype']}"
             evidence = [_ground_evidence(c, "Watercourse on the ground")]
             if near is not None:
-                evidence.append(ev(f"Nearest structure listed ({fmt(dist)} m away) in {near.doc_name}", near))
+                evidence.append(ev(f"Nearest structure listed ({fmt(round(dist))} m away) in {near.doc_name}", near))
             ctx.flag(
                 water,
                 key=["water", c["feature_id"], round(c["chainage"], -1)],
                 severity=WATER_SEVERITY[c["subtype"]],
                 title=f"No cross-drainage structure within {fmt(reach)} m of the {c['subtype']} crossing at {km(round(c['chainage']))} ({name})",
                 detail=(
-                    f"Open map data shows the {c['subtype']} '{name}' crossing the submitted alignment at {km(c['chainage'])}. "
+                    f"Open map data shows the {c['subtype']} '{name}' crossing the submitted alignment at {km(round(c['chainage']))}. "
                     + (
-                        f"The nearest bridge or culvert in the structure lists is {fmt(dist)} m away, at {km(D(near))}."
+                        f"The nearest bridge or culvert in the structure lists is {fmt(round(dist))} m away, at {km(D(near))}."
                         if near is not None
                         else "The structure lists have no bridge or culvert."
                     )
@@ -190,7 +191,7 @@ def ground_checks(ctx: ReviewContext) -> None:
                     "Verify the watercourse on site and on the topographic survey. If it exists, add a structure to "
                     "Schedule B, the drawings and the estimate. If the schedule chainage is wrong, correct it."
                 ),
-                subject=f"{c['subtype'].capitalize()} at {km(c['chainage'])}",
+                subject=f"{c['subtype'].capitalize()} at {km(round(c['chainage']))}",
                 chainage=c["chainage"],
                 confidence=0.7 if c["subtype"] == "river" else 0.6,
             )
@@ -206,11 +207,11 @@ def ground_checks(ctx: ReviewContext) -> None:
                 key=["rail", c["feature_id"], round(c["chainage"], -1)],
                 severity="critical",
                 title=f"No ROB or RUB within {fmt(tol['ground_rail_m'])} m of the railway crossing at {km(round(c['chainage']))}",
-                detail=f"Open map data shows a railway line crossing the submitted alignment at {km(c['chainage'])}. The structure lists have no ROB or RUB there.",
+                detail=f"Open map data shows a railway line crossing the submitted alignment at {km(round(c['chainage']))}. The structure lists have no ROB or RUB there.",
                 evidence=[_ground_evidence(c, "Railway on the ground")],
                 requirement=_ground_requirement("A National Highway must cross a railway line by a grade-separated structure."),
                 action="Verify on site. Add the ROB or RUB to Schedule B, the drawings and the estimate, and start the railway approval.",
-                subject=f"Railway at {km(c['chainage'])}",
+                subject=f"Railway at {km(round(c['chainage']))}",
                 chainage=c["chainage"],
                 confidence=0.75,
             )
@@ -231,14 +232,14 @@ def ground_checks(ctx: ReviewContext) -> None:
             name = " ".join(x for x in (c["ref"], c["name"]) if x) or f"{c['subtype']} road"
             evidence = [_ground_evidence(c, "Road on the ground")]
             if near_j is not None:
-                evidence.append(ev(f"Nearest junction listed ({fmt(dist_j)} m away) in {near_j.doc_name}", near_j))
+                evidence.append(ev(f"Nearest junction listed ({fmt(round(dist_j))} m away) in {near_j.doc_name}", near_j))
             ctx.flag(
                 road,
                 key=["road", c["feature_id"], round(c["chainage"], -1)],
                 severity="major",
                 title=f"No junction or grade separator within {fmt(tol['ground_road_m'])} m of the crossing with {name} at {km(round(c['chainage']))}",
                 detail=(
-                    f"Open map data shows the {c['subtype']} road '{name}' {c['how']} the submitted alignment at {km(c['chainage'])}. "
+                    f"Open map data shows the {c['subtype']} road '{name}' {c['how']} the submitted alignment at {km(round(c['chainage']))}. "
                     "The junction list and the structure lists have nothing at this place."
                 ),
                 evidence=evidence,

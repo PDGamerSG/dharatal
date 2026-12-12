@@ -12,6 +12,8 @@ from docx.shared import Mm, Pt
 from ..chainage import format_chainage
 from ..models import REVIEW_NOTE, SEVERITIES
 from .register import evidence_line
+from .dates import review_day
+from ..checks.base import indian
 
 SEVERITY_NOTE = {
     "critical": "Critical: affects approval of the DPR",
@@ -52,7 +54,7 @@ def write_letter(
     project = result["project"]
     doc.add_heading("Observations on the Detailed Project Report", level=1)
     doc.add_paragraph(f"Project: {project.get('name', '')}")
-    doc.add_paragraph(f"National Highway: NH-{project.get('nh_number', '-')}        Review of: {result['generated_at'][:10]}")
+    doc.add_paragraph(f"National Highway: NH-{project.get('nh_number', '-')}        Review of: {review_day(result['generated_at'])}")
     note = doc.add_paragraph()
     run = note.add_run(
         f"{REVIEW_NOTE} The observations below were prepared with software assistance. "
@@ -71,7 +73,7 @@ def write_letter(
     cov = result["coverage"]
     doc.add_paragraph(
         f"Scope of this review: {cov['files']} files, {cov['pdf_pages_read']} of {cov['pdf_pages']} PDF pages and "
-        f"{cov['sheets']} worksheets were read. {cov['checks_run']} checks examined {cov['items_examined']} items. "
+        f"{cov['sheets']} worksheets were read. {cov['checks_run']} checks examined {indian(cov['items_examined'])} items. "
         f"{len(observations)} observations are listed."
     )
 
@@ -98,8 +100,10 @@ def write_letter(
                 cell.width = width
             row[0].text = str(n)
             p = row[1].paragraphs[0]
-            p.add_run(o.get("wording") or o["title"]).bold = True
-            row[1].add_paragraph(o["detail"])
+            head = o.get("wording") or o["title"]
+            p.add_run(head).bold = True
+            if o["detail"].strip() != head.strip():
+                row[1].add_paragraph(o["detail"])
             t = (translations or {}).get(o["id"])
             if t:
                 fields = t["fields"]

@@ -18,6 +18,7 @@ from docx.shared import Mm, Pt
 
 from ..chainage import format_chainage
 from .letter import _indic
+from .dates import review_day
 
 CHECKS = {
     "GT-01": "Is there a watercourse here? Note its width, the flow marks and the high flood level, and photograph it upstream and downstream.",
@@ -59,7 +60,7 @@ def write_site_sheet(result: dict[str, Any], project: dict[str, Any], path: str,
         setattr(section, side, Mm(12))
     doc.styles["Normal"].font.size = Pt(9)
     doc.add_heading("Site verification sheet", level=1)
-    doc.add_paragraph(f"Project: {project['name']}. Review of {result['generated_at'][:10]}. {len(rows)} places to verify, in order of chainage.")
+    doc.add_paragraph(f"Project: {project['name']}. Review of {review_day(result['generated_at'])}. {len(rows)} places to verify, in order of chainage.")
     intro = ("These locations need verification of a crossing, a mapped boundary or a clearance disclosure. "
              "Go to the coordinates, check what is on the ground, and fill in the last two columns.")
     doc.add_paragraph(intro)
@@ -79,7 +80,7 @@ def write_site_sheet(result: dict[str, Any], project: dict[str, Any], path: str,
         for cell, w in zip(cells, widths):
             cell.width = w
         cells[0].text = str(n)
-        cells[1].text = (f"Ch. {format_chainage(r['chainage'])}\n" if r["chainage"] is not None else "") + f"{r['lat']:.5f}, {r['lon']:.5f}\n{r['map']}"
+        cells[1].text = (f"Ch. {format_chainage(round(r['chainage']))}\n" if r["chainage"] is not None else "") + f"{r['lat']:.5f}, {r['lon']:.5f}\n{r['map']}"
         cells[2].text = r["feature"]
         cells[3].text = r["nearest"]
         cells[4].text = r["check"]
