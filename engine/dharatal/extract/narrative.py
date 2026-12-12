@@ -172,4 +172,28 @@ def infer_context(docs: list[Document], records: list[Record]) -> dict[str, Any]
         ctx["terrain"] = terrain.most_common(1)[0][0]
     if lanes:
         ctx["lanes"] = lanes.most_common(1)[0][0]
+    dated = dpr_date(docs)
+    if dated:
+        ctx["dpr_date"], ctx["dpr_date_from"] = dated
     return ctx
+
+
+MONTHS = {m: i for i, m in enumerate(("january", "february", "march", "april", "may", "june", "july", "august",
+                                      "september", "october", "november", "december"), start=1)}
+_COVER_DATE = re.compile(r"\b(" + "|".join(MONTHS) + r")[,\s]+((?:19|20)\d{2})\b", re.I)
+
+
+def dpr_date(docs: list[Document]) -> tuple[str, str] | None:
+    """The DPR's date as printed on the cover of the Main Report ("December 2025"): (YYYY-MM-01, where it was read).
+
+    Only the first two pages are read, where the submission date is printed; a date in the body may be a survey or a
+    reference. The officer's own date, when given for the project, takes precedence.
+    """
+    for doc in sorted(docs, key=lambda d: d.kind != "main_report"):
+        if doc.format != "pdf" or doc.kind not in ("main_report", "feasibility_report"):
+            continue
+        for page in doc.pages[:2]:
+            m = _COVER_DATE.search(page.text or "")
+            if m:
+                return f"{m.group(2)}-{MONTHS[m.group(1).lower()]:02d}-01", f"{doc.name}, page {page.number}"
+    return None

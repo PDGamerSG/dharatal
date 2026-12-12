@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .. import __version__, ask as asking, graph, hooks, lang, llm, ocr, replies as replying
-from ..checks.code import load_rules
+from ..checks.code import in_force_from, in_force_to, load_rules
 from ..export.letter import write_letter
 from ..export.site import write_site_sheet
 from ..export.note import paragraphs as note_paragraphs, write_note
@@ -304,7 +304,7 @@ def create_project(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
         raise HTTPException(422, "A project name is required")
     particulars = {
         k: payload[k]
-        for k in ("nh_number", "lanes", "terrain", "start_chainage_km", "length_km", "alignment_reversed", "consultant")
+        for k in ("nh_number", "lanes", "terrain", "start_chainage_km", "length_km", "alignment_reversed", "consultant", "dpr_date")
         if payload.get(k) not in (None, "")
     }
     return store.create_project(name, particulars)
@@ -729,7 +729,11 @@ def feedback() -> dict[str, Any]:
 
 @app.get("/api/rules")
 def rules() -> dict[str, Any]:
-    return {"rules": load_rules(), "completeness": load_pack("completeness_nh_dpr.yaml")}
+    pack = load_rules()
+    for rule in pack["rules"]:
+        rule["in_force_from"] = in_force_from(rule)
+        rule["in_force_to"] = in_force_to(rule)
+    return {"rules": pack, "completeness": load_pack("completeness_nh_dpr.yaml")}
 
 
 @app.on_event("startup")

@@ -73,6 +73,40 @@ def _env(rec: Record) -> dict[str, Any]:
     return env
 
 
+_EDITION = re.compile(r"\bIRC[:\s][A-Z:\s]*\d+[-:](\d{4})\b")
+
+
+def in_force_from(rule: dict[str, Any]) -> str | None:
+    """First date the rule's clause is in force: an explicit ``in_force.from``, else the January of the earliest
+    edition year among the codes the clause cites (a rule citing two codes holds as soon as either is issued)."""
+    explicit = (rule.get("in_force") or {}).get("from")
+    if explicit:
+        return str(explicit)
+    years = [int(y) for y in _EDITION.findall(str(rule.get("clause", {}).get("code", "")))]
+    return f"{min(years)}-01-01" if years else None
+
+
+def in_force_to(rule: dict[str, Any]) -> str | None:
+    value = (rule.get("in_force") or {}).get("to")
+    return str(value) if value else None
+
+
+def not_in_force(rule: dict[str, Any], dpr_date: str | None) -> str | None:
+    """Why the rule does not bind a DPR of this date (YYYY-MM-DD), or None when it does or the date is unknown."""
+    if not dpr_date:
+        return None
+    explicit = (rule.get("in_force") or {}).get("from")
+    start, end = in_force_from(rule), in_force_to(rule)
+    if start and explicit and dpr_date < start:
+        return f"Not in force on the DPR's date ({dpr_date}): applies from {start}."
+    if start and not explicit and dpr_date[:4] < start[:4]:
+        # An edition known only by its year binds DPRs dated in that year or later.
+        return f"Not in force on the DPR's date ({dpr_date}): {rule['clause']['code']} was issued in {start[:4]}."
+    if end and dpr_date > end:
+        return f"Not in force on the DPR's date ({dpr_date}): replaced on {end}."
+    return None
+
+
 def _applies(rule: dict[str, Any], ctx: ReviewContext) -> bool:
     for key, allowed in (rule.get("applies") or {}).items():
         value = ctx.particulars.get(key)
@@ -110,6 +144,10 @@ def code_compliance(ctx: ReviewContext) -> None:
         run = ctx.start(rule["id"], rule["title"], "code")
         if not _applies(rule, ctx):
             run.skipped_reason = "Not applicable to this project (terrain or lane configuration)."
+            continue
+        dated = not_in_force(rule, ctx.particulars.get("dpr_date"))
+        if dated:
+            run.skipped_reason = dated
             continue
         if rule["target"] == "param":
             pool = [r for r in ctx.of_kind("param") if r.get("name") == rule["param"]]
