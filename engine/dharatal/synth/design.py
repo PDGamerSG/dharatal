@@ -199,6 +199,8 @@ def build_design(seed: int = 7) -> dict[str, Any]:
         "right_of_way": right_of_way,
         "land": land,
         "msa": 30,
+        # IRC:37-2018: 365 x [(1.05^20 - 1) / 0.05] x 1,325 CVPD each way x 0.75 x 2.5 = 30.0 msa
+        "traffic": {"cvpd": 2650, "growth": 5.0, "vdf": 2.5, "ldf": 0.75},
         "cbr": 8,
         "design_life": 20,
         "structures": structures,

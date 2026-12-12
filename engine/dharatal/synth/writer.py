@@ -279,6 +279,12 @@ def write_main_report(v: dict[str, Any], path: str) -> None:
     pdf.p("The project highway passes through plain and rolling terrain. The existing road is a two-lane carriageway.")
     pdf.h("3 Traffic Surveys and Analysis")
     pdf.p(f"Classified traffic volume counts were carried out at three locations. The design traffic is {v['msa']} msa for the design period.")
+    t = v["traffic"]
+    pdf.p(
+        f"Commercial traffic in the year of opening is {t['cvpd']:,} commercial vehicles per day in both directions, "
+        f"growing at {t['growth']:.1f}% a year. The vehicle damage factor adopted is {t['vdf']} and the lane distribution "
+        f"factor is {t['ldf']} for each direction."
+    )
     pdf.h("4 Engineering Surveys and Investigations")
     pdf.p("Topographic survey and material investigation were completed for the full length.")
     pdf.h("4.1 Geotechnical Investigation", 2)
