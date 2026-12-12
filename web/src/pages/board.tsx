@@ -183,7 +183,7 @@ function Card({
         <SeverityDot severity={card.severity} />
         <span className="font-medium text-foreground">{SEVERITY_LABEL[card.severity]}</span>
         <span className="truncate">{CATEGORY_LABEL[card.category]}</span>
-        {at && <span className="ml-auto shrink-0 font-mono tabular-nums">km {at}</span>}
+        {at && <span className="ml-auto shrink-0 font-mono tabular-nums">Ch. {at}</span>}
       </div>
       <Link
         to={`/reviews/${card.review_id}?o=${encodeURIComponent(card.id)}`}

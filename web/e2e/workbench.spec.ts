@@ -92,7 +92,12 @@ test("the resubmission shows what was resolved, what is still open and what is n
   const diff = await (await page.request.get(`/api/reviews/${r2}/compare/${r1}`)).json()
   expect(diff.resolved.length).toBeGreaterThanOrEqual(10)
   await expect(page.getByRole("heading", { name: `${diff.resolved.length} resolved` })).toBeVisible()
-  await expect(page.getByRole("heading", { name: `${diff.persisting.length} still open` })).toBeVisible()
+  const open = diff.persisting.length + diff.changed.length
+  await expect(page.getByRole("heading", { name: `${open} still open` })).toBeVisible()
+  // The LVUP count corrected from 2 to 3 is still wrong: one finding with changed figures,
+  // not one resolved and one new.
+  expect(diff.changed.length).toBeGreaterThanOrEqual(1)
+  await expect(page.getByTestId("changed-figures").first()).toContainText("Earlier:")
 })
 
 test("the register, the letter and the bilingual letter export", async ({ page }) => {

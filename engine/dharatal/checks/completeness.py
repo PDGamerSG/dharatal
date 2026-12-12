@@ -7,7 +7,7 @@ from collections import defaultdict
 
 from ..extract.lexicon import load_pack
 from ..models import Evidence, Requirement
-from .base import ReviewContext, ev
+from .base import ReviewContext, ev, plural
 
 _DASH = re.compile(r"^\s*(-+|–|—|nil|n/?a)\s*$", re.I)
 _UNDECIDED = re.compile(r"\btbd\b|to\s+be\s+(decided|finali[sz]ed|updated|confirmed)", re.I)
@@ -144,7 +144,7 @@ def blank_cells(ctx: ReviewContext) -> None:
             run,
             key=["blank", doc_id, rows[0].ltable, len(rows)],
             severity="minor",
-            title=f"{len(rows)} row(s) with blank or undecided cells in '{rows[0].src().caption or 'table'}' of {rows[0].doc_name}",
+            title=f"{plural(len(rows), 'row')} with blank or undecided cells in '{rows[0].src().caption or 'table'}' of {rows[0].doc_name}",
             detail=f"Columns left blank, '-' or 'to be decided': {', '.join(columns)}. A technical schedule becomes part of the contract and must be complete.",
             evidence=[ev(f"Row {r.row}", r) for r in rows[:5]],
             requirement=Requirement(
@@ -179,7 +179,7 @@ def placeholders(ctx: ReviewContext) -> None:
             run,
             key=["placeholder", doc.id, len(hits)],
             severity="minor",
-            title=f"{len(hits)} placeholder or broken-reference text(s) in {doc.name}",
+            title=f"{plural(len(hits), 'placeholder or broken reference', 'placeholders or broken references')} left in {doc.name}",
             detail="Text such as 'Error! Reference source not found', 'XXXX' or 'to be updated' shows that the document was not finished. "
             f"Pages: {', '.join(str(p) for p in sorted({h[0] for h in hits})[:15])}.",
             evidence=[
@@ -209,7 +209,7 @@ def unread_pages(ctx: ReviewContext) -> None:
             run,
             key=["unread", doc.id, len(unread)],
             severity="advisory",
-            title=f"{len(unread)} of {len(doc.pages)} page(s) of {doc.name} have no machine-readable text",
+            title=f"{len(unread)} of {plural(len(doc.pages), 'page')} of {doc.name} {'has' if len(unread) == 1 else 'have'} no machine-readable text",
             detail=(
                 "These pages are scanned images or drawings without a text layer. No check in this review examined them. "
                 f"Pages: {', '.join(str(n) for n in unread[:25])}{' ...' if len(unread) > 25 else ''}."

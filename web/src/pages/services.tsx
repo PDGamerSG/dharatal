@@ -16,6 +16,7 @@ import {
 import { useLoad } from "@/hooks/use-load"
 import { useTitle } from "@/hooks/use-title"
 import { api, type Services } from "@/lib/api"
+import { count } from "@/lib/format"
 
 type Probe = { ok: boolean; ms: number; detail: string } | undefined
 
@@ -69,7 +70,7 @@ function rows(s: Services) {
     {
       name: "Review graph, Insights, Links and Ask",
       via: s.graph.connected
-        ? `Neo4j: ${s.graph.projects} projects, ${s.graph.findings} findings`
+        ? `Neo4j: ${count(s.graph.projects ?? 0, "project")}, ${count(s.graph.findings ?? 0, "finding")}`
         : "Neo4j",
       on: s.graph.enabled,
       probe:
@@ -166,7 +167,7 @@ export function ServicesPage() {
               </Badge>
             )}
             <Badge variant="outline">
-              Storage: {data.storage.projects} projects, {data.storage.free_gb}{" "}
+              Storage: {count(data.storage.projects, "project")}, {data.storage.free_gb}{" "}
               of {data.storage.total_gb} GB free
             </Badge>
           </div>

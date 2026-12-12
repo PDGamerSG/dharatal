@@ -24,6 +24,7 @@ import {
   CATEGORIES,
   CATEGORY_HINT,
   CATEGORY_LABEL,
+  count,
   SEVERITIES,
   SEVERITY_LABEL,
   titleCase,
@@ -57,6 +58,14 @@ function Section({
 }
 
 /** What the engine read, what it checked, and what it could not check. */
+function coverageLead(run: number, skipped: number, items: number, empty: number): string {
+  const parts = [`${count(run, "check")} ran on ${items.toLocaleString("en-IN")} items.`]
+  if (empty) parts.push(`${empty} of them had nothing to test in this submission.`)
+  if (skipped) parts.push(`${count(skipped, "check")} did not run; the table gives the reason.`)
+  parts.push("A check with nothing examined proves nothing, so it is listed and not counted as passed.")
+  return parts.join(" ")
+}
+
 export function Coverage({ result }: { result: ReviewResult }) {
   const c = result.coverage
   const data = CATEGORIES.map((category) => {
@@ -176,7 +185,7 @@ export function Coverage({ result }: { result: ReviewResult }) {
 
       <Section
         title="What was checked"
-        lead={`${c.checks_run} checks ran on ${c.items_examined.toLocaleString("en-IN")} items. ${c.checks_skipped} did not apply or had nothing to test. A check with nothing examined proves nothing, so it is listed and not counted as passed.`}
+        lead={coverageLead(c.checks_run, c.checks_skipped, c.items_examined, result.checks.filter((k) => !k.skipped_reason && k.examined === 0).length)}
       >
         <div className="rounded-lg border bg-sheet">
           <Table>

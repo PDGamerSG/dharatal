@@ -485,12 +485,29 @@ def compare(rid: str, other: str) -> dict[str, Any]:
     def brief(o: dict[str, Any]) -> dict[str, Any]:
         return {k: o.get(k) for k in ("id", "check_id", "severity", "title", "chainage", "status", "category")}
 
+    gone = [o for i, o in a.items() if i not in b]
+    added = [o for i, o in b.items() if i not in a]
+    # The same finding with different figures (a count of 2 corrected to 3 that is still
+    # wrong) has a new fingerprint. Pair it with the earlier one by check and subject, so it
+    # shows as still open with changed figures rather than as one resolved and one new.
+    changed: list[dict[str, Any]] = []
+    for o in list(added):
+        subject = (o.get("subject") or "").strip()
+        if not subject:
+            continue
+        twin = next((g for g in gone if g["check_id"] == o["check_id"] and (g.get("subject") or "").strip() == subject), None)
+        if twin is None:
+            continue
+        gone.remove(twin)
+        added.remove(o)
+        changed.append({**brief(o), "was": twin["title"], "was_id": twin["id"]})
     return {
         "from": {"id": old["id"], "label": old["label"], "revision": old["revision"]},
         "to": {"id": new["id"], "label": new["label"], "revision": new["revision"]},
-        "resolved": [brief(o) for i, o in a.items() if i not in b],
+        "resolved": [brief(o) for o in gone],
         "persisting": [brief(o) for i, o in b.items() if i in a],
-        "new": [brief(o) for i, o in b.items() if i not in a],
+        "changed": changed,
+        "new": [brief(o) for o in added],
     }
 
 

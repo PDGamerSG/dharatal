@@ -10,7 +10,7 @@ from ..extract.lexicon import lexicon
 from ..extract.narrative import parameter_defs
 from ..ingest.classify import DOC_KINDS
 from ..models import Evidence, Record
-from .base import ReviewContext, consistency, ev, fmt, km
+from .base import ReviewContext, consistency, ev, fmt, km, plural
 
 GENERIC = {"bridge", "culvert", "structure", None}
 HEAVY_FAMILIES = {"bridge", "underpass", "overpass", "rail"}
@@ -19,6 +19,13 @@ REFERENCE_KIND = {"proposed": "schedule_b", "existing": "schedule_a"}
 
 def _doc_label(rec: Record) -> str:
     return DOC_KINDS.get(rec.doc_kind, rec.doc_name).split(" (")[0] if rec.doc_kind != "unknown" else rec.doc_name
+
+
+def _kind_label(ctx: ReviewContext, doc_id: str) -> str:
+    """Short name of a document by its kind (Main Report, Schedule B), else its file name."""
+    doc = ctx.doc(doc_id)
+    kind = getattr(doc, "kind", "unknown")
+    return DOC_KINDS.get(kind, doc.name).split(" (")[0] if kind != "unknown" else doc.name
 
 
 def _unique(rows: list[Record]) -> list[Record]:
@@ -258,7 +265,7 @@ def structure_reconciliation(ctx: ReviewContext) -> None:
                     severity="critical" if fam in HEAVY_FAMILIES else "major",
                     title=f"{lex.label(a.get('type'))} at {km(P(a))} is in {ref_label} but not in {other_label}",
                     detail=(
-                        f"{ref_label} lists this {scope} structure. {other_label} lists {fam_other[fam]} structure(s) of the "
+                        f"{ref_label} lists this {scope} structure. {other_label} lists {plural(fam_other[fam], 'structure')} of the "
                         f"same family, but none within {fmt(window)} m of this chainage."
                     ),
                     evidence=[ev(f"Listed in {ref_label}", a)] + [_table_evidence(f"List searched in {other_label}", rows, fam)],
@@ -334,7 +341,7 @@ def _table_evidence(label: str, rows: list[Record], family: str) -> Evidence:
     source = first.src()
     return Evidence(
         label=label,
-        value=f"{len(same)} {family} row(s), {km(same[0].get('chainage'))} to {km(same[-1].get('chainage'))}",
+        value=f"{plural(len(same), family + ' row')}, {km(same[0].get('chainage'))} to {km(same[-1].get('chainage'))}",
         doc_id=source.doc_id,
         doc_name=source.doc_name,
         doc_kind=source.doc_kind,
@@ -497,7 +504,8 @@ def count_reconciliation(ctx: ReviewContext) -> None:
             run,
             key=[kind, scope, c.doc_id, stated, counted],
             severity="minor" if from_text else "major",
-            title=f"{label}: {_doc_label(c)} states {stated}, {where} lists {counted}",
+            title=(f"{label}: {where} states {stated} but lists {counted}" if where == _doc_label(c)
+                   else f"{label}: {_doc_label(c)} states {stated}, {where} lists {counted}"),
             detail=(
                 f"Count stated: {stated}. Rows counted in {where} ({scope}): {counted}. "
                 "A wrong count carries into the cost estimate and the scope of work."
@@ -505,7 +513,7 @@ def count_reconciliation(ctx: ReviewContext) -> None:
             evidence=evidence,
             requirement=consistency("A summary count must equal the number of items in the list it summarises."),
             action="Reconcile the count with the list. Correct whichever is wrong, and the estimate if it uses the count.",
-            subject=f"Count of {label.lower()}",
+            subject=f"Count of {label[:1].lower() + label[1:]}",
             confidence=0.6 if from_text else 0.9,
         )
 
@@ -541,7 +549,7 @@ def tcs_reconciliation(ctx: ReviewContext) -> None:
                     run,
                     key=["tcs", kind, a, b],
                     severity="major",
-                    title=f"Length of cross-section {kind} is {fmt(la)} m in {ctx.doc(a).name} and {fmt(lb)} m in {ctx.doc(b).name}",
+                    title=f"Length of cross-section {kind} is {fmt(la)} m in {_kind_label(ctx, a)} and {fmt(lb)} m in {_kind_label(ctx, b)}",
                     detail=f"The two documents give different total lengths for {kind}. Difference: {fmt(abs(la - lb))} m.",
                     evidence=evidence,
                     requirement=consistency("The length under each typical cross-section must be the same in the schedule, the drawings and the estimate."),
@@ -617,7 +625,7 @@ def foreign_identifiers(ctx: ReviewContext) -> None:
             run,
             key=["foreign-nh", number],
             severity="advisory",
-            title=f"NH-{number} is named {len(places)} time(s) in a DPR for NH-{own}",
+            title=f"NH-{number} is named {'once' if len(places) == 1 else f'{len(places)} times'} in a DPR for NH-{own}",
             detail=(
                 f"The text names NH-{number} without a junction or connection in the same line. "
                 "This can be text copied from another project. First place: "
