@@ -290,7 +290,9 @@ Sarvam AI, with three uses:
 A translation must keep the numbers. Every number of the English text (a chainage, a radius, a clause value)
 must appear in the translation as often as in the English, and no other number may appear. Digits in Indian
 scripts are read as their values before the comparison. A field that fails keeps its English text and is
-marked. Accepted translations are cached in the store, so a letter in Hindi costs one call per sentence once.
+marked. When `mayura:v1` fails the guard, `sarvam-translate:v1` is asked once more. On the live service the
+guard caught both kinds of slip: in Bengali and Marathi "below 5.5 m" came back as "below 5 m", and a Tamil
+translation repeated a phrase dozens of times. Accepted translations are cached in the store, so a letter in Hindi costs one call per sentence once.
 The English text governs, and the letter says so.
 
 The layer is off unless `SARVAM_API_KEY` is set. `DHARATAL_SARVAM_URL` points it at another host, such as a

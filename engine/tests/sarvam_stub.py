@@ -44,6 +44,10 @@ def translate(body: dict, api_subscription_key: str | None = Header(None)) -> di
     _check(api_subscription_key)
     calls.append("translate")
     text = body["input"]
+    calls.append(f"translate:{body.get('model')}")
+    if "SLIP" in text and body.get("model") == "mayura:v1":
+        # The first model drops a decimal; the second gets it right.
+        text = re.sub(r"(\d+)\.\d+", r"\1", text, count=1)
     if "MANGLE" in text:
         text = re.sub(r"\d+", lambda m: str(int(m.group()) + 1), text, count=1)
     return {"request_id": "stub", "translated_text": f"हिन्दी: {text}", "source_language_code": body["source_language_code"]}
