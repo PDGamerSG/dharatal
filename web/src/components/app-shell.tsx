@@ -36,6 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <nav aria-label="Main" className="-mr-4 flex min-w-0 items-center gap-1 overflow-x-auto pr-4 [scrollbar-width:none] sm:mr-0 sm:pr-0">
             <TopLink to="/">Projects</TopLink>
+            <TopLink to="/board">Board</TopLink>
             <TopLink to="/insights">Insights</TopLink>
             <TopLink to="/rules">Rule pack</TopLink>
             <TopLink to="/services">Services</TopLink>

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { toast } from "sonner"
-import { FolderOpenIcon } from "lucide-react"
+import { ArrowRightIcon, FolderOpenIcon } from "lucide-react"
 
 import { SeverityDot } from "@/components/marks"
 import { NewProjectDialog } from "@/components/project-form"
@@ -13,7 +13,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useLoad } from "@/hooks/use-load"
 import { api, type Project, type ReviewRow } from "@/lib/api"
-import { SEVERITIES, SEVERITY_LABEL, when } from "@/lib/format"
+import { count, crore, SEVERITIES, SEVERITY_LABEL, when } from "@/lib/format"
 
 function latestDone(project: Project): ReviewRow | undefined {
   return [...project.reviews].reverse().find((review) => review.status === "done")
@@ -56,6 +56,41 @@ function DemoButton({ variant }: { variant?: "default" | "outline" }) {
       {busy && <Spinner data-icon="inline-start" />}
       {busy ? "Loading demo project" : "Load demo project"}
     </Button>
+  )
+}
+
+/** One line across every project: what waits for a decision, and what is at stake. */
+function Portfolio() {
+  const { data } = useLoad(api.board, "board")
+  if (!data || data.cards.length === 0) return null
+  const open = data.cards.filter((c) => c.status === "pending_review")
+  const critical = open.filter((c) => c.severity === "critical").length
+  const stake = data.cards.filter((c) => c.status !== "rejected").reduce((sum, c) => sum + (c.cost_high ?? 0), 0)
+  return (
+    <section
+      aria-label="Across projects"
+      className="flex flex-col gap-3 rounded-lg border bg-sheet px-4 py-3 sm:flex-row sm:items-center"
+    >
+      <p className="text-sm">
+        <span className="font-semibold">{count(open.length, "observation")}</span> awaiting decision across{" "}
+        {count(data.projects.length, "project")}
+        {critical > 0 && (
+          <>
+            , <span className="font-semibold text-critical">{critical} critical</span>
+          </>
+        )}
+        {stake > 0 && (
+          <>
+            ; missing structures put up to <span className="font-semibold">{crore(stake)}</span> at stake
+          </>
+        )}
+        .
+      </p>
+      <Button variant="outline" size="sm" className="sm:ml-auto" nativeButton={false} render={<Link to="/board" />}>
+        Open the board
+        <ArrowRightIcon data-icon="inline-end" />
+      </Button>
+    </section>
   )
 }
 
@@ -111,6 +146,8 @@ export function ProjectsPage() {
           </EmptyContent>
         </Empty>
       )}
+
+      {data && data.length > 0 && <Portfolio />}
 
       {data && data.length > 0 && (
         <section className="rounded-lg border bg-sheet">

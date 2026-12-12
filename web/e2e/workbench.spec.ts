@@ -213,6 +213,40 @@ test("the services page shows and tests the connections", async ({ page }) => {
   await expect(table.getByRole("row", { name: /Wording and free questions/ })).toContainText(/Answered in \d+ ms/)
 })
 
+test("the board moves observations across projects from review to a decision", async ({ page }) => {
+  await page.goto("/board")
+  const toReview = page.getByRole("region", { name: "To review", exact: true })
+  const referred = page.getByRole("region", { name: "Referred", exact: true })
+  const rejected = page.getByRole("region", { name: "Rejected", exact: true })
+  await expect(toReview.getByRole("listitem").first()).toBeVisible()
+  const before = Number(await page.getByTestId("column-referred-count").textContent())
+
+  await page.getByLabel("Officer").fill("SE (Bridges)")
+  const card = toReview.getByRole("listitem").first()
+  const title = (await card.getByRole("link").textContent()) ?? ""
+  await card.getByRole("button", { name: /^Move observation:/ }).click()
+  await page.getByRole("menuitem", { name: "Refer" }).click()
+  await expect(referred.getByRole("link", { name: title, exact: true })).toBeVisible()
+  await expect(page.getByTestId("column-referred-count")).toHaveText(String(before + 1))
+  await expect(referred.getByText("Referred by SE (Bridges)").first()).toBeVisible()
+
+  // A rejection needs the officer's remark.
+  await toReview.getByRole("listitem").first().getByRole("button", { name: /^Move observation:/ }).click()
+  await page.getByRole("menuitem", { name: "Reject…" }).click()
+  const dialog = page.getByRole("dialog")
+  await expect(dialog.getByRole("button", { name: "Reject" })).toBeDisabled()
+  await dialog.getByLabel("Why does it not hold?").fill("Checked on site; the structure exists")
+  await dialog.getByRole("button", { name: "Reject" }).click()
+  await expect(rejected.getByText("“Checked on site; the structure exists”")).toBeVisible()
+
+  // The decision is on record, and a card opens its review at the observation.
+  await page.reload()
+  await expect(referred.getByRole("link", { name: title, exact: true })).toBeVisible()
+  await referred.getByRole("link", { name: title, exact: true }).click()
+  await expect(page).toHaveURL(/\/reviews\/[a-f0-9]+\?o=/)
+  await expect(page.getByRole("heading", { name: title })).toBeVisible()
+})
+
 test.describe("with the Neo4j review graph", () => {
   test.skip(!process.env.NEO4J_URI, "NEO4J_URI is not set")
 

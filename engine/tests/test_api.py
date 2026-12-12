@@ -50,6 +50,24 @@ def test_demo_review_decisions_and_exports(client):
     assert client.get("/api/rules").json()["rules"]["pack"] == "irc-nh-core"
 
 
+def test_board_holds_the_latest_review_of_each_project(client):
+    board = client.get("/api/board").json()
+    demo = next(p for p in board["projects"] if p["name"].startswith("Demo"))
+    assert demo["revision"] == 2 and demo["consultant"] == "Demo Consultants (synthetic)"
+    review = client.get(f"/api/reviews/{demo['review_id']}").json()["result"]["observations"]
+    cards = [c for c in board["cards"] if c["project_id"] == demo["id"]]
+    assert len(cards) == len(review) > 0
+    status = {o["id"]: o["status"] for o in review}
+    assert all(c["status"] == status[c["id"]] and c["review_id"] == demo["review_id"] for c in cards)
+    assert any(c["cost_high"] for c in cards if c["category"] == "ground")
+
+    card = next(c for c in cards if c["status"] == "pending_review")
+    client.post(f"/api/reviews/{card['review_id']}/decisions",
+                json={"observation_ids": [card["id"]], "status": "referred", "officer": "SE (Bridges)"})
+    moved = next(c for c in client.get("/api/board").json()["cards"] if c["id"] == card["id"] and c["project_id"] == demo["id"])
+    assert moved["status"] == "referred" and moved["officer"] == "SE (Bridges)"
+
+
 def test_upload_rejects_unsupported_files(client):
     pid = client.post("/api/projects", json={"name": "Upload test"}).json()["id"]
     r = client.post(f"/api/projects/{pid}/reviews", files=[("files", ("notes.txt", b"hello", "text/plain"))])

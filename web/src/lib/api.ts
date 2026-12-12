@@ -466,6 +466,39 @@ export interface Health {
   ocr?: boolean
 }
 
+export interface BoardCard {
+  id: string
+  project_id: string
+  review_id: string
+  check_id: string
+  category: Category
+  severity: Severity
+  title: string
+  chainage: number | null
+  status: Decision
+  remark: string
+  officer: string
+  decided_at: string | null
+  cost_low: number | null
+  cost_high: number | null
+  reply_position: ReplyPosition | null
+}
+
+export interface BoardProject {
+  id: string
+  name: string
+  consultant: string | null
+  nh_number: string | null
+  review_id: string
+  revision: number
+  label: string
+}
+
+export interface Board {
+  projects: BoardProject[]
+  cards: BoardCard[]
+}
+
 export class ApiError extends Error {
   status: number
   constructor(status: number, message: string) {
@@ -526,6 +559,7 @@ export const api = {
     return call<{ transcript: string; language: string }>("/transcribe", { method: "POST", body: form })
   },
   projects: () => call<Project[]>("/projects"),
+  board: () => call<Board>("/board"),
   project: (pid: string) => call<Project>(`/projects/${pid}`),
   createProject: (body: Record<string, unknown>) => call<Project>("/projects", json(body)),
   deleteProject: (pid: string) => call<{ ok: boolean }>(`/projects/${pid}`, { method: "DELETE" }),
