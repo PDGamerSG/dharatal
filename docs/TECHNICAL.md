@@ -231,6 +231,13 @@ gradients along the profile and at vertical curves, a curve against the minimum 
 basis, underpass clearances, bridge and culvert classification by length, project design speed, two-lane
 carriageway width and pavement design life. The workbench shows the pack on the Rule pack page.
 
+A rule binds a DPR only if it was in force on the DPR's date. Each rule is in force from the edition year of the
+code its clause cites (`IRC:SP:84-2019` from 2019; a clause citing two codes from the earlier), or from explicit
+`in_force: {from, to}` dates, which is how a MoRTH circular or a superseded edition is entered. The DPR's date is the
+officer's `dpr_date` for the project, or the month and year printed on the first two pages of the Main Report
+("December 2025"). A rule not in force is listed as skipped with the reason, so an older DPR is not held to a later
+code. Without a date every rule applies. `GET /api/rules` gives each rule's `in_force_from` and `in_force_to`.
+
 A rule can read `declared`: it is true for a curve or gradient inside a stretch that Schedule D or Schedule B
 lists as a deviation. The radius rules do not report a curve that the DPR has already declared.
 

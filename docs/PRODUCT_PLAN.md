@@ -49,7 +49,7 @@ The consultant-side use matters for adoption. A tool that only the reviewer hold
 2. **Drawings.** Scanned pages are read; next, title-block reading for GADs and plan-and-profile sheets, and structure particulars from GAD text.
 3. **Elevation data.** Terrain classification and gradient plausibility from a digital elevation model along the alignment.
 4. **Authoritative layers.** Replace open map data with PM GatiShakti layers (drainage, railways, forest and protected-area boundaries, utilities).
-5. **Rule pack growth.** Six-lane manual, expressway manual, hill roads, bridge codes, MoRTH circulars; each circular as a dated rule so that a DPR is checked against the rules in force on its date.
+5. **Rule pack growth.** Six-lane manual, expressway manual, hill roads, bridge codes, MoRTH circulars. Rules are now dated (in force from their code edition or explicit dates, against the DPR's date); next, enter the circulars.
 6. **Quantity take-off.** Pavement quantities are checked; next, earthwork from cross-section lengths and levels.
 7. **Rates.** Compare BOQ rates with the applicable Schedule of Rates.
 8. **Integration.** Submit and return observations through Data Lake; single sign-on; role-based access.
