@@ -114,7 +114,11 @@ export function ProjectPage() {
             <div className="flex flex-wrap gap-1.5">
               {particulars.map(([key, value]) => (
                 <Badge key={key} variant="secondary">
-                  {key === "nh_number" ? `NH-${value}` : `${titleCase(key)}: ${titleCase(String(value))}`}
+                  {key === "nh_number"
+                    ? `NH-${value}`
+                    : key === "dpr_date"
+                      ? `DPR date: ${value}`
+                      : `${titleCase(key)}: ${titleCase(String(value))}`}
                 </Badge>
               ))}
             </div>

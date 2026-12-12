@@ -96,6 +96,12 @@ export function RulesPage() {
                         <div>
                           {rule.clause.code}, {rule.clause.ref}
                         </div>
+                        {rule.in_force_from && (
+                          <div className="mt-0.5 text-xs text-muted-foreground">
+                            In force from {rule.in_force_from.endsWith("-01-01") ? rule.in_force_from.slice(0, 4) : rule.in_force_from}
+                            {rule.in_force_to ? ` to ${rule.in_force_to}` : ""}
+                          </div>
+                        )}
                         <div className="mt-0.5 text-xs/relaxed text-muted-foreground">
                           {rule.clause.text}
                         </div>

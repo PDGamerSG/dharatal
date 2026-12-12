@@ -64,6 +64,20 @@ test("on a phone every menu link and tab can be reached", async ({ browser }) =>
   await phone.close()
 })
 
+test("the corridor map shows forest, sanctuary and water the DPR does not address", async ({ page }) => {
+  await page.goto(`/reviews/${r1}?tab=map`)
+  const table = page.getByTestId("clearances")
+  await expect(table.getByRole("row")).toHaveCount(4)
+  await expect(table.getByRole("row", { name: /Synthetic reserve forest/ })).toContainText("Not addressed")
+  await expect(table.getByRole("row", { name: /Synthetic wildlife sanctuary/ })).toContainText("m away")
+  await expect(page.locator("svg path title", { hasText: "Synthetic irrigation tank (water body)" })).toHaveCount(1)
+})
+
+test("the rule pack shows when each rule came into force", async ({ page }) => {
+  await page.goto("/rules")
+  await expect(page.getByText("In force from 2019").first()).toBeVisible()
+})
+
 test("filters narrow the list by severity", async ({ page }) => {
   await page.goto(`/reviews/${r1}`)
   const boxes = page.getByRole("checkbox", { name: /^Select observation:/ })
@@ -177,6 +191,7 @@ test("a new project takes an upload and reviews it", async ({ page }) => {
   await page.getByLabel("Project name").fill("E2E upload project")
   await page.getByLabel("National Highway number").fill("753B")
   await page.getByLabel("DPR consultant").fill("E2E Consultants")
+  await page.getByLabel("Date of the DPR").fill("2017-06-01")
   await page.getByRole("button", { name: "Create project" }).click()
   await expect(page).toHaveURL(/\/projects\//)
 
@@ -202,6 +217,9 @@ test("a new project takes an upload and reviews it", async ({ page }) => {
   await expect(page.getByRole("checkbox", { name: /Minor bridge at 9\+990 is in Annexure 7 scanned\.pdf but not in Schedule B/ })).toBeVisible()
   await page.getByRole("tab", { name: "Coverage" }).click()
   await expect(page.getByText("Read by OCR: page 1")).toBeVisible()
+  // A DPR of June 2017 is not held to IRC:SP:84-2019.
+  await expect(page.getByText("Rules in force on 2017-06-01")).toBeVisible()
+  await expect(page.getByText(/Not in force on the DPR's date \(2017-06-01\): IRC:SP:84-2019 was issued in 2019/).first()).toBeVisible()
 })
 
 test("the services page shows and tests the connections", async ({ page }) => {

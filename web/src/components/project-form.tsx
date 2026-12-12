@@ -38,6 +38,7 @@ export function NewProjectDialog() {
   const [name, setName] = useState("")
   const [nh, setNh] = useState("")
   const [consultant, setConsultant] = useState("")
+  const [dprDate, setDprDate] = useState("")
   const [terrain, setTerrain] = useState("plain_rolling")
   const [lanes, setLanes] = useState("4")
   const [missing, setMissing] = useState(false)
@@ -54,6 +55,7 @@ export function NewProjectDialog() {
         name: name.trim(),
         nh_number: nh.trim(),
         consultant: consultant.trim(),
+        dpr_date: dprDate,
         terrain,
         lanes: Number(lanes),
       })
@@ -105,6 +107,13 @@ export function NewProjectDialog() {
                 onChange={(event) => setConsultant(event.target.value)}
               />
               <FieldDescription>Optional. Insights show which checks fail again for the same consultant.</FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="project-dpr-date">Date of the DPR</FieldLabel>
+              <Input id="project-dpr-date" type="date" value={dprDate} onChange={(event) => setDprDate(event.target.value)} />
+              <FieldDescription>
+                Optional. Code rules not yet in force on this date are not applied. Without it, the date on the Main Report cover is used.
+              </FieldDescription>
             </Field>
             <div className="grid grid-cols-2 gap-4">
               <Field>
