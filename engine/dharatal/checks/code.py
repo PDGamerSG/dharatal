@@ -198,7 +198,12 @@ def code_compliance(ctx: ReviewContext) -> None:
             evidence = [ev(a.replace("_", " ").capitalize(), rec, a if a != "length" else "span_text") for a in attrs]
             if rule["target"] != "param" and not rec.sources.get(attrs[0] if attrs[0] != "length" else "span_text"):
                 evidence = [ev("Row as printed", rec)]
-            chainage = rec.get("chainage") or rec.get("ch_from")
+            if rec.get("chainage") is not None:
+                chainage = ctx.pos(rec, "design")
+            elif rec.get("ch_from") is not None:
+                chainage = ctx.pos(rec, "design", "ch_from")
+            else:
+                chainage = None
             if rule["target"] == "structure":
                 # One observation per structure, however many documents repeat it.
                 key = [rec.get("type"), round(chainage or 0, -1)]

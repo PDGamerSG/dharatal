@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useLoad } from "@/hooks/use-load"
 import { api, type GraphNode, type ReviewGraph } from "@/lib/api"
-import { chainage } from "@/lib/format"
+import { chainage, count } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 /** A CSS colour token as rgb(), which the canvas renderer draws reliably. */
@@ -206,7 +206,7 @@ export function Links({ reviewId, onOpenObservation }: Props) {
                     {s.chainage != null && <span className="text-muted-foreground"> at {chainage(s.chainage)}</span>}
                   </span>
                   <span className="text-xs text-muted-foreground tabular-nums">
-                    {s.findings} findings, {s.documents} lists
+                    {count(s.findings, "finding")}, {count(s.documents, "list")}
                   </span>
                 </button>
               </li>

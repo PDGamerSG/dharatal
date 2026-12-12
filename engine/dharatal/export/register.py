@@ -10,6 +10,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
 from ..chainage import format_chainage
+from .dates import review_day
 
 CATEGORY = {"arithmetic": "Arithmetic", "cross_document": "Across documents", "code": "Codes",
             "completeness": "Completeness", "ground": "Ground"}
@@ -64,8 +65,8 @@ def write_register(result: dict[str, Any], path: str, log: dict[str, Any] | None
         (REVIEW_NOTE, ""),
         ("", ""),
         ("Project", project.get("name", "")),
-        ("National Highway", f"NH-{project.get('nh_number', '-')}"),
-        ("Review generated", result["generated_at"]),
+        ("National Highway", f"NH-{project['nh_number']}" if project.get("nh_number") else "-"),
+        ("Review generated", review_day(result["generated_at"])),
         ("Engine", f"{result['engine']['name']} {result['engine']['version']}"),
         ("", ""),
         ("Files read", cov["files"]),
@@ -110,7 +111,7 @@ def write_register(result: dict[str, Any], path: str, log: dict[str, Any] | None
                 o["severity"].capitalize(),
                 CATEGORY.get(o["category"], o["category"]),
                 o["check_id"],
-                format_chainage(o["chainage"]) if o.get("chainage") is not None else "",
+                format_chainage(round(o["chainage"])) if o.get("chainage") is not None else "",
                 o["title"],
                 o["detail"],
                 "\n".join(evidence_line(e) for e in o["evidence"]),

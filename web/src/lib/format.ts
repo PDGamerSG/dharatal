@@ -37,10 +37,10 @@ export const DECISION_LABEL: Record<Decision, string> = {
 /** 5293 → "5+293", the way a chainage is written on a drawing. */
 export function chainage(metres: number | null | undefined): string {
   if (metres === null || metres === undefined || Number.isNaN(metres)) return ""
-  const whole = Math.round(metres)
+  const whole = Math.round(Math.abs(metres))
   const km = Math.floor(whole / 1000)
   const m = whole - km * 1000
-  return `${km}+${String(m).padStart(3, "0")}`
+  return `${metres < 0 && whole > 0 ? "-" : ""}${km}+${String(m).padStart(3, "0")}`
 }
 
 export function km(metres: number, digits = 1): string {
@@ -66,4 +66,16 @@ export function titleCase(value: string): string {
 /** Rupees in crore, as estimates are read in India. */
 export function crore(value: number): string {
   return `₹ ${(value / 1e7).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} crore`
+}
+
+/** "NH-753B", "nh 753b" and "753B" are one highway: "753B". */
+export function nhNumber(value: string): string {
+  return value.replace(/^\s*N\.?\s*H\.?\s*[-:]?\s*/i, "").trim().toUpperCase()
+}
+
+/** "2024-03-01" → "1 Mar 2024". */
+export function day(iso: string): string {
+  const date = new Date(`${iso.slice(0, 10)}T00:00:00`)
+  if (Number.isNaN(date.getTime())) return iso
+  return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
 }

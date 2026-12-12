@@ -9,7 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import type { Category, Decision, Observation, Severity } from "@/lib/api"
-import { CATEGORIES, CATEGORY_LABEL, chainage, DECISIONS, DECISION_LABEL, SEVERITIES, SEVERITY_LABEL } from "@/lib/format"
+import { CATEGORIES, CATEGORY_LABEL, chainage, count, DECISIONS, DECISION_LABEL, SEVERITIES, SEVERITY_LABEL } from "@/lib/format"
 import { activeFilterCount, useWorkbench } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -142,7 +142,7 @@ export function ObservationList({ all, shown, checked, onChecked }: Props) {
     <div className="flex min-h-0 flex-col gap-2">
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
-          {shown.length === all.length ? `${all.length} observations` : `${shown.length} of ${all.length} observations`}
+          {shown.length === all.length ? count(all.length, "observation") : `${shown.length} of ${count(all.length, "observation")}`}
         </span>
         {active > 0 && (
           <Button variant="ghost" size="xs" onClick={clearFilters}>

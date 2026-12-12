@@ -243,7 +243,7 @@ def hidden_sheets(ctx: ReviewContext) -> None:
             run,
             key=[doc.id, "hidden", len(doc.hidden_sheets), n_cells],
             severity="minor" if readers else "advisory",
-            title=f"{len(doc.hidden_sheets)} of {n_sheets} sheets of {doc.name} are hidden",
+            title=f"{len(doc.hidden_sheets)} of {n_sheets} sheets of {doc.name} {'is' if len(doc.hidden_sheets) == 1 else 'are'} hidden",
             detail=f"Hidden sheets: {names}{more}. {detail} This review did not examine the hidden sheets.",
             evidence=evidence,
             requirement=Requirement(

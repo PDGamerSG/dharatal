@@ -4,7 +4,7 @@ import { XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useWidth } from "@/hooks/use-width"
 import type { Crossing, Entity, Observation } from "@/lib/api"
-import { chainage, SEVERITY_LABEL } from "@/lib/format"
+import { chainage, count, SEVERITY_LABEL } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 interface Props {
@@ -77,6 +77,7 @@ export function CorridorStrip({ start, end, crossings, entities, observations, v
   }, [observations, start, end, width])
 
   const unlocated = observations.filter((o) => o.chainage === null).length
+  const outside = observations.filter((o) => o.chainage !== null && (o.chainage < start || o.chainage > end)).length
   const proposed = entities.filter((e) => e.scope === "proposed" && e.chainage !== null)
 
   function pointer(event: React.PointerEvent<SVGSVGElement>) {
@@ -273,7 +274,8 @@ export function CorridorStrip({ start, end, crossings, entities, observations, v
               </Button>
             </>
           ) : (
-            <span>Drag along the strip to pick a stretch{unlocated > 0 ? `. ${unlocated} observations have no chainage.` : "."}</span>
+            <span>Drag along the strip to pick a stretch{unlocated > 0 ? `. ${count(unlocated, "observation")} ${unlocated === 1 ? "has" : "have"} no chainage` : ""}
+              {outside > 0 ? `. ${count(outside, "observation")} ${outside === 1 ? "lies" : "lie"} outside the project limits` : ""}.</span>
           )}
         </span>
       </div>

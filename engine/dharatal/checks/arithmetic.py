@@ -113,11 +113,14 @@ def segment_continuity(ctx: ReviewContext) -> None:
             if abs(gap) <= tol:
                 continue
             word = "gap" if gap > 0 else "overlap"
+            # A gap runs from the end of one row to the start of the next; an overlap from the
+            # start of the next row back to the end of the first, so show it in chainage order.
+            lo, hi = (prev.get("ch_to"), cur.get("ch_from")) if gap > 0 else (cur.get("ch_from"), min(prev.get("ch_to"), cur.get("ch_to")))
             ctx.flag(
                 run,
                 key=[cur.doc_id, cur.group, prev.get("ch_to"), cur.get("ch_from")],
                 severity="major",
-                title=f"{fmt(abs(gap))} m {word} between {km(prev.get('ch_to'))} and {km(cur.get('ch_from'))}",
+                title=f"{fmt(abs(gap))} m {word} between {km(lo)} and {km(hi)}",
                 detail=(
                     f"One row ends at {km(prev.get('ch_to'))}. The next row starts at {km(cur.get('ch_from'))}. "
                     f"The table should cover the project highway without a {word}."
@@ -127,8 +130,8 @@ def segment_continuity(ctx: ReviewContext) -> None:
                     "A table that divides the project highway into stretches must cover every metre exactly once."
                 ),
                 action=f"Remove the {word}: correct the end chainage of the first row or the start chainage of the next.",
-                subject=f"{km(prev.get('ch_to'))} to {km(cur.get('ch_from'))}",
-                chainage=min(prev.get("ch_to"), cur.get("ch_from")),
+                subject=f"{km(lo)} to {km(hi)}",
+                chainage=lo,
             )
 
 

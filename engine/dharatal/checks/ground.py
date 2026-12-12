@@ -166,6 +166,7 @@ def ground_checks(ctx: ReviewContext) -> None:
                 continue
             c["status"] = "missing"
             name = c["name"] or f"unnamed {c['subtype']}"
+            what = f"{c['subtype']} '{c['name']}'" if c["name"] else f"unnamed {c['subtype']}"
             evidence = [_ground_evidence(c, "Watercourse on the ground")]
             if near is not None:
                 evidence.append(ev(f"Nearest structure listed ({fmt(round(dist))} m away) in {near.doc_name}", near))
@@ -175,7 +176,7 @@ def ground_checks(ctx: ReviewContext) -> None:
                 severity=WATER_SEVERITY[c["subtype"]],
                 title=f"No cross-drainage structure within {fmt(reach)} m of the {c['subtype']} crossing at {km(round(c['chainage']))} ({name})",
                 detail=(
-                    f"Open map data shows the {c['subtype']} '{name}' crossing the submitted alignment at {km(round(c['chainage']))}. "
+                    f"Open map data shows the {what} crossing the submitted alignment at {km(round(c['chainage']))}. "
                     + (
                         f"The nearest bridge or culvert in the structure lists is {fmt(round(dist))} m away, at {km(D(near))}."
                         if near is not None
@@ -239,7 +240,7 @@ def ground_checks(ctx: ReviewContext) -> None:
                 severity="major",
                 title=f"No junction or grade separator within {fmt(tol['ground_road_m'])} m of the crossing with {name} at {km(round(c['chainage']))}",
                 detail=(
-                    f"Open map data shows the {c['subtype']} road '{name}' {c['how']} the submitted alignment at {km(round(c['chainage']))}. "
+                    (f"Open map data shows the {c['subtype']} road '{name}' " if (c["ref"] or c["name"]) else f"Open map data shows an unnamed {c['subtype']} road ") + f"{c['how']} the submitted alignment at {km(round(c['chainage']))}. "
                     "The junction list and the structure lists have nothing at this place."
                 ),
                 evidence=evidence,

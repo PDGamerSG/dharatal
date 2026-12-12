@@ -34,7 +34,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useLoad } from "@/hooks/use-load"
 import { useTitle } from "@/hooks/use-title"
 import { api, type ReviewRow } from "@/lib/api"
-import { titleCase, when } from "@/lib/format"
+import { chainage, day, nhNumber, titleCase, when } from "@/lib/format"
 
 function ReviewState({ review }: { review: ReviewRow }) {
   if (review.status === "done") return <SeverityCounts summary={review.summary} />
@@ -46,6 +46,31 @@ function ReviewState({ review }: { review: ReviewRow }) {
       <span className="text-xs text-muted-foreground">{review.message || "Waiting"}</span>
     </Progress>
   )
+}
+
+/** One project particular as an engineer writes it: "NH-753B", "4-lane", "Start chainage 12+500". */
+function particular(key: string, value: unknown): string {
+  const text = String(value)
+  switch (key) {
+    case "nh_number":
+      return `NH-${nhNumber(text)}`
+    case "lanes":
+      return `${text}-lane`
+    case "terrain":
+      return `Terrain: ${titleCase(text)}`
+    case "consultant":
+      return `Consultant: ${text}`
+    case "start_chainage_km":
+      return `Start chainage ${chainage(Number(value) * 1000)}`
+    case "length_km":
+      return `Length ${Number(value).toLocaleString("en-IN")} km`
+    case "alignment_reversed":
+      return "Alignment drawn end to start"
+    case "dpr_date":
+      return `DPR date: ${day(text)}`
+    default:
+      return `${titleCase(key)}: ${text}`
+  }
 }
 
 export function ProjectPage() {
@@ -112,15 +137,13 @@ export function ProjectPage() {
           <div className="flex flex-col gap-2">
             <h1 className="max-w-3xl text-2xl leading-tight font-bold">{project.name}</h1>
             <div className="flex flex-wrap gap-1.5">
-              {particulars.map(([key, value]) => (
-                <Badge key={key} variant="secondary">
-                  {key === "nh_number"
-                    ? `NH-${value}`
-                    : key === "dpr_date"
-                      ? `DPR date: ${value}`
-                      : `${titleCase(key)}: ${titleCase(String(value))}`}
-                </Badge>
-              ))}
+              {particulars
+                .filter(([key, value]) => !(key === "alignment_reversed" && !value))
+                .map(([key, value]) => (
+                  <Badge key={key} variant="secondary">
+                    {particular(key, value)}
+                  </Badge>
+                ))}
             </div>
           </div>
           <div className="flex shrink-0 gap-2">

@@ -16,7 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useLoad } from "@/hooks/use-load"
 import { useTitle } from "@/hooks/use-title"
 import { api } from "@/lib/api"
-import { CATEGORY_LABEL, chainage, crore, when } from "@/lib/format"
+import { CATEGORY_LABEL, chainage, count, crore, when } from "@/lib/format"
 
 function Section({ title, lead, children }: { title: string; lead: string; children: React.ReactNode }) {
   return (
@@ -277,7 +277,7 @@ export function InsightsPage() {
                         )}
                       </span>
                       <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                        {c.findings} findings, {c.projects} projects
+                        {count(c.findings, "finding")}, {count(c.projects, "project")}
                       </span>
                     </li>
                   ))}

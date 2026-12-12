@@ -61,11 +61,15 @@ def format_chainage(metres: float | None) -> str:
     """``45200.0`` -> ``45+200``."""
     if metres is None:
         return "-"
-    km = int(metres // 1000)
-    rest = metres - km * 1000
+    sign = "-" if metres < 0 else ""
+    whole = round(abs(metres), 2)
+    km, rest = divmod(whole, 1000)
+    km, rest = int(km), round(rest, 2)
+    if rest >= 1000:
+        km, rest = km + 1, 0.0
     if abs(rest - round(rest)) < 0.005:
-        return f"{km}+{int(round(rest)):03d}"
-    return f"{km}+{rest:06.2f}"
+        return f"{sign}{km}+{int(round(rest)):03d}"
+    return f"{sign}{km}+{rest:06.2f}"
 
 
 def parse_number(text: object) -> float | None:

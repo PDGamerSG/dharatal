@@ -150,6 +150,7 @@ def land_area(ctx: ReviewContext, run: CheckRun, rows: list[Record]) -> None:
                 evidence = [ev("Stated total", r)] + [ev("Land area", x, "land_area_ha") for x in details]
                 subject, at = "Total land area", None
                 calculation = f"The {len(details)} listed areas sum to {fmt(expected, 4)} ha."
+                details = []  # a later total (the next village) sums only the rows after this one
             else:
                 details.append(r)
                 if stated is None or not (bounds := _interval(ctx, r)):
@@ -166,7 +167,7 @@ def land_area(ctx: ReviewContext, run: CheckRun, rows: list[Record]) -> None:
                 expected = length * width / 10000
                 at = bounds[0]
                 subject = f"Land area from {km(at)} to {km(bounds[1])}"
-                calculation = f"{fmt(length)} m x {fmt(width)} m of additional width gives {fmt(expected, 4)} ha."
+                calculation = f"{fmt(length)} m × {fmt(width)} m of additional width gives {fmt(expected, 4)} ha."
             run.examined += 1
             difference, tolerance = abs(stated - expected), 0.1 * expected
             if difference <= tolerance or isclose(difference, tolerance):

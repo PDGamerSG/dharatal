@@ -35,7 +35,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useLoad } from "@/hooks/use-load"
 import { useTitle } from "@/hooks/use-title"
 import { api, type Decision } from "@/lib/api"
-import { crore, km, SEVERITIES, SEVERITY_LABEL } from "@/lib/format"
+import { count, crore, km, nhNumber, SEVERITIES, SEVERITY_LABEL } from "@/lib/format"
 import { applyFilters, sortObservations } from "@/lib/review"
 import { useWorkbench } from "@/lib/store"
 
@@ -228,7 +228,7 @@ function Workbench({ rid }: { rid: string }) {
           <div className="flex min-w-0 flex-col gap-2">
             <h1 className="max-w-4xl text-2xl leading-tight font-bold text-balance">{project?.name ?? result.project.name ?? "DPR review"}</h1>
             <div className="flex flex-wrap items-center gap-1.5">
-              {result.project.nh_number && <Badge variant="stone">NH-{result.project.nh_number}</Badge>}
+              {result.project.nh_number && <Badge variant="stone">NH-{nhNumber(result.project.nh_number)}</Badge>}
               {result.alignment && <Badge variant="secondary">{km(result.alignment.length_m)} on the alignment</Badge>}
               {result.project.lanes && <Badge variant="secondary">{result.project.lanes}-lane</Badge>}
               {result.project.dpr_date && (
@@ -311,14 +311,17 @@ function Workbench({ rid }: { rid: string }) {
                   .map((s) => `${summary.by_severity[s]} ${SEVERITY_LABEL[s].toLowerCase()}`)
                   .join(", ")}. `}
           </span>
-          {result.coverage.checks_run} checks examined {result.coverage.items_examined.toLocaleString("en-IN")} items in{" "}
-          {result.coverage.files} files in {result.duration_s.toFixed(1)} s.
+          {count(result.coverage.checks_run, "check")} examined {result.coverage.items_examined.toLocaleString("en-IN")} items in{" "}
+          {count(result.coverage.files, "file")} in {result.duration_s.toFixed(1)} s.
           {summary.total > 0 && ` Officer decisions recorded: ${decided} of ${summary.total}.`}
           {summary.omission_cost && (
             <span className="text-foreground">
               {" "}
               {summary.omission_cost.crossings} crossing{summary.omission_cost.crossings === 1 ? "" : "s"} without a structure would cost{" "}
-              {crore(summary.omission_cost.low)} to {crore(summary.omission_cost.high)} at the DPR's own rates if added during construction
+              {summary.omission_cost.low === summary.omission_cost.high
+                ? crore(summary.omission_cost.high)
+                : `${crore(summary.omission_cost.low)} to ${crore(summary.omission_cost.high)}`}{" "}
+              at the DPR's own rates if added during construction
               {summary.omission_cost.share_of_estimate_high
                 ? `, up to ${(summary.omission_cost.share_of_estimate_high * 100).toFixed(1)}% of the estimate of ${crore(summary.estimate!.amount)}`
                 : ""}

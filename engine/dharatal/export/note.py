@@ -9,6 +9,7 @@ decision log; the recommendation follows a fixed rule, stated in the note.
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from typing import Any, Callable
 
@@ -37,21 +38,21 @@ def paragraphs(result: dict[str, Any], review: dict[str, Any], project: dict[str
     sev = Counter(o["severity"] for o in live)
     cov = result["coverage"]
     p = result["project"]
-    nh = p.get("nh_number") or project.get("particulars", {}).get("nh_number") or "-"
+    nh = re.sub(r"^\s*N\.?\s*H\.?\s*[-:]?\s*", "", str(p.get("nh_number") or project.get("particulars", {}).get("nh_number") or ""), flags=re.I).strip().upper()
     consultant = project.get("particulars", {}).get("consultant")
     out: list[tuple[str, str]] = [
         ("heading", f"Note for approval: review of the DPR, submission R{review['revision']}"),
-        ("para", f"Project: {project['name']}. National Highway: NH-{nh}." + (f" DPR consultant: {consultant}." if consultant else "")),
+        ("para", f"Project: {project['name']}. National Highway: {('NH-' + nh) if nh else 'not stated'}." + (f" DPR consultant: {consultant}." if consultant else "")),
         ("para", f"Submission: {review['label']}. Reviewed on {review_day(result['generated_at'])}."),
         ("heading", "1. Scope of the review"),
         ("para",
          f"{cov['files']} files were read: {cov['pdf_pages_read']} of {cov['pdf_pages']} PDF pages and {cov['sheets']} worksheets. "
          f"{cov['checks_run']} checks examined {indian(cov['items_examined'])} items: arithmetic, the estimate's formulas, the quantity "
          f"take-off, agreement between volumes, the design codes, completeness, and the crossings of the alignment on the ground."
-         + (f" {cov['pdf_pages'] - cov['pdf_pages_read']} pages could not be read by machine and were read manually." if cov['pdf_pages'] > cov['pdf_pages_read'] else "")),
+         + (f" {cov['pdf_pages'] - cov['pdf_pages_read']} pages could not be read by machine and need a manual check." if cov['pdf_pages'] > cov['pdf_pages_read'] else "")),
         ("heading", "2. Observations"),
         ("para",
-         f"{_plural(len(obs), 'observation')} were raised. The reviewing officer accepted {decided['accepted']}, rejected "
+         f"{_plural(len(obs), 'observation')} {'was' if len(obs) == 1 else 'were'} raised. The reviewing officer accepted {decided['accepted']}, rejected "
          f"{decided['rejected']} and referred {decided['referred']}; {decided['pending_review']} await a decision. "
          f"Excluding rejected ones: " + ", ".join(f"{sev[s]} {SEVERITY_WORD[s]}" for s in SEVERITIES) + "."),
     ]
@@ -59,7 +60,7 @@ def paragraphs(result: dict[str, Any], review: dict[str, Any], project: dict[str
     if serious:
         out.append(("para", "Critical observations:"))
         for o in serious:
-            where = f" (Ch. {format_chainage(o['chainage'])})" if o.get("chainage") is not None else ""
+            where = f" (Ch. {format_chainage(round(o['chainage']))})" if o.get("chainage") is not None else ""
             state = {"accepted": "accepted", "referred": "referred"}.get(o.get("status", ""), "pending")
             out.append(("item", f"{o['title']}{where} [{o['check_id']}, {state}]"))
     if change:
@@ -74,14 +75,20 @@ def paragraphs(result: dict[str, Any], review: dict[str, Any], project: dict[str
         if claims and claims.get("replies"):
             nb = claims["counts"].get("not_borne_out", 0)
             out.append(("para",
-                        f"The consultant replied to {claims['replies']} observations. "
-                        + (f"{nb} replied as complied are found again in this submission." if nb else "Every reply of compliance is borne out.")))
+                        f"The consultant replied to {_plural(claims['replies'], 'observation')}. "
+                        + (f"{_plural(nb, 'observation')} replied as complied {'is' if nb == 1 else 'are'} found again in this submission." if nb else "Every reply of compliance is borne out.")))
     n = "4" if change else "3"
-    pending_serious = sum(1 for o in live if o["severity"] in ("critical", "major") and o.get("status") != "referred")
-    if sev["critical"] or sev["major"]:
-        counts = " and ".join(f"{sev[s]} {s}" for s in ("critical", "major") if sev[s])
+    standing = [o for o in live if o["severity"] in ("critical", "major") and o.get("status") != "referred"]
+    pending_serious = len(standing)
+    by = {s: sum(1 for o in standing if o["severity"] == s) for s in ("critical", "major")}
+    referred = sum(1 for o in live if o["severity"] in ("critical", "major") and o.get("status") == "referred")
+    if standing:
+        counts = " and ".join(f"{by[s]} {s}" for s in ("critical", "major") if by[s])
         rec = (f"The DPR may be returned to the consultant for compliance with {counts} "
-               f"observation{'s' if sev['critical'] + sev['major'] > 1 else ''}, with the observation letter, before it is considered for approval.")
+               f"observation{'s' if pending_serious > 1 else ''}, with the observation letter, before it is considered for approval.")
+    elif referred:
+        rec = (f"Every critical or major observation that stands is referred ({referred}). The DPR may be considered once the "
+               "referred observations are settled, subject to the minor and advisory observations being addressed in the final DPR.")
     else:
         rec = ("No critical or major observation stands. The DPR may be considered for approval, subject to the minor and "
                "advisory observations being addressed in the final DPR.")
@@ -90,7 +97,7 @@ def paragraphs(result: dict[str, Any], review: dict[str, Any], project: dict[str
         ("para", rec),
         ("para",
          "Rule followed: the DPR is returned while any critical or major observation is accepted or awaits a decision. "
-         f"{_plural(pending_serious, 'critical or major observation')} are in that state."),
+         f"{_plural(pending_serious, 'critical or major observation')} {'is' if pending_serious == 1 else 'are'} in that state."),
         ("note", "The observations are machine-generated and were reviewed by the officer. The recommendation is a draft for the approving officer."),
     ]
     return out

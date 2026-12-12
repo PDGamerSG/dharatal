@@ -24,3 +24,20 @@ def test_review_day_is_the_day_in_india():
     assert review_day("2026-12-12T23:34:31Z") == "13 Dec 2026"
     assert review_day("2026-12-12T10:00:00Z") == "12 Dec 2026"
     assert review_day(None) == "-"
+
+
+def test_nh_number_is_normalised():
+    from dharatal.api.app import normal_nh
+
+    assert normal_nh("NH-753B") == "753B"
+    assert normal_nh("nh 48") == "48"
+    assert normal_nh("N.H. 44") == "44"
+    assert normal_nh("753b") == "753B"
+
+
+def test_chainage_rounds_carries_and_keeps_the_sign():
+    from dharatal.chainage import format_chainage
+
+    assert format_chainage(45999.996) == "46+000"
+    assert format_chainage(-200) == "-0+200"
+    assert format_chainage(0) == "0+000"
