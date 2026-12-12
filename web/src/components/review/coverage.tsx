@@ -61,7 +61,7 @@ function Section({
 function coverageLead(run: number, skipped: number, items: number, empty: number): string {
   const parts = [`${count(run, "check")} ran on ${items.toLocaleString("en-IN")} items.`]
   if (empty) parts.push(`${empty} of them had nothing to test in this submission.`)
-  if (skipped) parts.push(`${count(skipped, "check")} did not apply to this project.`)
+  if (skipped) parts.push(`${count(skipped, "check")} did not run; the table gives the reason.`)
   parts.push("A check with nothing examined proves nothing, so it is listed and not counted as passed.")
   return parts.join(" ")
 }
