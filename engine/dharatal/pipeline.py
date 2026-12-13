@@ -11,7 +11,10 @@ from datetime import datetime, timezone
 from typing import Any, Callable
 
 from . import __version__, costing, ocr
-from .checks import arithmetic, clearances, code, completeness, crossdoc, ground, land, profile, quantity, traffic, workbook
+from .checks import (
+    arithmetic, clearances, code, completeness, crossdoc, economics, ground, hydrology, land, profile, quantity, traffic,
+    workbook,
+)
 from .checks.base import DEFAULT_TOLERANCES, ReviewContext
 from .extract.narrative import infer_context, records_from_text
 from .extract.tables import records_from_table
@@ -22,7 +25,8 @@ from .ingest import list_files, read_document
 from .ingest.classify import DOC_KINDS, classify
 from .models import SEVERITIES, Document, Record
 
-CHECK_GROUPS = [arithmetic.ALL, workbook.ALL, quantity.ALL, crossdoc.ALL, land.ALL, code.ALL, profile.ALL, traffic.ALL, completeness.ALL, ground.ALL, clearances.ALL]
+CHECK_GROUPS = [arithmetic.ALL, workbook.ALL, quantity.ALL, crossdoc.ALL, land.ALL, code.ALL, profile.ALL, traffic.ALL,
+                hydrology.ALL, economics.ALL, completeness.ALL, ground.ALL, clearances.ALL]
 Progress = Callable[[str, float], None]
 
 

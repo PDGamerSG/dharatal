@@ -284,6 +284,30 @@ is major: the pavement is likely too thin. One above 125% is minor: it adds cost
 lane distribution factor with the one IRC:37 sets for the carriageway (0.50 for a single two-lane
 carriageway; 0.75, 0.60 and 0.45 for divided roads with two, three and four lanes each way).
 
+### Economic viability (EIRR)
+
+A DPR justifies the project by its economic internal rate of return (EIRR). EC-01 reads the yearly economic
+costs and benefits from the economic analysis table and finds the EIRR by bisection as the discount rate at
+which the net benefits add up to zero (IRC:SP:30-2009 clause 7.6). It does the same for the three
+sensitivity cases of the NHAI terms of reference (clause 6.1): costs plus 15%, benefits minus 15%, and both.
+A stated base-case EIRR more than 0.5 percentage points from the recomputed one is major. A recomputed EIRR
+below the 12% that clause 8.5 takes as the minimum acceptable rate is major. A missing sensitivity case is minor.
+
+### Clearance above the flood level
+
+IRC:5-2015 clause 106.8.2 sets the minimum clearance from the highest flood level (HFL) to the lowest point
+of a high-level bridge deck by design discharge: 150 mm up to 0.3 cumecs, then 450, 600, 900 and 1,200 mm,
+and 1,500 mm above 3,000 cumecs. HY-01 reads the discharge, HFL and soffit level of each new bridge from the
+hydrology table. A soffit below the minimum for its discharge is major and is reported at the bridge's
+chainage.
+
+### Pipe culvert diameter
+
+IRC:SP:84-2019 clause 7.7(ii) requires pipes of at least 1,200 mm diameter for new pipe culverts; existing
+ones of 900 mm or more may be extended. STR-07 is a rule-pack rule. It reads the diameter from the span
+column ("1 x 0.9 m dia") of every proposed pipe culvert, skips existing ones, and reports one major finding
+per culvert however many documents list it.
+
 ### Completeness
 
 | Id | Check |

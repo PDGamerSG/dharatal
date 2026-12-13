@@ -15,7 +15,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 
 from ..chainage import format_chainage as km
 from ..geo.alignment import write_kml
-from .design import FOREST_END, FOREST_START, RESERVE_OFFSET, RESERVE_START, TYPE_NAMES, boq_total, span_text
+from .design import FOREST_END, FOREST_START, RESERVE_OFFSET, RESERVE_START, TYPE_NAMES, boq_total, hydrology, span_text
 
 NOTICE = "Synthetic document for software testing. Not a real project."
 _styles = getSampleStyleSheet()
@@ -348,7 +348,55 @@ def write_main_report(v: dict[str, Any], path: str) -> None:
             continue
         pdf.h(heading)
         pdf.p(text)
+        if heading.startswith("8 "):
+            _hydrology_table(pdf, v)
+        elif heading.startswith("16 "):
+            _economic_tables(pdf, v)
     pdf.build()
+
+
+def _hydrology_table(pdf: Pdf, v: dict[str, Any]) -> None:
+    rows = []
+    soffits = v.get("soffit_override", {})
+    for i, s in enumerate([s for s in v["structures"] if s["type"] in BRIDGES], start=1):
+        q, hfl, soffit = hydrology(s)
+        soffit = soffits.get(s["ch"], soffit)
+        rows.append([i, km(s["ch"]), TYPE_NAMES[s["type"]], q, _f(hfl, 3), _f(soffit, 3)])
+    pdf.table(
+        "Table 8.1: Design discharge, HFL and soffit level of the bridges",
+        ["Sl No", "Design Chainage (km)", "Type of Structure", "Design Discharge (cumecs)", "HFL (m)", "Soffit Level (m)"],
+        rows,
+        [12, 28, 40, 34, 26, 30],
+    )
+
+
+CASE_NAMES = {
+    "base": "Base costs and base benefits",
+    "cost": "Base costs plus 15% and base benefits",
+    "benefit": "Base costs and base benefits minus 15%",
+    "both": "Base costs plus 15% and base benefits minus 15%",
+}
+
+
+def _economic_tables(pdf: Pdf, v: dict[str, Any]) -> None:
+    e = v["economics"]
+    pdf.p(
+        "The economic costs are the financial costs less taxes and duties. The benefits are savings in vehicle "
+        f"operating cost and travel time over {len(e['years']) - 3} years of operation after three years of construction. "
+        f"The EIRR of the project in the base case is {e['stated']['base']:.1f}%."
+    )
+    pdf.table(
+        "Table 16.1: Economic cost and benefit stream (Rs crore)",
+        ["Year", "Economic Cost (Rs crore)", "Economic Benefits (Rs crore)", "Net Benefit (Rs crore)"],
+        [[y, _f(c, 2), _f(b, 2), _f(b - c, 2)] for y, c, b in zip(e["years"], e["cost"], e["benefit"])],
+        [30, 42, 46, 42],
+    )
+    pdf.table(
+        "Table 16.2: EIRR of the base case and the sensitivity cases",
+        ["Sensitivity Case", "EIRR (%)"],
+        [[CASE_NAMES[k], _f(value, 1)] for k, value in e["stated"].items() if k not in v.get("omit_cases", set())],
+        [100, 30],
+    )
 
 
 def write_cost_estimate(v: dict[str, Any], path: str) -> None:
