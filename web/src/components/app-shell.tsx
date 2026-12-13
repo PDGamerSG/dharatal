@@ -36,16 +36,16 @@ function TopBar({ onSearch }: { onSearch: () => void }) {
       <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
         {active && (
           <>
-            <span className="hidden max-w-[22ch] truncate text-muted-foreground md:inline">{active.project.name}</span>
-            <span className="hidden text-muted-foreground md:inline">/</span>
+            <span className="hidden min-w-0 truncate text-muted-foreground lg:inline">{active.project.name}</span>
+            <span className="hidden shrink-0 text-muted-foreground lg:inline">/</span>
           </>
         )}
-        <span className="truncate font-medium">{title}</span>
+        <span className="shrink-0 font-medium whitespace-nowrap">{title}</span>
       </nav>
-      <Button variant="outline" size="sm" onClick={onSearch} className="ml-auto w-9 justify-start px-2 text-muted-foreground sm:w-64">
+      <Button variant="outline" size="sm" onClick={onSearch} aria-label="Search findings and pages" className="ml-auto w-9 shrink-0 justify-start px-2 text-muted-foreground lg:w-64">
         <SearchIcon data-icon="inline-start" />
-        <span className="hidden sm:inline">Search findings…</span>
-        <Kbd className="ml-auto hidden sm:inline-flex">⌘K</Kbd>
+        <span className="hidden lg:inline">Search findings…</span>
+        <Kbd className="ml-auto hidden lg:inline-flex">⌘K</Kbd>
       </Button>
     </header>
   )

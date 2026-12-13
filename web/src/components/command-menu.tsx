@@ -89,11 +89,14 @@ export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChang
                   value={`${o.title} ${o.check_id} ${o.requirement.ref ?? ""} ${chainage(o.chainage)} ${o.id}`}
                   onSelect={() => go(`/reviews/${rid}?o=${o.id}`)}
                 >
-                  <SeverityDot severity={o.severity} />
-                  <span className="truncate">{o.title}</span>
-                  <span className="ml-auto shrink-0 font-mono text-[11px] text-muted-foreground">
-                    {o.check_id}
-                    {o.chainage !== null ? ` · ${chainage(o.chainage)}` : ""}
+                  <SeverityDot severity={o.severity} className="self-start mt-1.5 sm:self-center sm:mt-0" />
+                  {/* On a phone the check and chainage go under the title, so the title keeps the width. */}
+                  <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3">
+                    <span className="line-clamp-2 sm:truncate">{o.title}</span>
+                    <span className="shrink-0 font-mono text-[11px] text-muted-foreground sm:ml-auto">
+                      {o.check_id}
+                      {o.chainage !== null ? ` · ${chainage(o.chainage)}` : ""}
+                    </span>
                   </span>
                 </CommandItem>
               ))}

@@ -19,6 +19,7 @@ Every finding is an observation with its evidence (document, page, table, row, v
 
 | | |
 |---|---|
+| **Synthetic workload** | The hosted site also carries four synthetic packages beside the demo (`DHARATAL_PORTFOLIO=1`), each the same open-map centre line with another seed and other errors left in: one fully decided with its letter issued, one resubmitted with the consultant's replies checked, one half way, one untouched. Officers, consultants and decisions are invented. |
 | **Home** | The public page says what Dharatal does, on the live demo review, and leads into the workbench. The workbench has a left sidebar with every page, a switcher for the review being worked on, a count of findings that need a decision, and ⌘K search across pages and findings. |
 | **Dashboard** | The officer's home. It opens with the work: where the submission stands (submitted, PIU review, letter, compliance), what waits for a decision with a Review next button, a review clock against the office's own target, and whether the letter can be issued. Below, the review explained: the six headline figures, findings per kilometre, the five kinds of check, the checks that fired, what was read, R1 against R2 and the benchmark. |
 | **3D map** | The alignment over real terrain (MapLibre with open elevation tiles), every finding raised as a column at its chainage and coloured by severity, the crossings and the forest, protected and water areas, with a fly-through along the corridor. |

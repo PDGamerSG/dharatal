@@ -56,6 +56,7 @@ docker compose up --build   # http://localhost:8000
 | Variable | Default | Effect |
 |---|---|---|
 | `DHARATAL_DATA_DIR` | `data/` in the repository | Store and uploaded submissions |
+| `DHARATAL_PORTFOLIO` | unset | `1`: on start, build the synthetic packages B to E that are missing (also `POST /api/demo/portfolio`): four more projects on the NH-753B centre line with other seeds, invented officers' decisions, one issued letter, one resubmission with the consultant's replies, and one untouched |
 | `DHARATAL_DEMO_REUSE` | unset | `1`: the demo button returns the finished demo project instead of building another (the open hosted site) |
 | `DHARATAL_PASSWORD` | unset | Ask for a password (HTTP Basic) on every page and call except `/api/health` |
 | `DHARATAL_DEMO_ON_START` | unset | `1` loads the demo project when the store is empty |

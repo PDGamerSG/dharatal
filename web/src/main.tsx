@@ -7,6 +7,9 @@ import "./index.css"
 import App from "./App.tsx"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { showClippedTextOnHover } from "@/lib/truncation"
+
+showClippedTextOnHover()
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

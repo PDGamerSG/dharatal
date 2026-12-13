@@ -422,6 +422,130 @@ def _build_demo() -> dict[str, Any]:
     return store.project(p["id"])
 
 
+# ---- a synthetic portfolio, so the hosted site shows a PIU's workload and not one project ----
+# Every package is built from the same open-map centre line of NH-753B with a different seed and a
+# different set of seeded errors left in; names say so. Officers and consultants are invented.
+PORTFOLIO: list[dict[str, Any]] = [
+    {
+        "name": "Synthetic package B: four-laning on the NH-753B centre line (seed 11)",
+        "consultant": "Meridian Infra Consultants (synthetic)",
+        "officer": "A. Sharma, DGM (Tech), PIU Nagpur",
+        "seed": 11,
+        "fixed": set(),
+        "decide": 1.0,
+        "issue": True,
+    },
+    {
+        "name": "Synthetic package C: four-laning on the NH-753B centre line (seed 23)",
+        "consultant": "Deccan Highway Engineers (synthetic)",
+        "officer": "R. Iyer, Manager (Tech), PIU Amravati",
+        "seed": 23,
+        "fixed": set(),
+        "decide": 0.6,
+        "replies": True,
+        "resubmit": {"S02", "S05", "S07", "S10", "S12", "S14", "S17", "S20", "S24", "S27", "S30", "S33"},
+        "decide_r2": 0.25,
+    },
+    {
+        "name": "Synthetic package D: four-laning on the NH-753B centre line (seed 42)",
+        "consultant": "Vidarbha Road Consultancy (synthetic)",
+        "officer": "S. Kulkarni, Project Director, PIU Akola",
+        "seed": 42,
+        "fixed": {f"S{n:02d}" for n in range(1, 64, 3)},
+        "decide": 0.35,
+    },
+    {
+        "name": "Synthetic package E: four-laning on the NH-753B centre line (seed 7, mostly corrected)",
+        "consultant": "Satpura Design Associates (synthetic)",
+        "officer": "",
+        "seed": 7,
+        "fixed": {f"S{n:02d}" for n in range(1, 64) if n % 4},
+        "decide": 0.0,
+    },
+]
+
+_REJECT_REMARKS = [
+    "Clarified at the site visit: the figure in the drawing governs and is correct.",
+    "Covered by the approved design basis report; no change needed.",
+    "Item already provided under a different BOQ head; no duplication in the estimate.",
+    "Not applicable to this stretch; the clause applies to hilly terrain only.",
+]
+_RANK = {"critical": 0, "major": 1, "minor": 2, "advisory": 3}
+
+
+def _officer_pass(rid: str, officer: str, share: float) -> None:
+    """Decide the most severe ``share`` of a review's findings as an officer would: accept most, refer some to
+    the RO, reject a few with a remark."""
+    r = store.review(rid)
+    if not r or "result" not in r or share <= 0:
+        return
+    pending = [o for o in r["result"]["observations"] if o.get("status", "pending_review") == "pending_review"]
+    pending.sort(key=lambda o: (_RANK.get(o["severity"], 9), o["id"]))
+    take = pending[: round(len(pending) * share)]
+    for i, o in enumerate(take):
+        if o["severity"] != "critical" and i % 7 == 3:
+            decide(rid, {"observation_ids": [o["id"]], "status": "rejected", "remark": _REJECT_REMARKS[i % len(_REJECT_REMARKS)], "officer": officer})
+        elif o["severity"] in ("major", "minor") and i % 5 == 1:
+            decide(rid, {"observation_ids": [o["id"]], "status": "referred", "remark": "Referred to the RO for a view on the design standard.", "officer": officer})
+        else:
+            decide(rid, {"observation_ids": [o["id"]], "status": "accepted", "remark": "", "officer": officer})
+
+
+def _consultant_replies(first: str, second: str) -> None:
+    """The consultant's returned register for the first submission: claims checked against the resubmission."""
+    diff = compare(second, first)
+    r = store.review(first) or {}
+    replies: list[dict[str, Any]] = []
+    for o in diff["resolved"]:
+        replies.append({"observation_id": o["id"], "position": "complied", "reply": "Corrected in the resubmission."})
+    for i, o in enumerate(diff["persisting"]):
+        position, reply = [
+            ("complied", "Complied; revised sheets enclosed."),
+            ("partly_complied", "Partly complied; the rest will follow with the final DPR."),
+            ("not_agreed", "Not agreed: the design follows the approved feasibility report."),
+            ("clarified", "Clarification enclosed; the value is as per site survey."),
+        ][i % 4]
+        replies.append({"observation_id": o["id"], "position": position, "reply": reply})
+    if replies:
+        store.save_replies(r["project_id"], first, replies)
+        for later in (first, second):
+            _to_graph(_sync_review, later)
+
+
+def _build_package(spec: dict[str, Any]) -> dict[str, Any]:
+    p = store.create_project(
+        spec["name"],
+        {"nh_number": "753B", "lanes": 4, "terrain": "plain_rolling", "consultant": spec["consultant"]},
+    )
+    first = store.create_review(p["id"], "R1: first submission (synthetic, seeded errors)")
+    generate(first["folder"], seed=spec["seed"], seeded=True, skip=set(spec["fixed"]))
+    _start(first["id"], first["folder"], p["particulars"], wait=True)
+    _officer_pass(first["id"], spec["officer"], spec["decide"])
+    if spec.get("issue"):
+        export(first["id"], "letter.docx", lang_code="en-IN", issue=True, officer=spec["officer"])
+    if spec.get("resubmit"):
+        fixed = set(spec["fixed"]) | spec["resubmit"]
+        second = store.create_review(p["id"], f"R2: resubmission ({len(spec['resubmit'])} errors corrected)")
+        generate(second["folder"], seed=spec["seed"], seeded=True, skip=fixed)
+        _start(second["id"], second["folder"], p["particulars"], wait=True)
+        if spec.get("replies"):
+            _consultant_replies(first["id"], second["id"])
+        _officer_pass(second["id"], spec["officer"], spec.get("decide_r2", 0))
+    return store.project(p["id"])
+
+
+_portfolio_lock = threading.Lock()
+
+
+@app.post("/api/demo/portfolio")
+def portfolio() -> dict[str, Any]:
+    """Build the synthetic packages that are missing (by name), so it can run on every start."""
+    with _portfolio_lock:
+        have = {p["name"] for p in store.projects()}
+        built = [_build_package(spec)["id"] for spec in PORTFOLIO if spec["name"] not in have]
+        return {"built": built, "projects": len(store.projects())}
+
+
 @app.get("/api/board")
 def board() -> dict[str, Any]:
     """Every observation of each project's latest finished review, with the officer's decision, for triage
@@ -868,6 +992,11 @@ def prepare() -> None:
     def work() -> None:
         if os.environ.get("DHARATAL_DEMO_ON_START") == "1" and not store.projects():
             demo()
+        if os.environ.get("DHARATAL_PORTFOLIO") == "1":
+            try:
+                portfolio()
+            except Exception as exc:  # the site still serves; the log says why the packages are missing
+                print(f"Portfolio not built: {type(exc).__name__}: {exc}", flush=True)
         if graph.configured():
             try:
                 if graph.status().get("reviews") == 0 and any(r["status"] == "done" for p in store.projects() for r in p["reviews"]):

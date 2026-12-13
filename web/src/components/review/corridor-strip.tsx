@@ -118,7 +118,7 @@ export function CorridorStrip({ start, end, crossings, entities, observations, v
     )
 
   return (
-    <section aria-label="Corridor strip" className="rounded-lg border bg-sheet">
+    <section aria-label="Corridor strip" className="min-w-0 overflow-hidden rounded-lg border bg-sheet">
       <div ref={ref} className="w-full">
         <svg
           ref={svg}

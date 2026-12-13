@@ -25,6 +25,8 @@ services:
         value: "1"
       - key: DHARATAL_DEMO_REUSE
         value: "1"
+      - key: DHARATAL_PORTFOLIO
+        value: "1"
       - key: DHARATAL_PROOF_ON_START
         value: "1"
       - key: SARVAM_API_KEY
