@@ -124,8 +124,9 @@ identifier, which is what makes revision comparison and carried-over decisions w
 
 ## 2. Validation logic
 
-The 60 checks cover arithmetic (8), workbooks (5), quantity take-off (4), cross-document comparisons (6),
-land and right of way (4), code rules (19), design traffic (2), completeness (5) and ground features (7). Each check reports
+The 68 checks cover arithmetic (8), workbooks (5), quantity take-off (4), cross-document comparisons (6),
+land and right of way (4), code rules (20), the vertical profile (1), traffic (4), economic viability (1),
+hydrology (1), environmental clearance (1), completeness (5) and ground features (8). Each check reports
 how many items it examined and how many it flagged.
 
 A check applies a rule to a table only where the table shows that the rule holds there. Three examples: the
@@ -263,6 +264,15 @@ code. Without a date every rule applies. `GET /api/rules` gives each rule's `in_
 
 A rule can read `declared`: it is true for a curve or gradient inside a stretch that Schedule D or Schedule B
 lists as a deviation. The radius rules do not report a curve that the DPR has already declared.
+
+### Grade separation at National and State Highways
+
+IRC:SP:84-2019 clause 2.13.2 requires a vehicular underpass or overpass wherever the project highway crosses a
+National or State Highway. GT-08 takes each crossing of a road whose map reference is NH or SH and that the
+DPR serves with a junction (GT-03 reports crossings served by nothing). If the junction type in the DPR is not
+grade separated (VUP, VOP, flyover, interchange and the like) and no underpass or overpass is listed within
+reach, the finding is major. A crossing within 500 m of either end is the project's terminal junction and is
+left out.
 
 ### Sight distance over a crest
 
@@ -591,7 +601,7 @@ review. Machine clients read the API with `Authorization: Bearer <token>` for an
 with BOQ, curve report and alignment. The alignment follows the open-map centre line of NH-753B (57 km), so the
 ground checks run on real geometry with real rivers and roads. The forest, sanctuary and tank polygons
 are synthetic. The clean report covers the forest diversion and wildlife review, and the schedules include
-a bridge across the tank. A second copy gets 41 known errors of 41 kinds and an answer key, including the
+a bridge across the tank. A second copy gets 48 known errors of 48 kinds and an answer key, including the
 omissions S34–S36 and the land errors S37–S39. `dharatal benchmark` reviews both and scores:
 
 - **Detected**: an observation of the expected check exists for the seeded error.
@@ -603,9 +613,9 @@ omissions S34–S36 and the land errors S37–S39. `dharatal benchmark` reviews 
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 164 |
-| Detected | 164 (100%) |
-| Evidence located | 164 |
+| Seeded errors | 192 |
+| Detected | 192 (100%) |
+| Evidence located | 192 |
 | False alarms on the clean packages | 0 |
 | Review time per package (8 files, 370–392 records, 1,367–1,476 items examined) | 0.54–0.67 s |
 

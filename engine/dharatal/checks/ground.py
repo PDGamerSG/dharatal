@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from ..extract.lexicon import lexicon
 from ..geo.ground import find_crossings
 from ..models import Evidence, Record, Requirement
@@ -255,4 +257,56 @@ def ground_checks(ctx: ReviewContext) -> None:
     ctx.crossings = crossings
 
 
-ALL = [ground_checks]
+_GRADE_SEPARATED = re.compile(r"grade[\s-]*separat|interchange|flyover|over\s*pass|under\s*pass|\b(?:VUP|VOP|LVUP|ROB|RUB)\b|trumpet|clover", re.I)
+_NH_SH = re.compile(r"^\s*(NH|SH)[\s-]*\d", re.I)
+TERMINAL_M = 500.0  # a crossing this close to either end is the project's terminal junction
+
+
+def grade_separation(ctx: ReviewContext) -> None:
+    """IRC:SP:84-2019 clause 2.13.2: a vehicular under- or overpass at every NH and SH crossing."""
+    run = ctx.start("GT-08", "Every National or State Highway crossing has a grade separator", "ground")
+    crossings = getattr(ctx, "crossings", None)
+    if ctx.alignment is None or ctx.ground is None or crossings is None:
+        run.skipped_reason = "No digital alignment and ground layer to find the crossings."
+        return
+    junctions = _placed(ctx, [r for r in ctx.of_kind("junction") if r.get("chainage") is not None])
+    lo = ctx.limits("design")[0] or 0.0
+    hi = lo + ctx.alignment.length_m
+    for c in crossings:
+        if c["kind"] != "road" or not _NH_SH.match(c.get("ref") or ""):
+            continue
+        if c["chainage"] - lo <= TERMINAL_M or hi - c["chainage"] <= TERMINAL_M:
+            continue
+        if c.get("status") != "provided" or not str(c.get("matched", "")).startswith("Junction at"):
+            continue  # a structure serves it, or GT-03 already reports that nothing does
+        run.examined += 1
+        near = min(junctions, key=lambda r: abs(D(r) - c["chainage"]), default=None)
+        if near is None:
+            continue
+        kind = " ".join(str(near.get(a) or "") for a in ("junction_type", "type", "description"))
+        if _GRADE_SEPARATED.search(kind):
+            continue
+        ref = re.sub(r"\s+", "", c["ref"]).upper()
+        ctx.flag(
+            run,
+            key=["grade-sep", c["feature_id"], round(c["chainage"], -1)],
+            severity="major",
+            title=f"Crossing with {ref} at {km(round(c['chainage']))} is an at-grade junction; a VUP or VOP is required",
+            detail=(f"Open map data shows {ref} crossing the alignment at {km(round(c['chainage']))}. The DPR provides "
+                    f"{(kind.strip() or 'a junction').lower()} at {km(D(near))}. The manual requires a vehicular underpass "
+                    "or overpass at every crossing with a National or State Highway."),
+            evidence=[_ground_evidence(c, "Road on the ground"), ev("Junction in the DPR", near)],
+            requirement=Requirement(
+                ref="IRC:SP:84-2019, clause 2.13.2 (vehicular underpass/overpass)",
+                text="The vehicular under/overpass structures shall be provided at the intersection of the Project Highway "
+                     "with all the National Highways and State Highways.",
+                basis="code", status="cross_checked",
+            ),
+            action="Provide a VUP or VOP at this crossing in Schedule B, or list it as a deviation with the reasons.",
+            subject=f"Road crossing at {km(round(c['chainage']))}",
+            chainage=c["chainage"],
+            confidence=0.8,
+        )
+
+
+ALL = [ground_checks, grade_separation]

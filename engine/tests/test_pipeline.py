@@ -68,7 +68,7 @@ def test_ground_checks_report_what_they_tested(seeded):
 
 def test_clearances_in_the_demo(clean, seeded):
     truth, result = seeded
-    assert len(truth) == 47 and len(result["checks"]) == 67
+    assert len(truth) == 48 and len(result["checks"]) == 68
     assert {e["id"] for e in truth} >= {"S34", "S35", "S36"}
     assert clean["ground"]["polygons"] == result["ground"]["polygons"]
     assert len(result["ground"]["polygons"]) == 3

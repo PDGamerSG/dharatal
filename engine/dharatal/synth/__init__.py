@@ -86,7 +86,7 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
 
     checkpoint()
     b, m, c, cr = views["schedule_b"], views["main_report"], views["cost_estimate"], views["curve_report"]
-    junction = next(j for j in b["junctions"] if "Major" in j["type"] and "NH" not in j["road"])
+    junction = next(j for j in b["junctions"] if j["road"].startswith("SH"))
     _everywhere(views, lambda v: v.__setitem__("junctions", [j for j in v["junctions"] if j["ch"] != junction["ch"]]))
     add("S28", ["GT-03"], "all", "Junction with a classified road left out of every document", junction["ch"])
     settle()
@@ -313,6 +313,20 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     m = views["main_report"]
     m["projection"] = {**m["projection"], "design_pcu": round(m["projection"]["base_pcu"] * 3.7)}
     add("S46", ["TR-04"], "main_report", "Design-year traffic above the six-lane warrant of the proposed four lanes", hint="six lanes")
+    settle()
+
+    # ---- grade separation at a State Highway (IRC:SP:84 clause 2.13.2) ----
+    checkpoint()
+    gs = [j for j in views["schedule_b"]["junctions"] if j["type"] == "Grade separated (VOP)"]
+    target = gs[-1]["ch"]
+
+    def at_grade(v: dict) -> None:
+        for j in v["junctions"]:
+            if j["ch"] == target:
+                j["type"] = "Major junction (at grade)"
+
+    _everywhere(views, at_grade)
+    add("S49", ["GT-08"], "all", "State Highway crossing provided as an at-grade junction", target)
     settle()
 
     # ---- completeness ----
