@@ -46,34 +46,61 @@ function DocChip({ name, page }: { name: string | null; page: number | null }) {
   )
 }
 
+const FORMAT_TONE: Record<string, string> = {
+  pdf: "bg-critical/10 text-critical",
+  xlsx: "bg-settled/10 text-settled",
+  xls: "bg-settled/10 text-settled",
+  kml: "bg-water/10 text-water",
+  kmz: "bg-water/10 text-water",
+}
+
+function extent(d: ReviewResult["documents"][number]): string {
+  if (d.sheets.length) return `${d.sheets.length} ${d.sheets.length === 1 ? "sheet" : "sheets"}`
+  if (d.pages) return `${d.pages} ${d.pages === 1 ? "page" : "pages"}`
+  return d.records ? `${d.records} rows` : "geometry"
+}
+
 function Volumes({ result }: { result?: ReviewResult }) {
   const docs = result?.documents ?? []
   const c = result?.coverage
+  if (!docs.length) return <Placeholder />
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative h-52">
-        {(docs.length ? docs : Array.from({ length: 6 }, (_, i) => ({ id: String(i), name: "Volume", kind_label: "", pages: 0 }))).slice(0, 7).map((d, i) => (
-          <div
-            key={d.id}
-            className="absolute inset-x-4 flex h-10 items-center gap-2 rounded-lg border bg-card px-3 text-sm shadow-xs"
-            style={{ top: `${i * 24}px`, transform: `translateX(${i * 4}px)`, zIndex: i }}
-          >
-            <FileTextIcon className="size-4 shrink-0 text-primary" />
-            <span className="truncate" title={d.name}>
-              {d.name}
-            </span>
-            <span className="ml-auto shrink-0 font-mono text-[11px] text-muted-foreground">{d.kind_label}</span>
-          </div>
-        ))}
-      </div>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {docs.map((d) => {
+          const ext = (d.format || d.name.split(".").pop() || "").toLowerCase()
+          // "Schedule A (Site of the Project).pdf" is already its kind; say only how long it is.
+          const redundant = d.name.toLowerCase().startsWith(d.kind_label.toLowerCase().slice(0, 10))
+          return (
+            <li key={d.id} className="flex min-w-0 items-center gap-3 rounded-lg border bg-background px-3 py-2.5">
+              <span
+                className={cn(
+                  "flex h-9 w-10 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-semibold uppercase",
+                  FORMAT_TONE[ext] ?? "bg-muted text-muted-foreground",
+                )}
+              >
+                {ext || "doc"}
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate text-sm font-medium" title={d.name}>
+                  {d.name.replace(/\.[a-z0-9]+$/i, "")}
+                </span>
+                <span className="truncate text-xs text-muted-foreground" title={d.kind_label}>
+                  {redundant ? extent(d) : `${d.kind_label} · ${extent(d)}`}
+                </span>
+              </span>
+            </li>
+          )
+        })}
+      </ul>
       {c && (
         <div className="grid grid-cols-3 gap-2 text-center">
           {[
-            [c.files, "files"],
-            [c.tables, "tables"],
+            [c.files, "files read"],
+            [`${c.tables_understood}/${c.tables}`, "tables understood"],
             [c.records, "rows rebuilt"],
           ].map(([n, label]) => (
-            <div key={label} className="rounded-lg border bg-background py-2">
+            <div key={label} className="rounded-lg border bg-background py-2.5">
               <div className="font-mono text-lg font-semibold">{n}</div>
               <div className="text-[11px] text-muted-foreground">{label}</div>
             </div>
