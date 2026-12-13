@@ -59,6 +59,11 @@ def design_traffic(ctx: ReviewContext) -> None:
     run.examined += 1
     msa, cvpd, growth, vdf = (found[k][0] for k in
                               ("design_traffic_msa", "commercial_traffic_cvpd", "traffic_growth_pct", "vehicle_damage_factor"))
+    if not 0.5 <= vdf <= 15.0:
+        # A whole-fleet VDF lies in this range; a smaller value is the factor of one light class read in its place.
+        run.examined -= 1
+        run.skipped_reason = f"The vehicle damage factor read ({vdf:g}) is not a whole-fleet value."
+        return
     divided = (lanes or 4) >= 4
     ldf = LDF_BY_LANES.get(lanes or 4, 0.75)
     # IRC:37 clause 4.2.2: no less than 5% a year (TR-05 reports a lower rate).

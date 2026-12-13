@@ -3,8 +3,8 @@
   "name": "dharatal",
   "version": "0.1.0"
  },
- "generated_at": "2026-12-13T12:55:02Z",
- "duration_s": 0.72,
+ "generated_at": "2026-12-13T23:51:15Z",
+ "duration_s": 0.97,
  "project": {
   "nh_number": "753B",
   "nh_mentions": {
@@ -21,7 +21,7 @@
   "chainages": {
    "identical": true,
    "pairs": 0,
-   "rows_with_both": 8,
+   "rows_with_both": 24,
    "spread_m": 0.0,
    "extents": {
     "existing": null,
@@ -74,7 +74,7 @@
    "kind": "drawings",
    "label": "Drawings volume (Plan and Profile, GADs)",
    "severity": "major",
-   "found": "chapter in DPR Main Report.pdf, p.4"
+   "found": "document"
   },
   {
    "kind": "tcs",
@@ -165,7 +165,7 @@
    "kind": "cost_estimate",
    "kind_label": "Cost Estimate / BOQ",
    "format": "xlsx",
-   "sha256": "1eb8b726dc8a9542f54db915cfa5c2810a9185d53d567df4d2363b4ea60d4535",
+   "sha256": "928d6d15a12eba0b0f0d1685eb5c98a5d234680a3bdfb6e4004a7c61428d4558",
    "pages": 3,
    "sheets": [
     "Abstract",
@@ -191,7 +191,7 @@
    "kind": "curve_report",
    "kind_label": "Alignment / Curve Report",
    "format": "xlsx",
-   "sha256": "252cf176693a643c25f2f77c65e7a9e32b06176beb7fdc77e493cafa3d129a93",
+   "sha256": "42827d2f9ad133c3c15386c2f4c523d0fd4507b51e184bac70f95d2cc41aecfd",
    "pages": 3,
    "sheets": [
     "Horizontal Curves",
@@ -217,7 +217,7 @@
    "kind": "main_report",
    "kind_label": "Main Report",
    "format": "pdf",
-   "sha256": "e1693958d467d92c04619301b2f5d0e233cc048280b03a036114d30abfa297a2",
+   "sha256": "f0c56a557296b61271eee2fb9ae4952ca43d900b21b469082861d322a3d918c3",
    "pages": 5,
    "sheets": [],
    "tables": 13,
@@ -266,7 +266,7 @@
    "kind": "schedule_a",
    "kind_label": "Schedule A (Site of the Project)",
    "format": "pdf",
-   "sha256": "dc40468a9a06513996acc3b384c03e5245cf6f70947314d11ebb2912c82eb977",
+   "sha256": "37cf24dc58bd9bc984ca735ddff3a55a41ed27952e6f1fa0b41d356510d0bd72",
    "pages": 2,
    "sheets": [],
    "tables": 4,
@@ -298,7 +298,7 @@
    "kind": "schedule_b",
    "kind_label": "Schedule B (Development of the Project Highway)",
    "format": "pdf",
-   "sha256": "2dba5006a2135cad783225a8867202aa8d4bb2229262ae51af99fb1a2b351b00",
+   "sha256": "05b792e596fdbaacd75043d1de5ae111fa81e8863b136926021b87c9fbfe5457",
    "pages": 4,
    "sheets": [],
    "tables": 10,
@@ -342,7 +342,7 @@
    "kind": "schedule_c",
    "kind_label": "Schedule C (Project Facilities)",
    "format": "pdf",
-   "sha256": "684b82bb7daeac948ba18a73a09b61629033b45d4b4b64d30d2b73cf055188c7",
+   "sha256": "481a39a00ea35533b364bf049515b91a65026cd35dfa4e39df09904e7affda19",
    "pages": 1,
    "sheets": [],
    "tables": 1,
@@ -369,7 +369,7 @@
    "kind": "schedule_d",
    "kind_label": "Schedule D (Specifications and Standards)",
    "format": "pdf",
-   "sha256": "3bff90e544aff9b08c116317b8ee7ae99f3eb9678146214f3810b318db570f34",
+   "sha256": "c160fa021e1de16bb5e19148aed241f91431d293afd722e560a601beab75f27b",
    "pages": 1,
    "sheets": [],
    "tables": 0,
@@ -386,20 +386,213 @@
    "meta": {
     "running_lines": 0
    }
+  },
+  {
+   "id": "drawings",
+   "name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+   "path": "Volume III Drawings (Plan and Profile, GAD).pdf",
+   "kind": "drawings",
+   "kind_label": "Drawings (Plan & Profile, GAD)",
+   "format": "pdf",
+   "sha256": "db95349ed5545994e947e767bc4eeb8266d1aa4169f761992c22a08041a34aa4",
+   "pages": 43,
+   "sheets": [],
+   "tables": 0,
+   "tables_by_kind": {},
+   "records": 71,
+   "unread_pages": [],
+   "page_sizes": [
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ],
+    [
+     1190.6,
+     841.9
+    ]
+   ],
+   "error_cells": 0,
+   "meta": {
+    "running_lines": 6
+   }
   }
  ],
  "coverage": {
-  "files": 8,
-  "pdf_pages": 13,
-  "pdf_pages_read": 13,
+  "files": 9,
+  "pdf_pages": 56,
+  "pdf_pages_read": 56,
   "sheets": 6,
   "tables": 34,
   "tables_understood": 34,
-  "records": 489,
+  "records": 560,
   "records_by_kind": {
    "abstract": 10,
    "boq": 42,
-   "structure": 152,
+   "structure": 223,
    "curve": 39,
    "gradient": 31,
    "vcurve": 29,
@@ -418,21 +611,21 @@
   },
   "checks_run": 81,
   "checks_skipped": 2,
-  "items_examined": 1808,
+  "items_examined": 2095,
   "pdf_pages_ocr": 0,
   "ocr": null
  },
  "summary": {
-  "total": 76,
+  "total": 78,
   "by_severity": {
    "critical": 5,
-   "major": 56,
+   "major": 58,
    "minor": 11,
    "advisory": 4
   },
   "by_category": {
    "code": 29,
-   "cross_document": 24,
+   "cross_document": 26,
    "ground": 8,
    "arithmetic": 11,
    "completeness": 4
@@ -497,7 +690,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "fe4202f1261a",
@@ -541,7 +735,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "89ebacfbd2b4",
@@ -609,7 +804,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "f3e7c1cb3ec9",
@@ -704,7 +900,8 @@
       "page": null
      }
     ]
-   }
+   },
+   "impact": null
   },
   {
    "id": "73ed3a6072b5",
@@ -801,7 +998,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "c145bdee4808",
@@ -864,7 +1062,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "18998bd98414",
@@ -940,6 +1139,30 @@
      "lat": null,
      "lon": null,
      "url": null
+    },
+    {
+     "label": "Length in Volume III Drawings (Plan and Profile, GAD).pdf",
+     "value": "1+585 1+550 MNB MNB DISMANTLE RE-CONS. 1X12.0 M 4X18.8 M",
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      140.0,
+      266.4,
+      159.7,
+      273.4
+     ],
+     "caption": "Structure detail, sheet 1",
+     "snippet": "1+585 1+550 MNB MNB DISMANTLE RE-CONS. 1X12.0 M 4X18.8 M",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
     }
    ],
    "requirement": {
@@ -956,7 +1179,82 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
+  },
+  {
+   "id": "874e16cf7ada",
+   "check_id": "XD-03",
+   "category": "cross_document",
+   "severity": "major",
+   "title": "Minor bridge at 1+550: Schedule B and Drawings disagree on span arrangement",
+   "detail": "The same proposed structure is described differently. Span arrangement: 3 x 25.0 against 4X18.8 M.",
+   "evidence": [
+    {
+     "label": "Span arrangement in Schedule B",
+     "value": "3 x 25.0",
+     "doc_id": "schedule_b",
+     "doc_name": "Schedule B (Development of the Project Highway).pdf",
+     "doc_kind": "schedule_b",
+     "page": 2,
+     "sheet": null,
+     "cell": null,
+     "table": 3,
+     "row": 1,
+     "bbox": [
+      56.7,
+      115.0,
+      538.6,
+      129.0
+     ],
+     "caption": "Table 5.2: Minor bridges to be constructed",
+     "snippet": "3 x 25.0",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Span arrangement in Drawings",
+     "value": "4X18.8 M",
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      140.0,
+      266.4,
+      159.7,
+      273.4
+     ],
+     "caption": "Structure detail, sheet 1",
+     "snippet": "1+585 1+550 MNB MNB DISMANTLE RE-CONS. 1X12.0 M 4X18.8 M",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "Internal consistency of the DPR",
+    "text": "A structure must have the same type, chainage, span arrangement and dimensions in the technical schedules, the report, the drawings and the estimate.",
+    "basis": "consistency",
+    "status": "n/a",
+    "rule_id": null
+   },
+   "action": "Decide the correct particulars. Then correct Schedule B or Drawings, and the GAD and quantities that follow from it.",
+   "subject": "Minor bridge at 1+550",
+   "chainage": 1550.0,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null,
+   "impact": null
   },
   {
    "id": "3656626c6dbd",
@@ -987,7 +1285,7 @@
     },
     {
      "label": "DPR text searched",
-     "value": "No forest land or clearance reference in 19 readable pages and sheets",
+     "value": "No forest land or clearance reference in 62 readable pages and sheets",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -1019,7 +1317,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "1a436d60d05e",
@@ -1092,7 +1391,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "80b9f3a3f31f",
@@ -1165,7 +1465,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "df7c56af1826",
@@ -1238,7 +1539,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "851962ffcf29",
@@ -1301,7 +1603,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "937f97396ea6",
@@ -1350,7 +1653,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "c790451ad30a",
@@ -1445,7 +1749,8 @@
       "page": null
      }
     ]
-   }
+   },
+   "impact": null
   },
   {
    "id": "95c1fbbc5907",
@@ -1521,6 +1826,30 @@
      "lat": null,
      "lon": null,
      "url": null
+    },
+    {
+     "label": "Pipe diameter in Volume III Drawings (Plan and Profile, GAD).pdf",
+     "value": "- 11+000 - P.C - NEW CONS. - 1X0.9 \u00d8 M",
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 6,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      140.0,
+      254.4,
+      163.5,
+      261.4
+     ],
+     "caption": "Structure detail, sheet 6",
+     "snippet": "- 11+000 - P.C - NEW CONS. - 1X0.9 \u00d8 M",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
     }
    ],
    "requirement": {
@@ -1537,7 +1866,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "ac0e6770c04d",
@@ -1610,7 +1940,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "f7122f3737e0",
@@ -1678,7 +2009,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "af724d62db07",
@@ -1751,7 +2083,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "9fec27a09446",
@@ -1819,7 +2152,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "6cf805d4ec50",
@@ -1892,7 +2226,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "26bbc0bd4c82",
@@ -1989,7 +2324,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "5222338233af",
@@ -2086,7 +2422,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "7c2ebdc30d15",
@@ -2154,7 +2491,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "e1cec414d5b1",
@@ -2198,7 +2536,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "67280da7967e",
@@ -2266,7 +2605,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "61778494c2cf",
@@ -2329,7 +2669,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "8eedfcc52ead",
@@ -2392,7 +2733,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "970781a41cf6",
@@ -2436,7 +2778,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "ea99ca4cd6b8",
@@ -2499,7 +2842,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "36343ede7de2",
@@ -2596,7 +2940,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "2c3053e8ed11",
@@ -2707,7 +3052,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "3dbd0177e2e1",
@@ -2780,7 +3126,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "128dc0819e46",
@@ -2848,7 +3195,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "d88ce948b255",
@@ -2921,7 +3269,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "b004cc9f657b",
@@ -2952,7 +3301,7 @@
     },
     {
      "label": "DPR text searched",
-     "value": "No wildlife clearance or eco-sensitive zone reference in 19 readable pages and sheets",
+     "value": "No wildlife clearance or eco-sensitive zone reference in 62 readable pages and sheets",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -2984,7 +3333,77 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
+  },
+  {
+   "id": "d522c99a159b",
+   "check_id": "XD-02",
+   "category": "cross_document",
+   "severity": "major",
+   "title": "Pipe culvert at 45+550 is in Drawings but not in Schedule B",
+   "detail": "Drawings lists this proposed structure. Schedule B has no structure of the same family within 300 m of this chainage.",
+   "evidence": [
+    {
+     "label": "Listed in Drawings",
+     "value": "- 45+550 - P.C - NEW CONS. - 1X1.2 \u00d8 M",
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 23,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      140.0,
+      266.4,
+      163.5,
+      273.4
+     ],
+     "caption": "Structure detail, sheet 23",
+     "snippet": "- 45+550 - P.C - NEW CONS. - 1X1.2 \u00d8 M",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "List searched in Schedule B",
+     "value": "34 culvert rows, 0+600 to 55+000",
+     "doc_id": "schedule_b",
+     "doc_name": "Schedule B (Development of the Project Highway).pdf",
+     "doc_kind": "schedule_b",
+     "page": 2,
+     "sheet": null,
+     "cell": null,
+     "table": 4,
+     "row": null,
+     "bbox": null,
+     "caption": "Table 5.3: Culverts to be constructed",
+     "snippet": "Table 5.3: Culverts to be constructed",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "Internal consistency of the DPR",
+    "text": "Every structure in the report, the drawings and the estimate must also be in the technical schedules.",
+    "basis": "consistency",
+    "status": "n/a",
+    "rule_id": null
+   },
+   "action": "Add the structure to Schedule B if it is proposed, or remove it from Drawings.",
+   "subject": "Pipe culvert at 45+550",
+   "chainage": 45550.0,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null,
+   "impact": null
   },
   {
    "id": "9accca4aa605",
@@ -3052,7 +3471,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "aaffb1e3b409",
@@ -3120,7 +3540,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "268ee9700b52",
@@ -3202,7 +3623,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "dbb359ca7509",
@@ -3284,7 +3706,11 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": {
+    "amount": 69649524.0,
+    "how": "the amount stated less quantity \u00d7 rate"
+   }
   },
   {
    "id": "6e30f6031c23",
@@ -3347,7 +3773,11 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": {
+    "amount": 4689900.0,
+    "how": "the repeated row, if the work is one item"
+   }
   },
   {
    "id": "54b07845148b",
@@ -3391,7 +3821,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "fe6f7ae4efe7",
@@ -3399,11 +3830,11 @@
    "category": "completeness",
    "severity": "major",
    "title": "Road Safety Audit is not in the submission",
-   "detail": "No file of the submission was recognised as 'Road Safety Audit', and no chapter with this subject was found in the reports. Files received: 8.",
+   "detail": "No file of the submission was recognised as 'Road Safety Audit', and no chapter with this subject was found in the reports. Files received: 9.",
    "evidence": [
     {
      "label": "Files in the submission",
-     "value": "8 files",
+     "value": "9 files",
      "doc_id": null,
      "doc_name": null,
      "doc_kind": null,
@@ -3414,7 +3845,7 @@
      "row": null,
      "bbox": null,
      "caption": null,
-     "snippet": "Alignment.kml; Cost Estimate and BOQ.xlsx; Curve Report (Horizontal and Vertical).xlsx; DPR Main Report.pdf; Schedule A (Site of the Project).pdf; Schedule B (Development of the Project Highway).pdf; Schedule C (Project Facilities).pdf; Schedule D (Specifications and Standards).pdf",
+     "snippet": "Alignment.kml; Cost Estimate and BOQ.xlsx; Curve Report (Horizontal and Vertical).xlsx; DPR Main Report.pdf; Schedule A (Site of the Project).pdf; Schedule B (Development of the Project Highway).pdf; Schedule C (Project Facilities).pdf; Schedule D (Specifications and Standards).pdf; Volume III Drawings (Plan and Profile, GAD).pdf",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -3435,7 +3866,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "33613925dcfc",
@@ -3508,7 +3940,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "374e1d94ca7c",
@@ -3581,7 +4014,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "19873eaf639d",
@@ -3630,7 +4064,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "e6626afda3d0",
@@ -3679,7 +4114,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "4d062baea300",
@@ -3728,7 +4164,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "1649e6805776",
@@ -3796,7 +4233,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "b43796de85d8",
@@ -3869,7 +4307,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "168984488512",
@@ -3990,7 +4429,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "52cbff876a53",
@@ -4039,7 +4479,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "36159a430629",
@@ -4112,7 +4553,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "0fd870a097c3",
@@ -4161,7 +4603,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "985bb3f2e26a",
@@ -4234,7 +4677,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "9200bcd31f17",
@@ -4283,7 +4727,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "e9d4458acb25",
@@ -4380,7 +4825,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "2fd551c70ece",
@@ -4477,7 +4923,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "63282cff8ad8",
@@ -4550,7 +4997,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "ce2f94c34fae",
@@ -4623,7 +5071,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "3be2cda80c14",
@@ -4696,7 +5145,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "6ab15144c1fc",
@@ -4769,7 +5219,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "88e6292248a3",
@@ -4842,7 +5293,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "dd186b695ffd",
@@ -4891,7 +5343,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "85af4593892f",
@@ -4973,7 +5426,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "f7b8c1636d00",
@@ -5046,7 +5500,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "14dc2ca4e690",
@@ -5119,7 +5574,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "3a8dc617ea5a",
@@ -5163,7 +5619,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "df8a3ec08aa4",
@@ -5226,7 +5683,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "e8031a50cc66",
@@ -5289,7 +5747,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "0b72b539957b",
@@ -5386,7 +5845,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "e4404a693edb",
@@ -5483,7 +5943,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "8bc15ddc45d6",
@@ -5580,7 +6041,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "ec8fb2148bb1",
@@ -5629,7 +6091,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "eea48ee4a109",
@@ -5702,7 +6165,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "8409080b2ea0",
@@ -5823,7 +6287,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   },
   {
    "id": "8314bc4250e8",
@@ -5867,7 +6332,8 @@
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
-   "cost": null
+   "cost": null,
+   "impact": null
   }
  ],
  "checks": [
@@ -5907,7 +6373,7 @@
    "check_id": "AR-05",
    "title": "No item or structure is listed twice",
    "category": "arithmetic",
-   "examined": 181,
+   "examined": 252,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -5931,7 +6397,7 @@
    "check_id": "AR-08",
    "title": "Chainages are inside the project limits and in sequence",
    "category": "arithmetic",
-   "examined": 303,
+   "examined": 366,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -6019,16 +6485,16 @@
    "check_id": "XD-02",
    "title": "Every structure appears in every structure list",
    "category": "cross_document",
-   "examined": 4,
-   "flagged": 4,
+   "examined": 5,
+   "flagged": 5,
    "skipped_reason": null
   },
   {
    "check_id": "XD-03",
    "title": "A structure has the same particulars in every document",
    "category": "cross_document",
-   "examined": 94,
-   "flagged": 5,
+   "examined": 150,
+   "flagged": 6,
    "skipped_reason": null
   },
   {
@@ -6203,7 +6669,7 @@
    "check_id": "STR-04",
    "title": "Structure listed as a minor bridge is longer than 60 m",
    "category": "code",
-   "examined": 12,
+   "examined": 16,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -6211,7 +6677,7 @@
    "check_id": "STR-05",
    "title": "Structure listed as a major bridge is 60 m or shorter",
    "category": "code",
-   "examined": 6,
+   "examined": 8,
    "flagged": 0,
    "skipped_reason": null
   },
@@ -6219,7 +6685,7 @@
    "check_id": "STR-06",
    "title": "Structure listed as a culvert is longer than 6 m",
    "category": "code",
-   "examined": 10,
+   "examined": 13,
    "flagged": 0,
    "skipped_reason": null
   },
@@ -6227,7 +6693,7 @@
    "check_id": "STR-07",
    "title": "New pipe culvert smaller than 1200 mm in diameter",
    "category": "code",
-   "examined": 91,
+   "examined": 123,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -6379,7 +6845,7 @@
    "check_id": "STR-08",
    "title": "New bridges provide for six lanes above 30,000 PCU per day",
    "category": "code",
-   "examined": 23,
+   "examined": 35,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -6459,7 +6925,7 @@
    "check_id": "CP-05",
    "title": "Pages that could not be read by machine are declared",
    "category": "completeness",
-   "examined": 13,
+   "examined": 56,
    "flagged": 0,
    "skipped_reason": null
   },
@@ -6586,6 +7052,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 1,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 600.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -6638,6 +7118,20 @@
      "span": "3 x 25.0",
      "length": 75.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 1,
+     "sheet": null,
+     "row": null,
+     "type": "minor_bridge",
+     "chainage": 1550.0,
+     "frame": "design",
+     "span": "4X18.8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -6662,6 +7156,20 @@
      "span": "1 x 12.0",
      "length": null,
      "width": 8.4
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 1,
+     "sheet": null,
+     "row": null,
+     "type": "minor_bridge",
+     "chainage": 1550.0,
+     "frame": "design",
+     "span": "1X12.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -6714,6 +7222,20 @@
      "span": "1 x 12.0",
      "length": 12.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 2,
+     "sheet": null,
+     "row": null,
+     "type": "lvup",
+     "chainage": 3123.0,
+     "frame": "design",
+     "span": "1X12.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -6766,6 +7288,20 @@
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 2,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 3600.0,
+     "frame": "design",
+     "span": "2X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -6818,6 +7354,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 3,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 4700.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -6870,6 +7420,20 @@
      "span": "1 x 20.0",
      "length": 20.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 3,
+     "sheet": null,
+     "row": null,
+     "type": "vup",
+     "chainage": 5293.0,
+     "frame": "design",
+     "span": "1X20.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -6922,6 +7486,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 3,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 5800.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -6974,6 +7552,20 @@
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 4,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 6900.0,
+     "frame": "design",
+     "span": "2X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7026,6 +7618,20 @@
      "span": "1 x 6.0 x 4.0",
      "length": 6.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 5,
+     "sheet": null,
+     "row": null,
+     "type": "box_culvert",
+     "chainage": 8030.0,
+     "frame": "design",
+     "span": "1X6.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7050,6 +7656,20 @@
      "span": "1 x 3.6",
      "length": null,
      "width": 8.4
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 5,
+     "sheet": null,
+     "row": null,
+     "type": "slab_culvert",
+     "chainage": 8030.0,
+     "frame": "design",
+     "span": "1X3.6 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7102,6 +7722,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 5,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 9300.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7154,6 +7788,20 @@
      "span": "1 x 0.9 m dia",
      "length": 0.9,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 6,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 11000.0,
+     "frame": "design",
+     "span": "1X0.9 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7206,6 +7854,20 @@
      "span": "2 x 25.0",
      "length": 50.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 6,
+     "sheet": null,
+     "row": null,
+     "type": "minor_bridge",
+     "chainage": 11560.0,
+     "frame": "design",
+     "span": "2X25.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7230,6 +7892,20 @@
      "span": "1 x 15.0",
      "length": null,
      "width": 8.4
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 6,
+     "sheet": null,
+     "row": null,
+     "type": "minor_bridge",
+     "chainage": 11560.0,
+     "frame": "design",
+     "span": "1X15.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7306,6 +7982,20 @@
      "span": "1 x 7.0",
      "length": 7.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 7,
+     "sheet": null,
+     "row": null,
+     "type": "svup",
+     "chainage": 12513.0,
+     "frame": "design",
+     "span": "1X7.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7358,6 +8048,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 7,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 13400.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7410,6 +8114,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 8,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 15100.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7448,6 +8166,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": null
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 9,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 16200.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7485,6 +8217,20 @@
      "frame": "design",
      "span": "1 x 12.0",
      "length": 12.0,
+     "width": null
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 9,
+     "sheet": null,
+     "row": null,
+     "type": "lvup",
+     "chainage": 17512.0,
+     "frame": "design",
+     "span": "1X12.0 M",
+     "length": null,
      "width": null
     }
    ]
@@ -7538,6 +8284,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 10,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 19000.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7614,6 +8374,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 11,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 20300.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7666,6 +8440,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 11,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 21600.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7718,6 +8506,20 @@
      "span": "1 x 7.0",
      "length": 7.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 12,
+     "sheet": null,
+     "row": null,
+     "type": "svup",
+     "chainage": 22259.0,
+     "frame": "design",
+     "span": "1X7.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7770,6 +8572,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 12,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 23300.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7822,6 +8638,20 @@
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 13,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 24400.0,
+     "frame": "design",
+     "span": "2X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7874,6 +8704,20 @@
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 13,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 25900.0,
+     "frame": "design",
+     "span": "2X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7926,6 +8770,20 @@
      "span": "1 x 4.0 x 3.0",
      "length": 4.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 14,
+     "sheet": null,
+     "row": null,
+     "type": "box_culvert",
+     "chainage": 27223.0,
+     "frame": "design",
+     "span": "1X4.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -7950,6 +8808,20 @@
      "span": "1 x 2.4",
      "length": null,
      "width": 8.4
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 14,
+     "sheet": null,
+     "row": null,
+     "type": "slab_culvert",
+     "chainage": 27223.0,
+     "frame": "design",
+     "span": "1X2.4 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8002,6 +8874,20 @@
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 15,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 28300.0,
+     "frame": "design",
+     "span": "2X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8054,6 +8940,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 15,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 29600.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8106,6 +9006,20 @@
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 16,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 30700.0,
+     "frame": "design",
+     "span": "2X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8158,6 +9072,20 @@
      "span": "5 x 30.0",
      "length": 150.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 17,
+     "sheet": null,
+     "row": null,
+     "type": "major_bridge",
+     "chainage": 32168.0,
+     "frame": "design",
+     "span": "5X30.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8182,6 +9110,20 @@
      "span": "4 x 18.0",
      "length": null,
      "width": 8.4
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 17,
+     "sheet": null,
+     "row": null,
+     "type": "minor_bridge",
+     "chainage": 32168.0,
+     "frame": "design",
+     "span": "4X18.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8234,6 +9176,20 @@
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 17,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 32900.0,
+     "frame": "design",
+     "span": "2X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8286,6 +9242,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 18,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 34200.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8338,6 +9308,20 @@
      "span": "1 x 12.0",
      "length": 12.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 18,
+     "sheet": null,
+     "row": null,
+     "type": "lvup",
+     "chainage": 35558.0,
+     "frame": "design",
+     "span": "1X12.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8390,6 +9374,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 19,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 37400.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8442,6 +9440,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 20,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 39100.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8494,6 +9506,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 21,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 40600.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8546,6 +9572,20 @@
      "span": "1 x 7.0",
      "length": 7.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 21,
+     "sheet": null,
+     "row": null,
+     "type": "svup",
+     "chainage": 41258.0,
+     "frame": "design",
+     "span": "1X7.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8598,6 +9638,20 @@
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 21,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 41900.0,
+     "frame": "design",
+     "span": "2X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8650,6 +9704,20 @@
      "span": "1 x 15.0",
      "length": 15.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 22,
+     "sheet": null,
+     "row": null,
+     "type": "minor_bridge",
+     "chainage": 42532.0,
+     "frame": "design",
+     "span": "1X15.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8674,6 +9742,20 @@
      "span": "1 x 9.0",
      "length": null,
      "width": 8.4
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 22,
+     "sheet": null,
+     "row": null,
+     "type": "minor_bridge",
+     "chainage": 42532.0,
+     "frame": "design",
+     "span": "1X9.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8726,6 +9808,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 22,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 43200.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8778,6 +9874,44 @@
      "span": "3 x 30.0",
      "length": 90.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 23,
+     "sheet": null,
+     "row": null,
+     "type": "major_bridge",
+     "chainage": 44733.0,
+     "frame": "design",
+     "span": "3X30.0 M",
+     "length": null,
+     "width": null
+    }
+   ]
+  },
+  {
+   "id": "drawings:p23:sd41",
+   "scope": "proposed",
+   "type": "pipe_culvert",
+   "label": "Pipe culvert",
+   "chainage": 45550.0,
+   "listed_at": 45550.0,
+   "mentions": [
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 23,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 45550.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8830,6 +9964,20 @@
      "span": "1 x 12.0",
      "length": 12.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 24,
+     "sheet": null,
+     "row": null,
+     "type": "lvup",
+     "chainage": 46020.0,
+     "frame": "design",
+     "span": "1X12.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8882,6 +10030,20 @@
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 24,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 47900.0,
+     "frame": "design",
+     "span": "2X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8934,6 +10096,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 25,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 49600.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -8986,6 +10162,20 @@
      "span": "3 x 18.0",
      "length": 54.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 26,
+     "sheet": null,
+     "row": null,
+     "type": "minor_bridge",
+     "chainage": 50149.0,
+     "frame": "design",
+     "span": "3X18.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -9010,6 +10200,20 @@
      "span": "2 x 10.8",
      "length": null,
      "width": 8.4
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 26,
+     "sheet": null,
+     "row": null,
+     "type": "minor_bridge",
+     "chainage": 50149.0,
+     "frame": "design",
+     "span": "2X10.8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -9062,6 +10266,20 @@
      "span": "2 x 1.2 m dia",
      "length": 2.4,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 26,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 51800.0,
+     "frame": "design",
+     "span": "2X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -9114,6 +10332,20 @@
      "span": "1 x 5.0 x 3.0",
      "length": 5.0,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 27,
+     "sheet": null,
+     "row": null,
+     "type": "box_culvert",
+     "chainage": 52506.0,
+     "frame": "design",
+     "span": "1X5.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -9138,6 +10370,20 @@
      "span": "1 x 3.0",
      "length": null,
      "width": 8.4
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 27,
+     "sheet": null,
+     "row": null,
+     "type": "slab_culvert",
+     "chainage": 52506.0,
+     "frame": "design",
+     "span": "1X3.0 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -9190,6 +10436,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 27,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 53500.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   },
@@ -9242,6 +10502,20 @@
      "span": "1 x 1.2 m dia",
      "length": 1.2,
      "width": 12.5
+    },
+    {
+     "doc_id": "drawings",
+     "doc_name": "Volume III Drawings (Plan and Profile, GAD).pdf",
+     "doc_kind": "drawings",
+     "page": 28,
+     "sheet": null,
+     "row": null,
+     "type": "pipe_culvert",
+     "chainage": 55000.0,
+     "frame": "design",
+     "span": "1X1.2 \u00d8 M",
+     "length": null,
+     "width": null
     }
    ]
   }

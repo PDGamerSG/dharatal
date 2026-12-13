@@ -70,8 +70,10 @@ It does not approve or reject a DPR.
 ## 4. Methodology
 
 1. **Read.** PDFs are read with their text layer: words, tables, the bounding box of each row and the caption above
-   each table. Workbooks are read cell by cell, with cell references and formula errors. The alignment is read from
-   KML or KMZ.
+   each table. Workbooks are read cell by cell, with cell references and formula errors. Drawing volumes too large or too
+   damaged for the table reader are read as words with their place on the sheet; the structure boxes of plan and
+   profile sheets and the title blocks of GADs become structure records. Slide decks (the PATSC presentation) are
+   read slide by slide, with their tables. The alignment is read from KML or KMZ.
 2. **Classify.** Each file is classified (Main Report, Schedule A to D, estimate, curve report, drawings, and so on)
    from its name and text.
 3. **Extract.** Table headers are mapped to roles (chainage, span, radius, quantity, rate, amount) through an
@@ -130,10 +132,10 @@ system runs fully without any of it, on an air-gapped machine.
 document-comparison tools. The coverage statement makes the limits of the automated review visible. Stable
 observation identifiers make resubmission review a diff.
 
-**Feasibility.** A working prototype is in this repository. Across four synthetic DPR packages with 62 seeded errors each,
-it detects all 248 and raises nothing on the clean packages. Each review takes under a second
-([BENCHMARK.md](BENCHMARK.md)). It also reviews the sample DPR that NHAI provided end to end: 14 files, about
-650 pages and 84 worksheets in about 90 seconds ([TECHNICAL.md](TECHNICAL.md), section 3). It needs no GPU, no
+**Feasibility.** A working prototype is in this repository. Across four synthetic DPR packages with 64 seeded errors each,
+it detects all 256 and raises nothing on the clean packages. Each review takes about a second
+([BENCHMARK.md](BENCHMARK.md)). It also reviews the sample DPR that NHAI provided end to end: all 15 files, about
+650 PDF pages, 39 slides and 84 worksheets in under two minutes ([TECHNICAL.md](TECHNICAL.md), section 3). It needs no GPU, no
 licence fee and no internet connection.
 
 **Scalability and sustainability.** Rules, vocabulary and completeness lists are data files under version control.
@@ -149,8 +151,9 @@ outputs and source code are in the repository.
   confirms or rejects. The prototype was calibrated on the sample DPR that NHAI provides. That material, and
   every finding on it, stays out of this repository because the notice forbids sharing it.
 - Scanned pages without a text layer are reported as unread. OCR is the next step.
-- Drawings are read for their text and tables only. Geometry inside a drawing (a plan and profile sheet) is not
-  interpreted.
+- Drawings are read for their text: the structure boxes and GAD title blocks are read, but the lines of a drawing
+  (the plan and profile geometry itself) are not interpreted. Some boxes on a crowded sheet are missed, so a
+  structure that seems absent from the drawings is not reported.
 - Open map data can be out of date or incomplete. A ground observation is a prompt to verify on site or on the
   survey drawings.
 - Several clause numbers in the rule pack are marked "to verify" and must be confirmed against the printed codes

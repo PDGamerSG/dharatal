@@ -515,6 +515,24 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     add("S59", ["MO-02"], "schedule_b", "Median opening 35 m long", long_one["ch"])
     settle()
 
+    # ---- drawings against the schedules ----
+    checkpoint()
+    dr = views["drawings"]
+    drawn = [x for x in dr["structures"] if x["type"] == "minor_bridge" and x["n"] >= 2][0]
+    drawn["n"], drawn["span"] = drawn["n"] + 1, round(drawn["length"] / (drawn["n"] + 1), 1)
+    add("S64", ["XD-03"], "drawings", "Span arrangement in the GAD differs from Schedule B", drawn["ch"])
+    settle()
+
+    checkpoint()
+    dr = views["drawings"]
+    pipes = sorted(x["ch"] for x in dr["structures"] if x["type"] == "pipe_culvert")
+    gaps = [(b - a, a) for a, b in zip(pipes, pipes[1:])]
+    width, after = max(gaps)
+    drawn_only = {"type": "pipe_culvert", "ch": round(after + width / 2), "n": 1, "span": 1.2, "width": 12.5, "name": ""}
+    dr["structures"] = sorted(dr["structures"] + [drawn_only], key=lambda x: x["ch"])
+    add("S65", ["XD-02"], "drawings", "Pipe culvert drawn on a plan and profile sheet but missing from Schedule B", drawn_only["ch"])
+    settle()
+
     return truth
 
 

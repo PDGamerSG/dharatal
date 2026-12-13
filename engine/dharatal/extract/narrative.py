@@ -80,8 +80,12 @@ def records_from_text(doc: Document) -> list[Record]:
     for t in doc.tables:
         if t.page is not None and t.bbox is not None:
             boxes.setdefault(t.page, []).append(t.bbox)
+    if doc.kind in ("drawings", "tcs") and doc.meta.get("reader") == "text only":
+        # The text of a drawing comes in drawing order, not reading order: "250 mm WMM 40 mm BC" is two layers
+        # read across each other. Its structure boxes are read by extract.drawings instead.
+        return records
     for page in doc.pages:
-        if doc.format == "pdf":
+        if doc.format in ("pdf", "pptx"):
             flat, spans = _flatten(page, boxes.get(page.number, []))
         else:
             continue  # a workbook is all tables; its cells are read as records
@@ -95,7 +99,7 @@ def records_from_text(doc: Document) -> list[Record]:
                 doc_id=doc.id,
                 doc_name=doc.name,
                 doc_kind=doc.kind,
-                page=page.number if doc.format == "pdf" else None,
+                page=page.number if doc.format in ("pdf", "pptx") else None,
                 sheet=doc.sheets[page.number - 1] if doc.format == "xlsx" and page.number <= len(doc.sheets) else None,
                 bbox=_bbox(page, spans, m.start(), m.end()) if spans else None,
                 snippet=snippet,

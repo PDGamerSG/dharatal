@@ -451,7 +451,7 @@ PORTFOLIO: list[dict[str, Any]] = [
         "consultant": "Vidarbha Road Consultancy (synthetic)",
         "officer": "S. Kulkarni, Project Director, PIU Akola",
         "seed": 42,
-        "fixed": {f"S{n:02d}" for n in range(1, 64, 3)},
+        "fixed": {f"S{n:02d}" for n in range(1, 66, 3)},
         "decide": 0.35,
     },
     {
@@ -459,7 +459,7 @@ PORTFOLIO: list[dict[str, Any]] = [
         "consultant": "Satpura Design Associates (synthetic)",
         "officer": "",
         "seed": 7,
-        "fixed": {f"S{n:02d}" for n in range(1, 64) if n % 4},
+        "fixed": {f"S{n:02d}" for n in range(1, 66) if n % 4},
         "decide": 0.0,
     },
 ]

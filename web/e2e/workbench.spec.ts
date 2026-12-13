@@ -20,7 +20,7 @@ test("the demo project loads two reviewed submissions", async ({ page }) => {
   await page.goto("/projects")
   await page.getByRole("button", { name: "Load demo project" }).first().click()
   await expect(page).toHaveURL(/\/reviews\/[a-f0-9]+/, { timeout: 60_000 })
-  await expect(page.getByText(/76 observations: 5 critical, 56 major, 11 minor, 4 advisory/)).toBeVisible()
+  await expect(page.getByText(/78 observations: 5 critical, 58 major, 11 minor, 4 advisory/)).toBeVisible()
   await expect(page.getByText(/2 crossings without a structure would cost ₹ [\d.,]+ crore to ₹ [\d.,]+ crore at the DPR's own rates if added during construction, up to [\d.]+% of the estimate of ₹ [\d.,]+ crore\./)).toBeVisible()
 
   await expect(page.getByTestId("estimate-error")).toHaveText(/2 arithmetic errors overstate the estimate by ₹ [\d.]+ crore\./)
@@ -122,7 +122,7 @@ test("the proof page runs the benchmark and lists every check with its clause", 
 test("filters narrow the list by severity", async ({ page }) => {
   await page.goto(`/reviews/${r1}`)
   const boxes = page.getByRole("checkbox", { name: /^Select observation:/ })
-  await expect(boxes).toHaveCount(76)
+  await expect(boxes).toHaveCount(78)
   await page.getByRole("group", { name: "Severity" }).getByRole("button", { name: /Critical/ }).click()
   await expect(boxes).toHaveCount(5)
 })

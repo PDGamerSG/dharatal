@@ -13,6 +13,11 @@ from ..models import Evidence, Record
 from .base import ReviewContext, consistency, ev, fmt, km, plural
 
 GENERIC = {"bridge", "culvert", "structure", None}
+SAME_THING = [{"viaduct", "major_bridge"}]  # a viaduct is listed as a major bridge in one volume and by name in another
+# Lists read from pictures of a sheet or from a slide deck: what they show can be compared, but what they
+# seem to leave out cannot, because the reader may have missed a box among the map labels or a slide was
+# never meant to list every structure.
+PARTIAL_KINDS = {"drawings", "appraisal_note"}
 HEAVY_FAMILIES = {"bridge", "underpass", "overpass", "rail"}
 REFERENCE_KIND = {"proposed": "schedule_b", "existing": "schedule_a"}
 
@@ -71,6 +76,7 @@ def registers(ctx: ReviewContext) -> dict[str, dict[str, list[Record]]]:
     marked so that the comparison allows for the conversion.
     """
     out: dict[str, dict[str, list[Record]]] = {"proposed": defaultdict(list), "existing": defaultdict(list)}
+    first_of_kind: dict[str, str] = {}
     for r in ctx.of_kind("structure"):
         if r.get("chainage") is None or r.get("type") is None:
             continue
@@ -79,7 +85,9 @@ def registers(ctx: ReviewContext) -> dict[str, dict[str, list[Record]]]:
         if value is None:
             continue  # no way to place this row in the other chainage
         r.attrs["_pos"], r.attrs["_pos_exact"] = value, as_printed
-        out[scope][r.doc_id].append(r)
+        # All drawing volumes are one list: a road furniture set and the plan and profile set print the same boxes.
+        key = first_of_kind.setdefault(r.doc_kind, r.doc_id) if r.doc_kind == "drawings" else r.doc_id
+        out[scope][key].append(r)
     return {scope: {d: _unique(rows) for d, rows in docs.items()} for scope, docs in out.items()}
 
 
@@ -183,7 +191,7 @@ def structure_reconciliation(ctx: ReviewContext) -> None:
                 entities[a.id]["mentions"].append(_mention(b))
                 diffs: list[tuple[str, str, str, str, str]] = []  # attr, label, a, b, severity
                 ta, tb = a.get("type"), b.get("type")
-                if ta != tb and ta not in GENERIC and tb not in GENERIC:
+                if ta != tb and ta not in GENERIC and tb not in GENERIC and {ta, tb} not in SAME_THING:
                     diffs.append(("type", "Structure type", lex.label(ta), lex.label(tb), "major"))
                 if a.get("n_spans") and b.get("n_spans"):
                     if a.get("n_spans") != b.get("n_spans") or abs(a.get("span_m") - b.get("span_m")) > 0.05:
@@ -224,6 +232,7 @@ def structure_reconciliation(ctx: ReviewContext) -> None:
                 )
 
             leftover = list(only_other)
+            partial = rows[0].doc_kind in PARTIAL_KINDS
             for a in only_ref:
                 fam = lex.family(a.get("type"))
                 if not fam_other.get(fam):
@@ -259,6 +268,8 @@ def structure_reconciliation(ctx: ReviewContext) -> None:
                         confidence=0.8,
                     )
                     continue
+                if partial:
+                    continue  # see PARTIAL_KINDS
                 ctx.flag(
                     run_missing,
                     key=[scope, a.get("type"), round(P(a)), doc_id, "absent"],
