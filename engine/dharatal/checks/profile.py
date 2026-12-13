@@ -66,11 +66,11 @@ def crest_sight_distance(ctx: ReviewContext) -> None:
                    f"needed to see {ssd} m ahead at {fmt(speed)} km/h"),
             detail=(f"The grade changes from {g1:g}% to {g2:g}%, an algebraic difference of {round(a, 2):g}%. "
                     f"A driver must see an object 0.15 m high at the stopping sight distance of {ssd} m. "
-                    f"That needs a curve of at least {fmt(round(need))} m (L = N x S^2 / 4.4); the profile provides {fmt(length)} m."),
+                    f"That needs a curve of at least {fmt(round(need))} m (L = N × S² / 4.4); the profile provides {fmt(length)} m."),
             evidence=[ev("Vertical curve as printed", rec), ev("Curve length", rec, "curve_length", f"{fmt(length)} m")],
             requirement=Requirement(
                 ref="IRC:SP:84-2019, Table 2.7 (sight distance); IRC:SP:23-1983 (length of crest vertical curves)",
-                text=f"Stopping sight distance {ssd} m at {fmt(speed)} km/h. Minimum crest length L = N S^2 / 4.4 when S < L, "
+                text=f"Stopping sight distance {ssd} m at {fmt(speed)} km/h. Minimum crest length L = N S² / 4.4 when S < L, "
                      "and 2S - 4.4 / N when S > L.",
                 basis="code", status="to_verify",
             ),
