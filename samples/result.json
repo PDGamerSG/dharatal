@@ -3,8 +3,8 @@
   "name": "dharatal",
   "version": "0.1.0"
  },
- "generated_at": "2026-12-13T12:46:53Z",
- "duration_s": 0.69,
+ "generated_at": "2026-12-13T12:55:02Z",
+ "duration_s": 0.72,
  "project": {
   "nh_number": "753B",
   "nh_mentions": {
@@ -165,7 +165,7 @@
    "kind": "cost_estimate",
    "kind_label": "Cost Estimate / BOQ",
    "format": "xlsx",
-   "sha256": "a897fa31642c3bc598e434b8fe7f09af6dac0c6e29111b59a620054755a4718e",
+   "sha256": "1eb8b726dc8a9542f54db915cfa5c2810a9185d53d567df4d2363b4ea60d4535",
    "pages": 3,
    "sheets": [
     "Abstract",
@@ -191,7 +191,7 @@
    "kind": "curve_report",
    "kind_label": "Alignment / Curve Report",
    "format": "xlsx",
-   "sha256": "e816daa58f342a39d4be13e19a0d8e3c471b9eadd95469debb5fea3b6f1f60e7",
+   "sha256": "252cf176693a643c25f2f77c65e7a9e32b06176beb7fdc77e493cafa3d129a93",
    "pages": 3,
    "sheets": [
     "Horizontal Curves",
@@ -217,7 +217,7 @@
    "kind": "main_report",
    "kind_label": "Main Report",
    "format": "pdf",
-   "sha256": "eaaf44b0323e7b0e8beb6790d47dbd3d7c1d7f5b5c4e77f3644b8bb917bc338d",
+   "sha256": "e1693958d467d92c04619301b2f5d0e233cc048280b03a036114d30abfa297a2",
    "pages": 5,
    "sheets": [],
    "tables": 13,
@@ -266,7 +266,7 @@
    "kind": "schedule_a",
    "kind_label": "Schedule A (Site of the Project)",
    "format": "pdf",
-   "sha256": "8cd2dfa6af019d8d89d6d3c28334a476444f22ae789e7c88ef23889d76ce8f1f",
+   "sha256": "dc40468a9a06513996acc3b384c03e5245cf6f70947314d11ebb2912c82eb977",
    "pages": 2,
    "sheets": [],
    "tables": 4,
@@ -298,7 +298,7 @@
    "kind": "schedule_b",
    "kind_label": "Schedule B (Development of the Project Highway)",
    "format": "pdf",
-   "sha256": "3c526f83cd7fed8499f593cc35e9e1a2bd5a024aca6f89eb4cb60905aa188ad7",
+   "sha256": "2dba5006a2135cad783225a8867202aa8d4bb2229262ae51af99fb1a2b351b00",
    "pages": 4,
    "sheets": [],
    "tables": 10,
@@ -342,7 +342,7 @@
    "kind": "schedule_c",
    "kind_label": "Schedule C (Project Facilities)",
    "format": "pdf",
-   "sha256": "af941849037e306283ef834fca03ff78aa4887fb5247a094bd91fa414882cb3e",
+   "sha256": "684b82bb7daeac948ba18a73a09b61629033b45d4b4b64d30d2b73cf055188c7",
    "pages": 1,
    "sheets": [],
    "tables": 1,
@@ -369,7 +369,7 @@
    "kind": "schedule_d",
    "kind_label": "Schedule D (Specifications and Standards)",
    "format": "pdf",
-   "sha256": "2a3cb0125c0cfd0e3495babe223db1e9eff7c1d031ba0ea922586ff30af078d0",
+   "sha256": "3bff90e544aff9b08c116317b8ee7ae99f3eb9678146214f3810b318db570f34",
    "pages": 1,
    "sheets": [],
    "tables": 0,
@@ -416,22 +416,22 @@
    "median": 20,
    "facility": 9
   },
-  "checks_run": 76,
+  "checks_run": 81,
   "checks_skipped": 2,
-  "items_examined": 1744,
+  "items_examined": 1808,
   "pdf_pages_ocr": 0,
   "ocr": null
  },
  "summary": {
-  "total": 71,
+  "total": 76,
   "by_severity": {
    "critical": 5,
-   "major": 52,
-   "minor": 10,
+   "major": 56,
+   "minor": 11,
    "advisory": 4
   },
   "by_category": {
-   "code": 24,
+   "code": 29,
    "cross_document": 24,
    "ground": 8,
    "arithmetic": 11,
@@ -441,11 +441,11 @@
    "crossings": 2,
    "low": 66127500,
    "high": 270142500,
-   "share_of_estimate_high": 0.0519,
-   "share_of_estimate_low": 0.0127
+   "share_of_estimate_high": 0.0538,
+   "share_of_estimate_low": 0.0132
   },
   "estimate": {
-   "amount": 5209040285,
+   "amount": 5019716225,
    "items": 31
   }
  },
@@ -798,6 +798,69 @@
    "subject": "Project length",
    "chainage": null,
    "confidence": 0.75,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "c145bdee4808",
+   "check_id": "GEO-13",
+   "category": "code",
+   "severity": "major",
+   "title": "Superelevation 6% on the curve of radius 1,000 m at 0+700. Above the desirable minimum radius of 400 m it is limited to 5%.",
+   "detail": "Superelevation 6% on the curve of radius 1,000 m at 0+700. Above the desirable minimum radius of 400 m it is limited to 5%.",
+   "evidence": [
+    {
+     "label": "Superelevation",
+     "value": "6",
+     "doc_id": "curve_report",
+     "doc_name": "Curve Report (Horizontal and Vertical).xlsx",
+     "doc_kind": "curve_report",
+     "page": null,
+     "sheet": "Horizontal Curves",
+     "cell": "E4",
+     "table": 0,
+     "row": 1,
+     "bbox": null,
+     "caption": "Horizontal Alignment Report",
+     "snippet": "6",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Radius",
+     "value": "1000",
+     "doc_id": "curve_report",
+     "doc_name": "Curve Report (Horizontal and Vertical).xlsx",
+     "doc_kind": "curve_report",
+     "page": null,
+     "sheet": "Horizontal Curves",
+     "cell": "C4",
+     "table": 0,
+     "row": 1,
+     "bbox": null,
+     "caption": "Horizontal Alignment Report",
+     "snippet": "1000",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:84-2019, Clause 2.9.3 (superelevation) and Table 2.6 (radii of horizontal curves)",
+    "text": "Super Elevation shall be limited to 7 percent, if radius of curve is less than desirable minimum radius. It shall be limited to 5 percent, if radius is more than desirable minimum radius. Desirable minimum radius, plain and rolling terrain: 400 m.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": "GEO-13"
+   },
+   "action": "Reduce the superelevation to 5% on this curve and revise the curve report and the cross-section drawings.",
+   "subject": "Superelevation above 5% on a curve flatter than the desirable minimum radius",
+   "chainage": 700.0,
+   "confidence": 0.95,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
    "wording": null,
@@ -2376,6 +2439,69 @@
    "cost": null
   },
   {
+   "id": "ea99ca4cd6b8",
+   "check_id": "GEO-13",
+   "category": "code",
+   "severity": "major",
+   "title": "Superelevation 8% on the curve of radius 800 m at 20+900. Above the desirable minimum radius of 400 m it is limited to 5%.",
+   "detail": "Superelevation 8% on the curve of radius 800 m at 20+900. Above the desirable minimum radius of 400 m it is limited to 5%.",
+   "evidence": [
+    {
+     "label": "Superelevation",
+     "value": "8",
+     "doc_id": "curve_report",
+     "doc_name": "Curve Report (Horizontal and Vertical).xlsx",
+     "doc_kind": "curve_report",
+     "page": null,
+     "sheet": "Horizontal Curves",
+     "cell": "E18",
+     "table": 0,
+     "row": 15,
+     "bbox": null,
+     "caption": "Horizontal Alignment Report",
+     "snippet": "8",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Radius",
+     "value": "800",
+     "doc_id": "curve_report",
+     "doc_name": "Curve Report (Horizontal and Vertical).xlsx",
+     "doc_kind": "curve_report",
+     "page": null,
+     "sheet": "Horizontal Curves",
+     "cell": "C18",
+     "table": 0,
+     "row": 15,
+     "bbox": null,
+     "caption": "Horizontal Alignment Report",
+     "snippet": "800",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:84-2019, Clause 2.9.3 (superelevation) and Table 2.6 (radii of horizontal curves)",
+    "text": "Super Elevation shall be limited to 7 percent, if radius of curve is less than desirable minimum radius. It shall be limited to 5 percent, if radius is more than desirable minimum radius. Desirable minimum radius, plain and rolling terrain: 400 m.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": "GEO-13"
+   },
+   "action": "Reduce the superelevation to 5% on this curve and revise the curve report and the cross-section drawings.",
+   "subject": "Superelevation above 5% on a curve flatter than the desirable minimum radius",
+   "chainage": 20900.0,
+   "confidence": 0.95,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
    "id": "36343ede7de2",
    "check_id": "HY-01",
    "category": "code",
@@ -2934,7 +3060,7 @@
    "category": "ground",
    "severity": "major",
    "title": "No SVUP or foot over bridge within 200 m of Synthetic school (school) at 50+567",
-   "detail": "Open map data shows Synthetic school, a school, 75 m from the centre line at 50+567. The nearest underpass or overpass in the DPR is 4,547 m away, at 46+020. Pupils and patients cross here on foot.",
+   "detail": "Open map data shows Synthetic school, a school, 75 m from the centre line at 50+567. The nearest underpass or overpass in the DPR is 4,547 m away, at 46+020. Pupils cross here on foot.",
    "evidence": [
     {
      "label": "School on the map",
@@ -3001,12 +3127,12 @@
    "check_id": "AR-03",
    "category": "arithmetic",
    "severity": "major",
-   "title": "Printed total amount 5,20,90,40,285 differs from the sum of rows 5,00,77,36,285",
-   "detail": "The 9 rows above the total add up to 5,00,77,36,285. The total row states 5,20,90,40,285. Difference: 20,13,04,000.",
+   "title": "Printed total amount 5,01,97,16,225 differs from the sum of rows 4,81,84,12,225",
+   "detail": "The 9 rows above the total add up to 4,81,84,12,225. The total row states 5,01,97,16,225. Difference: 20,13,04,000.",
    "evidence": [
     {
      "label": "Total row",
-     "value": "5209040285",
+     "value": "5019716225",
      "doc_id": "cost_estimate",
      "doc_name": "Cost Estimate and BOQ.xlsx",
      "doc_kind": "cost_estimate",
@@ -3017,7 +3143,7 @@
      "row": 11,
      "bbox": null,
      "caption": "Abstract of Cost",
-     "snippet": "5209040285",
+     "snippet": "5019716225",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -3345,7 +3471,7 @@
     },
     {
      "label": "Cost and benefit stream, 33 years (2026-27 to 2058-59)",
-     "value": "2026-27 | 158.83 | 0.00 | -158.83",
+     "value": "2026-27 | 153.15 | 0.00 | -153.15",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -3361,7 +3487,7 @@
       575.0
      ],
      "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
-     "snippet": "2026-27 | 158.83 | 0.00 | -158.83",
+     "snippet": "2026-27 | 153.15 | 0.00 | -153.15",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -3394,7 +3520,7 @@
    "evidence": [
     {
      "label": "Cost and benefit stream, 33 years (2026-27 to 2058-59)",
-     "value": "2026-27 | 158.83 | 0.00 | -158.83",
+     "value": "2026-27 | 153.15 | 0.00 | -153.15",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -3410,7 +3536,7 @@
       575.0
      ],
      "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
-     "snippet": "2026-27 | 158.83 | 0.00 | -158.83",
+     "snippet": "2026-27 | 153.15 | 0.00 | -153.15",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -3491,10 +3617,10 @@
     }
    ],
    "requirement": {
-    "ref": "IRC:37-2018, Design period",
-    "text": "Design period for National Highways: 20 years.",
+    "ref": "IRC:37-2018, Clause 4.3.1 (design period)",
+    "text": "It is recommended that a design period of 20 years may be adopted for the structural design of pavements for National Highways, State Highways and Urban Roads.",
     "basis": "code",
-    "status": "to_verify",
+    "status": "cross_checked",
     "rule_id": "PAR-03"
    },
    "action": "Redesign the pavement for a 20-year period, or state the approval for stage construction.",
@@ -3507,12 +3633,110 @@
    "cost": null
   },
   {
-   "id": "6870dde2a0fb",
+   "id": "e6626afda3d0",
+   "check_id": "PAR-04",
+   "category": "code",
+   "severity": "major",
+   "title": "Paved shoulders of 1.50 m are stated. In open country the four-lane manual requires 2.5 m paved and 1.5 m earthen shoulder.",
+   "detail": "Paved shoulders of 1.50 m are stated. In open country the four-lane manual requires 2.5 m paved and 1.5 m earthen shoulder.",
+   "evidence": [
+    {
+     "label": "Value",
+     "value": "e carriageway width shall be 7.0 m for each direction of travel, with paved shoulders of 1.5 m. 3 Typical Cross Sections Table 3.1: Typical cross-section schedule 4",
+     "doc_id": "schedule_b",
+     "doc_name": "Schedule B (Development of the Project Highway).pdf",
+     "doc_kind": "schedule_b",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      350.6,
+      246.0,
+      459.9,
+      255.5
+     ],
+     "caption": null,
+     "snippet": "e carriageway width shall be 7.0 m for each direction of travel, with paved shoulders of 1.5 m. 3 Typical Cross Sections Table 3.1: Typical cross-section schedule 4",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:84-2019, Clause 2.6.1 and Table 2.3 (width of shoulders in plain and rolling terrain)",
+    "text": "Open country with isolated built up area: paved 2.5 m, earthen 1.5 m, total 4.0 m. Built up area: paved 2.5 m.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": "PAR-04"
+   },
+   "action": "Widen the paved shoulders to 2.5 m, or list the stretch as an approved deviation in Schedule D, and revise the typical cross-sections and the quantities.",
+   "subject": "Paved shoulder narrower than 2.5 m on a four-lane highway",
+   "chainage": null,
+   "confidence": 0.95,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "4d062baea300",
+   "check_id": "PV-02",
+   "category": "code",
+   "severity": "major",
+   "title": "A granular sub-base (GSB) of 125 mm is stated. A single filter-cum-drainage layer shall be at least 150 mm thick.",
+   "detail": "A granular sub-base (GSB) of 125 mm is stated. A single filter-cum-drainage layer shall be at least 150 mm thick.",
+   "evidence": [
+    {
+     "label": "Value",
+     "value": ", 95 mm Dense Bituminous Macadam (DBM), 250 mm Wet Mix Macadam (WMM), 125 mm Granular Sub-Base (GSB). 8 Hydrology and Drainage Design Design discharge was computed",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 3,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      193.2,
+      640.0,
+      311.5,
+      649.5
+     ],
+     "caption": null,
+     "snippet": ", 95 mm Dense Bituminous Macadam (DBM), 250 mm Wet Mix Macadam (WMM), 125 mm Granular Sub-Base (GSB). 8 Hydrology and Drainage Design Design discharge was computed",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:37-2018, Clause 7.2.2 (ii) (granular sub-base as drainage and filter layer)",
+    "text": "The minimum thickness of the single filter-cum-drainage layer shall be 150 mm from functional requirement.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": "PV-02"
+   },
+   "action": "Provide at least 150 mm of GSB and revise the pavement design and the BOQ.",
+   "subject": "Granular sub-base thinner than 150 mm",
+   "chainage": null,
+   "confidence": 0.95,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "1649e6805776",
    "check_id": "QT-01",
    "category": "cross_document",
    "severity": "major",
-   "title": "BOQ describes Granular Sub-Base (GSB) as 150 mm; the pavement design gives 200 mm.",
-   "detail": "The BOQ item reads \"Granular Sub-Base (GSB), 150 mm thick\". Schedule B (Development of the Project Highway).pdf, table 7 gives 200 mm for the same layer. The quantity, the rate analysis and the specification must follow one thickness.",
+   "title": "BOQ describes Granular Sub-Base (GSB) as 150 mm; the pavement design gives 125 mm.",
+   "detail": "The BOQ item reads \"Granular Sub-Base (GSB), 150 mm thick\". Schedule B (Development of the Project Highway).pdf, table 7 gives 125 mm for the same layer. The quantity, the rate analysis and the specification must follow one thickness.",
    "evidence": [
     {
      "label": "BOQ item",
@@ -3535,7 +3759,7 @@
     },
     {
      "label": "Design thickness",
-     "value": "200",
+     "value": "125",
      "doc_id": "schedule_b",
      "doc_name": "Schedule B (Development of the Project Highway).pdf",
      "doc_kind": "schedule_b",
@@ -3551,7 +3775,7 @@
       593.0
      ],
      "caption": "Table 6.1: Pavement composition of the main carriageway",
-     "snippet": "200",
+     "snippet": "125",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -3823,7 +4047,7 @@
    "category": "code",
    "severity": "major",
    "title": "Design-year traffic of 65,024 PCU per day is above the 60,000 PCU per day at which a four-lane road is to be widened to six lanes",
-   "detail": "In plain and rolling terrain a four-lane highway carries 40,000 PCU per day at level of service B and 60,000 at level of service C, the warrant for six lanes. It is 2.03 times the base-year traffic of 32,000 PCU per day. The proposed four lanes reach that warrant before the design year.",
+   "detail": "In plain and rolling terrain a four-lane highway carries 40,000 PCU per day at level of service B and 60,000 at level of service C, the warrant for six lanes. The design-year traffic is 2.03 times the base-year traffic of 32,000 PCU per day. The proposed four lanes reach that warrant before the design year.",
    "evidence": [
     {
      "label": "Design-year traffic",
@@ -4621,6 +4845,55 @@
    "cost": null
   },
   {
+   "id": "dd186b695ffd",
+   "check_id": "MO-02",
+   "category": "code",
+   "severity": "minor",
+   "title": "Median opening at 7+670 is 35 m long; the manual sets 18 to 20 m",
+   "detail": "The list of median openings gives a length of 35 m at 7+670. A longer opening is allowed only where there is no storage lane, and IRC:SP:84 asks for a 3.5 m shelter lane at every opening (clause 2.14.3).",
+   "evidence": [
+    {
+     "label": "Median opening",
+     "value": "35 m",
+     "doc_id": "schedule_b",
+     "doc_name": "Schedule B (Development of the Project Highway).pdf",
+     "doc_kind": "schedule_b",
+     "page": 3,
+     "sheet": null,
+     "cell": null,
+     "table": 8,
+     "row": 3,
+     "bbox": [
+      90.7,
+      689.0,
+      504.6,
+      703.0
+     ],
+     "caption": "Table 7.1: Median openings",
+     "snippet": "35",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:84-2019, clause 2.14.4 (length of median openings)",
+    "text": "Length of median opening shall be 18 to 20 m only. Length of median openings can be more than 20 m in case of median opening without storage lane, to serve as neutral place for small vehicles to wait.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Set the opening to 18 to 20 m, or record why it has no storage lane, and revise the median opening drawings.",
+   "subject": "Median opening at 7+670",
+   "chainage": 7670.0,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
    "id": "85af4593892f",
    "check_id": "GEO-12",
    "category": "code",
@@ -5368,7 +5641,7 @@
    "evidence": [
     {
      "label": "Last construction year with zero benefits",
-     "value": "2028-29 | 158.82 | 0.00 | -158.82",
+     "value": "2028-29 | 153.14 | 0.00 | -153.14",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -5384,7 +5657,7 @@
       603.0
      ],
      "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
-     "snippet": "2028-29 | 158.82 | 0.00 | -158.82",
+     "snippet": "2028-29 | 153.14 | 0.00 | -153.14",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -5392,7 +5665,7 @@
     },
     {
      "label": "Final year of the analysis",
-     "value": "2058-59 | 37.06 | 275.28 | 238.22",
+     "value": "2058-59 | 35.73 | 265.44 | 229.71",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -5408,7 +5681,7 @@
       309.0
      ],
      "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
-     "snippet": "2058-59 | 37.06 | 275.28 | 238.22",
+     "snippet": "2058-59 | 35.73 | 265.44 | 229.71",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -5432,16 +5705,16 @@
    "cost": null
   },
   {
-   "id": "e3590e1d489d",
+   "id": "8409080b2ea0",
    "check_id": "EC-03",
    "category": "code",
    "severity": "advisory",
    "title": "Economic cost factor is above 0.90 (rounded value 1.00)",
-   "detail": "Economic costs in 3 construction years total Rs 529.42 crore. Dividing by the stated civil cost of Rs 529.42 crore gives a factor of 1.00. IRC:SP:30 cites 0.80 to 0.90 as a typical conversion range.",
+   "detail": "Economic costs in 3 construction years total Rs 510.49 crore. Dividing by the stated civil cost of Rs 510.49 crore gives a factor of 1.00. IRC:SP:30 cites 0.80 to 0.90 as a typical conversion range.",
    "evidence": [
     {
      "label": "Economic cost in 2026-27",
-     "value": "158.83",
+     "value": "153.15",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -5457,7 +5730,7 @@
       575.0
      ],
      "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
-     "snippet": "158.83",
+     "snippet": "153.15",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -5465,7 +5738,7 @@
     },
     {
      "label": "Economic cost in 2027-28",
-     "value": "211.77",
+     "value": "204.20",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -5481,7 +5754,7 @@
       589.0
      ],
      "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
-     "snippet": "211.77",
+     "snippet": "204.20",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -5489,7 +5762,7 @@
     },
     {
      "label": "Economic cost in 2028-29",
-     "value": "158.82",
+     "value": "153.14",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -5505,7 +5778,7 @@
       603.0
      ],
      "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
-     "snippet": "158.82",
+     "snippet": "153.14",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -5513,7 +5786,7 @@
     },
     {
      "label": "Civil construction cost",
-     "value": "Rs 529.42 crore",
+     "value": "Rs 510.49 crore",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -5529,7 +5802,7 @@
       234.5
      ],
      "caption": null,
-     "snippet": "includes 1 VUPs, 2 LVUPs and 4 SVUPs. One toll plaza is proposed. The civil construction cost of the project is Rs. 529.42 crore. Details of the homogeneous sections are given in Error! Reference so",
+     "snippet": "includes 1 VUPs, 2 LVUPs and 4 SVUPs. One toll plaza is proposed. The civil construction cost of the project is Rs. 510.49 crore. Details of the homogeneous sections are given in Error! Reference so",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -5855,6 +6128,14 @@
    "skipped_reason": null
   },
   {
+   "check_id": "GEO-13",
+   "title": "Superelevation above 5% on a curve flatter than the desirable minimum radius",
+   "category": "code",
+   "examined": 39,
+   "flagged": 2,
+   "skipped_reason": null
+  },
+  {
    "check_id": "GEO-06",
    "title": "Design speed of a curve below the minimum for the terrain",
    "category": "code",
@@ -5975,6 +6256,30 @@
    "skipped_reason": null
   },
   {
+   "check_id": "PAR-04",
+   "title": "Paved shoulder narrower than 2.5 m on a four-lane highway",
+   "category": "code",
+   "examined": 1,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "PV-01",
+   "title": "Wet mix macadam base thinner than 150 mm",
+   "category": "code",
+   "examined": 2,
+   "flagged": 0,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "PV-02",
+   "title": "Granular sub-base thinner than 150 mm",
+   "category": "code",
+   "examined": 2,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
    "check_id": "JN-01",
    "title": "Village roads join at least 3 km from the nearest intersection",
    "category": "code",
@@ -5987,6 +6292,14 @@
    "title": "Median openings are spaced as the manual requires",
    "category": "code",
    "examined": 19,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "MO-02",
+   "title": "Median openings are 18 to 20 m long",
+   "category": "code",
+   "examined": 20,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -9454,10 +9767,10 @@
    "group": "Cost Estimate and BOQ.xlsx, sheet BOQ",
    "layer": "GSB",
    "label": "Granular Sub-Base (GSB)",
-   "thickness_mm": 200.0,
+   "thickness_mm": 125.0,
    "thickness_from": "Schedule B (Development of the Project Highway).pdf, table 7",
-   "quantity_cum": 205229.0,
-   "area_sqm": 1026145,
+   "quantity_cum": 128268.0,
+   "area_sqm": 1026144,
    "width_m": 18.0
   }
  ],

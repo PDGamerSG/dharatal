@@ -64,4 +64,44 @@ def median_spacing(ctx: ReviewContext) -> None:
             )
 
 
-ALL = [median_spacing]
+def median_length(ctx: ReviewContext) -> None:
+    run = ctx.start("MO-02", "Median openings are 18 to 20 m long", "code")
+    if int(ctx.particulars.get("lanes") or 4) < 4:
+        run.skipped_reason = "Not a divided highway."
+        return
+    for rec in ctx.of_kind("median"):
+        length = rec.get("length_m")
+        if length is None:
+            continue
+        run.examined += 1
+        if 18.0 - 1e-6 <= length <= 20.0 + 1e-6:
+            continue
+        at = ctx.pos(rec, "design")
+        where = f" at {km(at)}" if at is not None else ""
+        short = length < 18.0
+        ctx.flag(
+            run,
+            key=["median-length", round(at) if at is not None else rec.row, round(length, 1)],
+            severity="minor",
+            title=f"Median opening{where} is {fmt(length)} m long; the manual sets 18 to 20 m",
+            detail=(f"The list of median openings gives a length of {fmt(length)} m{where}. "
+                    + ("A shorter opening leaves too little room for a vehicle to turn across the median."
+                       if short else
+                       "A longer opening is allowed only where there is no storage lane, and IRC:SP:84 asks for a 3.5 m "
+                       "shelter lane at every opening (clause 2.14.3).")),
+            evidence=[ev("Median opening", rec, "length_m", f"{fmt(length)} m")],
+            requirement=Requirement(
+                ref="IRC:SP:84-2019, clause 2.14.4 (length of median openings)",
+                text="Length of median opening shall be 18 to 20 m only. Length of median openings can be more than 20 m "
+                     "in case of median opening without storage lane, to serve as neutral place for small vehicles to wait.",
+                basis="code", status="cross_checked",
+            ),
+            action="Set the opening to 18 to 20 m, or record why it has no storage lane, and revise the median opening drawings.",
+            subject=f"Median opening{where}",
+            chainage=at,
+        )
+    if not run.examined:
+        run.skipped_reason = "No median opening lengths are listed."
+
+
+ALL = [median_spacing, median_length]

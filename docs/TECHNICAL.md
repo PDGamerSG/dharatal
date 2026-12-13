@@ -124,8 +124,8 @@ identifier, which is what makes revision comparison and carried-over decisions w
 
 ## 2. Validation logic
 
-The 78 checks cover arithmetic (8), workbooks (5), quantity take-off (4), cross-document comparisons (6),
-land and right of way (4), code rules (20), the vertical profile (2), median openings (1), access control (1), traffic (7), economic viability (3),
+The 83 checks cover arithmetic (8), workbooks (5), quantity take-off (4), cross-document comparisons (6),
+land and right of way (4), code rules (24), the vertical profile (2), median openings (2), access control (1), traffic (7), economic viability (3),
 bridge width (1), hydrology (1), environmental clearance (1), completeness (5) and ground features (9). Each check reports
 how many items it examined and how many it flagged.
 
@@ -250,10 +250,13 @@ Rules are data. One rule:
 - `status` is `cross_checked` when the clause number and value were confirmed in more than one source, and
   `to_verify` otherwise. The status travels with every observation, into the register and the letter.
 
-The starter pack `irc_nh_core.yaml` has 20 rules: horizontal curve radius, superelevation, curve design speed,
+The starter pack `irc_nh_core.yaml` has 24 rules: horizontal curve radius, superelevation (7% at most, and 5% on
+curves flatter than the desirable minimum radius of 400 m, IRC:SP:84-2019 clause 2.9.3), curve design speed,
 gradients along the profile and at vertical curves, a curve against the minimum radius of the DPR's own design
 basis, underpass clearances, bridge and culvert classification by length, pipe culvert diameter, project design speed, two-lane
-carriageway width and pavement design life. The workbench shows the pack on the Rule pack page.
+carriageway width, paved shoulder width of a four-lane road (2.5 m, IRC:SP:84-2019 Table 2.3; the 2014 edition
+asked for 1.5 m, so the rule binds DPRs from 2019), pavement design life, and the 150 mm minimum of a wet mix
+macadam base and of a granular sub-base (IRC:37-2018 clauses 8.1 and 7.2.2). The workbench shows the pack on the Rule pack page.
 
 A rule binds a DPR only if it was in force on the DPR's date. Each rule is in force from the edition year of the
 code its clause cites (`IRC:SP:84-2019` from 2019; a clause citing two codes from the earlier), or from explicit
@@ -292,7 +295,9 @@ road junction nearer than that as minor; two village roads too close are reporte
 
 MO-01 reads the list of median openings in Schedule B and applies IRC:SP:84-2019 clause 2.14.1: openings in open
 country no closer than 2 km, and in a built-up area no closer than 500 m. A pair counts as built-up only when
-both openings are marked so; a closer pair is major.
+both openings are marked so; a closer pair is major. MO-02 reads the length of each opening against clause 2.14.4:
+18 to 20 m. A longer opening is allowed only without a storage lane, and clause 2.14.3 asks for a 3.5 m shelter lane at
+every opening, so any length outside 18 to 20 m is minor.
 
 ### Sight distance over a crest
 
@@ -640,9 +645,9 @@ review. Machine clients read the API with `Authorization: Bearer <token>` for an
 with BOQ, curve report and alignment. The alignment follows the open-map centre line of NH-753B (57 km), so the
 ground checks run on real geometry with real rivers and roads. The forest, sanctuary and tank polygons
 are synthetic. The clean report covers the forest diversion and wildlife review, and the schedules include
-a bridge across the tank. A second copy gets 58 known errors and an answer key. These include the
+a bridge across the tank. A second copy gets 62 known errors and an answer key. These include the
 omissions S34–S36, the land errors S37–S39, a three-day traffic count (S60), 32,000 PCU per day
-without six-lane provision for new bridges (S61), a 30-year economic analysis (S62) and an economic cost factor of 1.00 (S63). `dharatal benchmark` reviews both and scores:
+without six-lane provision for new bridges (S61), a 30-year economic analysis (S62), an economic cost factor of 1.00 (S63), 6% superelevation on a flat curve (S56), 1.5 m paved shoulders (S57), a 125 mm GSB (S58) and a 35 m median opening (S59). `dharatal benchmark` reviews both and scores:
 
 - **Detected**: an observation of the expected check exists for the seeded error.
 - **Evidence located**: that observation cites the document that holds the error.
@@ -653,9 +658,9 @@ without six-lane provision for new bridges (S61), a 30-year economic analysis (S
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 232 |
-| Detected | 232 (100%) |
-| Evidence located | 232 |
+| Seeded errors | 248 |
+| Detected | 248 (100%) |
+| Evidence located | 248 |
 | False alarms on the clean packages | 0 |
 | Review time per package (8 files, 463–479 records, 1,630–1,742 items examined) | 0.68–0.72 s |
 

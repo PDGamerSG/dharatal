@@ -184,7 +184,7 @@ def write_schedule_b(v: dict[str, Any], path: str) -> None:
         f"from design chainage {km(0)} to design chainage {km(v['length_m'])}."
     )
     pdf.h("2 Width of Carriageway")
-    pdf.p(f"The carriageway width shall be {_f(v['carriageway_m'])} m for each direction of travel, with paved shoulders of 1.5 m.")
+    pdf.p(f"The carriageway width shall be {_f(v['carriageway_m'])} m for each direction of travel, with paved shoulders of {_f(v.get('paved_shoulder_m', 2.5))} m.")
     pdf.h("3 Typical Cross Sections")
     rows, total = _tcs_rows(v)
     rows.append(["Total", "", "", _f(v.get("tcs_total_print", total), 0), "", ""])
