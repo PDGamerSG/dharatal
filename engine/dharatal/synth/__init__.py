@@ -379,6 +379,11 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     add("S55", ["TR-06"], "main_report", "Pavement designed on a subgrade CBR of 4% for more than 450 CVPD", hint="CBR")
     settle()
 
+    checkpoint()
+    views["main_report"]["traffic"]["count_days"] = "three"
+    add("S60", ["TR-07"], "main_report", "Traffic volume counts carried out for three days", hint="traffic count")
+    settle()
+
     # ---- completeness ----
     checkpoint()
     b, m, c, cr = views["schedule_b"], views["main_report"], views["cost_estimate"], views["curve_report"]

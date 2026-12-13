@@ -124,8 +124,8 @@ identifier, which is what makes revision comparison and carried-over decisions w
 
 ## 2. Validation logic
 
-The 74 checks cover arithmetic (8), workbooks (5), quantity take-off (4), cross-document comparisons (6),
-land and right of way (4), code rules (20), the vertical profile (2), median openings (1), access control (1), traffic (6), economic viability (1),
+The 75 checks cover arithmetic (8), workbooks (5), quantity take-off (4), cross-document comparisons (6),
+land and right of way (4), code rules (20), the vertical profile (2), median openings (1), access control (1), traffic (7), economic viability (1),
 hydrology (1), environmental clearance (1), completeness (5) and ground features (9). Each check reports
 how many items it examined and how many it flagged.
 
@@ -250,9 +250,9 @@ Rules are data. One rule:
 - `status` is `cross_checked` when the clause number and value were confirmed in more than one source, and
   `to_verify` otherwise. The status travels with every observation, into the register and the letter.
 
-The starter pack `irc_nh_core.yaml` has 19 rules: horizontal curve radius, superelevation, curve design speed,
+The starter pack `irc_nh_core.yaml` has 20 rules: horizontal curve radius, superelevation, curve design speed,
 gradients along the profile and at vertical curves, a curve against the minimum radius of the DPR's own design
-basis, underpass clearances, bridge and culvert classification by length, project design speed, two-lane
+basis, underpass clearances, bridge and culvert classification by length, pipe culvert diameter, project design speed, two-lane
 carriageway width and pavement design life. The workbench shows the pack on the Rule pack page.
 
 A rule binds a DPR only if it was in force on the DPR's date. Each rule is in force from the edition year of the
@@ -348,6 +348,10 @@ column ("1 x 0.9 m dia") of every proposed pipe culvert, skips existing ones, an
 per culvert however many documents list it.
 
 ### Traffic count, capacity and environmental clearance
+
+| Id | Check | Method |
+|---|---|---|
+| TR-07 | Traffic count duration | Read the duration of each traffic count in words or digits. A count shorter than seven days is major under IRC:37-2018 clause 4.1.3. Skip when the duration is absent. The check does not establish whether the count ran for 24 hours each day. |
 
 TR-03 reads a table with at least three vehicle-class columns and a total as a classified traffic count. For
 each station, total vehicles must equal the sum of the classes, and total PCU must be within 1% of each count
@@ -630,7 +634,7 @@ review. Machine clients read the API with `Authorization: Bearer <token>` for an
 with BOQ, curve report and alignment. The alignment follows the open-map centre line of NH-753B (57 km), so the
 ground checks run on real geometry with real rivers and roads. The forest, sanctuary and tank polygons
 are synthetic. The clean report covers the forest diversion and wildlife review, and the schedules include
-a bridge across the tank. A second copy gets 54 known errors of 54 kinds and an answer key, including the
+a bridge across the tank. A second copy gets 55 known errors of 55 kinds and an answer key, including the
 omissions S34–S36 and the land errors S37–S39. `dharatal benchmark` reviews both and scores:
 
 - **Detected**: an observation of the expected check exists for the seeded error.
@@ -642,11 +646,11 @@ omissions S34–S36 and the land errors S37–S39. `dharatal benchmark` reviews 
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 216 |
-| Detected | 216 (100%) |
-| Evidence located | 216 |
+| Seeded errors | 220 |
+| Detected | 220 (100%) |
+| Evidence located | 220 |
 | False alarms on the clean packages | 0 |
-| Review time per package (8 files, 370–392 records, 1,367–1,476 items examined) | 0.54–0.67 s |
+| Review time per package (8 files, 463–479 records, 1,607–1,719 items examined) | 0.66–0.82 s |
 
 The full table of seeded errors and the observations they raised is in [BENCHMARK.md](BENCHMARK.md).
 The engine has over 80 automated tests (units, real-document layouts, pipeline, API, wording and translation guards, graph, questions, take-off), and the workbench has an end-to-end suite.

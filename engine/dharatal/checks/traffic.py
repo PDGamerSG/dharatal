@@ -380,4 +380,32 @@ def subgrade_cbr(ctx: ReviewContext) -> None:
     )
 
 
-ALL = [design_traffic, lane_distribution, pcu_totals, lane_capacity, growth_floor, subgrade_cbr]
+def count_duration(ctx: ReviewContext) -> None:
+    run = ctx.start("TR-07", "Traffic counts cover at least seven days", "code")
+    for rec in ctx.of_kind("param"):
+        if rec.get("name") != "count_days":
+            continue
+        run.examined += 1
+        days = int(rec.get("value"))
+        if days >= 7:
+            continue
+        duration = plural(days, "day")
+        ctx.flag(
+            run, key=["count_days", days], severity="major",
+            title=f"Traffic count covers only {duration} of the seven days required",
+            detail=(f"The reported count spans {duration}. A shorter count can miss differences between "
+                    "weekday and weekend traffic and distort the daily average used for pavement design."),
+            evidence=[ev("Traffic count duration", rec, "value", duration)],
+            requirement=Requirement(
+                ref="IRC:37-2018, clause 4.1.3 (traffic volume count)", basis="code", status="cross_checked",
+                text="Estimation of the present day average traffic should be based on the seven-day "
+                     "24-hour traffic volume count made in accordance with IRC:9[15].",
+            ),
+            action="Provide a seven-day, 24-hour traffic count under IRC:9 and recompute the average daily traffic.",
+            subject="Traffic count duration",
+        )
+    if not run.examined:
+        run.skipped_reason = "No traffic count duration is stated."
+
+
+ALL = [design_traffic, lane_distribution, pcu_totals, lane_capacity, growth_floor, subgrade_cbr, count_duration]
