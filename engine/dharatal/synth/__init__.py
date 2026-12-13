@@ -339,6 +339,14 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     add("S50", ["MO-01"], "schedule_b", "Median opening 1.2 km from the previous one in open country", moved["ch"])
     settle()
 
+    # ---- pedestrian crossing near a school (IRC:SP:84 clause 2.13.4) ----
+    checkpoint()
+    school_svup = [x for x in views["schedule_b"]["structures"] if x["type"] == "svup"][-1]["ch"]
+    _everywhere(views, lambda v: v.__setitem__("structures", [x for x in v["structures"]
+                                                              if not (x["type"] == "svup" and x["ch"] == school_svup)]))
+    add("S51", ["GT-09"], "all", "SVUP beside a school left out of every document", school_svup)
+    settle()
+
     # ---- completeness ----
     checkpoint()
     b, m, c, cr = views["schedule_b"], views["main_report"], views["cost_estimate"], views["curve_report"]

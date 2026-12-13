@@ -12,7 +12,7 @@ from typing import Any
 
 from ..checks.economics import irr
 from ..geo.alignment import Alignment
-from ..geo.ground import GroundLayer, GroundPolygon, find_crossings
+from ..geo.ground import GroundFeature, GroundLayer, GroundPolygon, find_crossings
 from .fixture import load_fixture
 
 # Straight stretches of the fixture, in design metres. These sites are invented.
@@ -216,6 +216,16 @@ def build_design(seed: int = 7) -> dict[str, Any]:
     structures.append({"type": "minor_bridge", "ch": TANK_BRIDGE, "n": 2, "span": 25.0,
                        "length": 50.0, "width": 12.5, "name": "Synthetic irrigation tank"})
     structures.sort(key=lambda s: s["ch"])
+
+    # A school 80 m off the road beside the last SVUP, which is its pedestrian crossing
+    # (IRC:SP:84-2019 clause 2.13.4 (iv): within 200 m of a school or hospital).
+    svups = [s for s in structures if s["type"] == "svup"]
+    if svups:
+        x, y = alignment.project(*alignment.point_at(svups[-1]["ch"] + 60))
+        layer.features.append(GroundFeature(
+            id="node/synthetic-school", kind="amenity", subtype="school", name="Synthetic school",
+            coords=[alignment.unproject(x, y + 80.0)], url="",
+        ))
 
     cuts = sorted(rng.sample(range(3000, length - 3000, 10), 8))
     bounds = [0] + cuts + [length]

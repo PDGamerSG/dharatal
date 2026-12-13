@@ -26,7 +26,7 @@ ROAD_CLASSES = ("motorway", "trunk", "primary", "secondary", "tertiary")
 @dataclass
 class GroundFeature:
     id: str
-    kind: str                         # waterway | railway | road | place | forest | protected_area | water_body
+    kind: str                         # waterway | railway | road | place | amenity | forest | protected_area | water_body
     subtype: str = ""
     name: str = ""
     ref: str = ""
@@ -141,11 +141,36 @@ def _area_parts(el: dict[str, Any]) -> list[Polygon]:
     return parts
 
 
+AMENITIES = ("school", "college", "hospital")  # IRC:SP:84-2019 clause 2.13.4(iv): a pedestrian crossing within 200 m
+
+
+def _centre(el: dict[str, Any]) -> tuple[float, float] | None:
+    """A point for a node, or the centre of a way or relation (from ``center`` or its geometry)."""
+    if el["type"] == "node" and "lon" in el:
+        return (el["lon"], el["lat"])
+    if el.get("center"):
+        return (el["center"]["lon"], el["center"]["lat"])
+    pts = [(p["lon"], p["lat"]) for p in el.get("geometry") or []]
+    for m in el.get("members") or []:
+        pts += [(p["lon"], p["lat"]) for p in m.get("geometry") or []]
+    if not pts:
+        return None
+    return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+
+
 def from_overpass_json(data: dict[str, Any]) -> GroundLayer:
     feats: list[GroundFeature] = []
     polygons = []
     for el in data.get("elements", []):
         tags = el.get("tags", {})
+        if tags.get("amenity") in AMENITIES:
+            point = _centre(el)
+            if point is not None:
+                feats.append(GroundFeature(
+                    id=f"{el['type']}/{el['id']}", kind="amenity", subtype=tags["amenity"], name=tags.get("name", ""),
+                    coords=[point], url=f"https://www.openstreetmap.org/{el['type']}/{el['id']}",
+                ))
+            continue
         if el["type"] == "node":
             if "place" in tags:
                 feats.append(
@@ -219,6 +244,7 @@ def overpass_query(alignment: Alignment, buffer_m: int = 400, mode: str = "box")
         f'way["railway"~"^(rail|narrow_gauge)$"]{area};'
         f'way["highway"~"^({roads})$"]{area};'
         f'node["place"~"^(city|town|village)$"]{area};'
+        f'nwr["amenity"~"^({"|".join(AMENITIES)})$"]{area};'
         f"{polygons}"
         ");out body geom;"
     )
