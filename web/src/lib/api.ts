@@ -567,6 +567,38 @@ const json = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 })
 
+export interface ProofCheck {
+  check_id: string
+  title: string
+  category: Category
+  examined: number
+  skipped_reason: string | null
+  clause: string | null
+  clause_status: "cross_checked" | "to_verify" | "n/a" | null
+  seeded: number
+  detected: number
+  located: number
+  errors: string[]
+  false_alarms: number
+}
+
+export type Proof =
+  | { status: "running" | "idle" | "failed"; error: string | null }
+  | {
+      status: "done"
+      seeds: number[]
+      packages: number
+      seeded_errors: number
+      detected: number
+      recall: number
+      evidence_located: number
+      false_alarms_on_clean: number
+      errors_per_package: number
+      review_seconds: [number, number] | null
+      items_examined: [number, number] | null
+      checks: ProofCheck[]
+    }
+
 export const api = {
   health: () => call<Health>("/health"),
   services: (probe = false) => call<Services>(`/services${probe ? "?probe=true" : ""}`),
@@ -629,6 +661,7 @@ export const api = {
       body: JSON.stringify({ text }),
     }),
   rules: () => call<RulePack>("/rules"),
+  proof: () => call<Proof>("/proof"),
   feedback: () => call<Feedback>("/feedback"),
   graphStatus: () => call<GraphStatus>("/graph/status"),
   graphSync: () => call<GraphStatus & { reviews: number }>("/graph/sync", { method: "POST" }),

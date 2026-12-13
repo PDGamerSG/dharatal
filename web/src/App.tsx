@@ -10,6 +10,7 @@ import { InsightsPage } from "@/pages/insights"
 import { ProjectPage } from "@/pages/project"
 import { ProjectsPage } from "@/pages/projects"
 import { ReviewPage } from "@/pages/review"
+import { ProofPage } from "@/pages/proof"
 import { RulesPage } from "@/pages/rules"
 import { ServicesPage } from "@/pages/services"
 
@@ -54,6 +55,7 @@ export default function App() {
         <Route path="/reviews/:rid" element={<ReviewPage />} />
         <Route path="/insights" element={<InsightsPage />} />
         <Route path="/rules" element={<RulesPage />} />
+        <Route path="/proof" element={<ProofPage />} />
         <Route path="/rule-pack" element={<Navigate to="/rules" replace />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="*" element={<NotFound />} />

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import hmac
+import json
 import os
 import re
 import shutil
@@ -18,7 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from .. import __version__, ask as asking, graph, hooks, lang, llm, ocr, replies as replying
+from .. import __version__, ask as asking, graph, hooks, lang, llm, ocr, proof, replies as replying
 from ..checks.code import in_force_from, in_force_to, load_rules
 from ..export.kml import kml as findings_kml
 from ..export.letter import write_letter
@@ -785,6 +786,50 @@ def rules() -> dict[str, Any]:
     return {"rules": pack, "completeness": load_pack("completeness_nh_dpr.yaml")}
 
 
+# ---- proof: the check catalogue and the seeded-error benchmark ----
+
+_proof: dict[str, Any] = {"status": "idle", "data": None, "error": None}
+_proof_lock = threading.Lock()
+
+
+def _proof_path() -> str:
+    return os.path.join(DATA_DIR, f"proof-{proof.fingerprint()}.json")
+
+
+def _build_proof() -> None:
+    try:
+        data = proof.build()
+        os.makedirs(DATA_DIR, exist_ok=True)
+        with open(_proof_path(), "w") as fh:
+            json.dump(data, fh)
+        _proof.update(status="done", data=data, error=None)
+    except Exception as exc:  # reported on the page; the next request tries again
+        _proof.update(status="failed", error=f"{type(exc).__name__}: {exc}"[:300])
+
+
+def _start_proof() -> None:
+    with _proof_lock:
+        if _proof["status"] in ("running", "done"):
+            return
+        path = _proof_path()
+        if os.path.exists(path):
+            with open(path) as fh:
+                _proof.update(status="done", data=json.load(fh), error=None)
+            return
+        _proof.update(status="running", error=None)
+    threading.Thread(target=_build_proof, daemon=True).start()
+
+
+@app.get("/api/proof")
+def proof_view() -> JSONResponse:
+    """Every check with its clause and its benchmark score. The first call starts the run (202 until it is done)."""
+    _start_proof()
+    if _proof["status"] == "done":
+        return JSONResponse({"status": "done", **_proof["data"]})
+    code = 500 if _proof["status"] == "failed" else 202
+    return JSONResponse({"status": _proof["status"], "error": _proof["error"]}, status_code=code)
+
+
 @app.on_event("startup")
 def prepare() -> None:
     """On a fresh server: load the demo project if asked to, and fill an empty graph from the store."""
@@ -798,6 +843,8 @@ def prepare() -> None:
                     graph_sync()
             except Exception as exc:
                 _graph_state["last_error"] = f"{type(exc).__name__}: {exc}"[:300]
+        if os.environ.get("DHARATAL_PROOF_ON_START") == "1":
+            _start_proof()
 
     threading.Thread(target=work, daemon=True).start()
 
