@@ -20,12 +20,12 @@ The consultant-side use matters for adoption. A tool that only the reviewer hold
 
 ### Built in this prototype
 
-The engine has 74 checks, including nine against the ground.
+The engine has 76 checks, including nine against the ground.
 
 1. **Reader.** PDF text and tables with their position on the page, including headings over many rows and tables that continue over pages; Excel workbooks with cell addresses, formulas, formula-error cells and hidden sheets; KML and KMZ alignments with their chainage labels. Documents are classified (Schedule A to D, Main Report, estimate, curve report and others).
 2. **Records with provenance.** Tables become typed records: structures, cross-section stretches, right of way, acquisition areas, junctions, facilities, BOQ items, curves, gradients, pavement layers, counts. Each value keeps its document, page, table, row and position. Column headings are mapped through an editable vocabulary file.
 3. **Checks against the DPR itself (19).** Stretch arithmetic and continuity, totals, quantity x rate, duplicates, span arithmetic, workbook errors, chainage limits and sequence, parameter conflicts, structure reconciliation across documents, count against list, cross-section lengths, foreign highway numbers. Workbook formula audit: typed totals, short sums, label and formula percentages, hidden sheets, typed amounts. Existing and design chainage are told apart and converted.
-4. **Checks against the codes (19 rules).** A YAML rule pack. Each rule has an expression, a severity, the clause it relies upon and a verification status. Rules run in a sandboxed evaluator.
+4. **Checks against the codes (20 rules).** A YAML rule pack. Each rule has an expression, a severity, the clause it relies upon and a verification status. Rules run in a sandboxed evaluator.
 5. **Checks against the ground (7).** Watercourse crossings without a cross-drainage structure, railway crossings without an ROB or RUB, classified-road crossings without a junction or grade separator, and alignment length against stated length. The engine also checks forest clearance disclosures and diversion area, wildlife clearance discussion at or within 1 km of protected areas, and structures at water body crossings longer than 30 m.
 6. **Completeness (5).** Required volumes, Main Report chapters, blank or undecided schedule cells, placeholder text, and pages that could not be read by machine.
 7. **Coverage statement.** Every check reports how many items it examined, not only what it flagged. Pages without a text layer are listed for manual review. This answers the notice's point that review today is sample-based: the tool states exactly what it did and did not examine.
@@ -33,7 +33,7 @@ The engine has 74 checks, including nine against the ground.
 9. **Revision comparison.** On resubmission: which observations are resolved, which persist, which are new. Officer decisions carry forward.
 10. **Exports.** Observation register (Excel), observation letter with a column for the consultant's reply (Word), full result (JSON).
 11. **Optional language-model wording.** Rewrites one finding as letter prose. The wording is discarded if it contains any number that is not in the finding. Off by default; works with a model hosted inside the Authority's network.
-12. **Seeded-error benchmark.** A generator writes a consistent synthetic DPR and a copy with 54 known errors. Across four seeds, all 216 are detected with evidence in the right document and the clean packages raise no findings.
+12. **Seeded-error benchmark.** A generator writes a consistent synthetic DPR and a copy with 56 known errors. Across four seeds, all 224 are detected with evidence in the right document and the clean packages raise no findings.
 13. **Quantity take-off (4).** Pavement layer quantities against the pavement design, against each other, against the prime coat and against the road's length and lanes, per abstract.
 14. **Cost of an omission.** Crossings without a structure priced at the DPR's own rates.
 15. **Indian languages (Sarvam AI).** Findings in ten Indian languages, read-out, dictated remarks, bilingual letter, note and site sheet; numbers guarded.
@@ -44,7 +44,7 @@ The engine has 74 checks, including nine against the ground.
 20. **Note for approval and site verification sheet.** One page for the approving officer; a field sheet for ground findings.
 21. **Tamper-evident decision log.** Hash chain over every decision, verified on the project page.
 22. **Deployment.** Docker image, Render Blueprint with a private Neo4j service, Compose file, password sign-in, a services page that tests each connection, and end-to-end tests in CI.
-23. **Land and right of way (4).** Compare formation width with the proposed ROW, find missing or overlapping stretches, check acquisition areas and totals, and flag four-lane widths below the manual's minimum for review. With the three clearance checks the total is 58. The traffic checks (design msa, lane distribution, PCU totals, lanes against design-year traffic, the IRC:37 floors for growth rate and subgrade CBR), EIRR, flood clearance, pipe diameter, crest sight distance, spacing of grade changes, grade separation at NH and SH crossings, median opening spacing, access of village roads, pedestrian crossings near schools and hospitals and the environmental clearance trigger make it 74.
+23. **Land and right of way (4).** Compare formation width with the proposed ROW, find missing or overlapping stretches, check acquisition areas and totals, and flag four-lane widths below the manual's minimum for review. With the three clearance checks the total is 58. The traffic checks (count duration, design msa, lane distribution, PCU totals, lanes against design-year traffic, the IRC:37 floors for growth rate and subgrade CBR), EIRR, flood clearance, six-lane width of new bridges, pipe diameter, crest sight distance, spacing of grade changes, grade separation at NH and SH crossings, median opening spacing, access of village roads, pedestrian crossings near schools and hospitals and the environmental clearance trigger make it 76.
 
 ### Next, in order
 
@@ -71,7 +71,7 @@ Nothing in the prototype calls these systems. The interfaces are designed so tha
 
 ## Impact
 
-- **Exhaustive instead of sampled.** Every row of every table is examined. On the synthetic package the engine examines about 1,400 items in under a second.
+- **Exhaustive instead of sampled.** Every row of every table is examined. On the synthetic package the engine examines about 1,700 items in under a second.
 - **Consistent.** The same DPR gets the same observations whoever reviews it.
 - **Traceable.** Each observation carries its evidence and its requirement, and the officer's decision is logged.
 - **Earlier.** An omitted cross-drainage structure costs a schedule row at DPR stage. At construction stage it costs a change of scope.

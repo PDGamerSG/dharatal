@@ -3,8 +3,8 @@
   "name": "dharatal",
   "version": "0.1.0"
  },
- "generated_at": "2026-12-12T20:54:01Z",
- "duration_s": 0.66,
+ "generated_at": "2026-12-13T12:42:43Z",
+ "duration_s": 0.78,
  "project": {
   "nh_number": "753B",
   "nh_mentions": {
@@ -74,7 +74,7 @@
    "kind": "drawings",
    "label": "Drawings volume (Plan and Profile, GADs)",
    "severity": "major",
-   "found": "chapter in DPR Main Report.pdf, p.3"
+   "found": "chapter in DPR Main Report.pdf, p.4"
   },
   {
    "kind": "tcs",
@@ -110,7 +110,7 @@
    "kind": "environment_report",
    "label": "Environmental and social assessment",
    "severity": "major",
-   "found": "chapter in DPR Main Report.pdf, p.3"
+   "found": "chapter in DPR Main Report.pdf, p.4"
   },
   {
    "kind": "safety_audit",
@@ -122,13 +122,13 @@
    "kind": "land_plan",
    "label": "Land Acquisition Plan",
    "severity": "minor",
-   "found": "chapter in DPR Main Report.pdf, p.3"
+   "found": "chapter in DPR Main Report.pdf, p.4"
   },
   {
    "kind": "utility",
    "label": "Utility Relocation Plan",
    "severity": "minor",
-   "found": "chapter in DPR Main Report.pdf, p.3"
+   "found": "chapter in DPR Main Report.pdf, p.4"
   },
   {
    "kind": "alignment",
@@ -165,7 +165,7 @@
    "kind": "cost_estimate",
    "kind_label": "Cost Estimate / BOQ",
    "format": "xlsx",
-   "sha256": "9edf6b2092df738cc6de0e4c4ad1dbc31f8335d1b4e41136b087cbd447bcd8ff",
+   "sha256": "1fd4186aa4fa379fe89e9707384cd3728a55ee647688d6ef3d157897282f1791",
    "pages": 3,
    "sheets": [
     "Abstract",
@@ -178,7 +178,7 @@
     "boq": 1,
     "structure": 1
    },
-   "records": 102,
+   "records": 101,
    "unread_pages": [],
    "page_sizes": [],
    "error_cells": 1,
@@ -191,18 +191,20 @@
    "kind": "curve_report",
    "kind_label": "Alignment / Curve Report",
    "format": "xlsx",
-   "sha256": "77e70e48219c863742c36a744074eee5739f7b275dbb52932dbeaa7dc7a918ab",
-   "pages": 2,
+   "sha256": "ddb389f7b44329b2fe5898bdbb558e51c7cd79f69bd012c7db9a38b26e9e977a",
+   "pages": 3,
    "sheets": [
     "Horizontal Curves",
-    "Vertical Profile"
+    "Vertical Profile",
+    "Vertical Curves"
    ],
-   "tables": 2,
+   "tables": 3,
    "tables_by_kind": {
     "curve": 1,
-    "gradient": 1
+    "gradient": 1,
+    "vcurve": 1
    },
-   "records": 69,
+   "records": 99,
    "unread_pages": [],
    "page_sizes": [],
    "error_cells": 0,
@@ -215,18 +217,26 @@
    "kind": "main_report",
    "kind_label": "Main Report",
    "format": "pdf",
-   "sha256": "574ed85cfce102264984bebe2521243536bf099379efca66dc10900bdb383eca",
-   "pages": 4,
+   "sha256": "55d8660e8df9f49f28e59b4c86cffd7d50a89001b699d4d0d1389a534b7a717b",
+   "pages": 5,
    "sheets": [],
-   "tables": 6,
+   "tables": 13,
    "tables_by_kind": {
-    "segment": 1,
+    "traffic_count": 1,
+    "segment": 2,
     "structure": 4,
-    "junction": 1
+    "junction": 1,
+    "hydrology": 2,
+    "economic": 2,
+    "eirr": 1
    },
-   "records": 90,
+   "records": 131,
    "unread_pages": [],
    "page_sizes": [
+    [
+     595.3,
+     841.9
+    ],
     [
      595.3,
      841.9
@@ -246,7 +256,7 @@
    ],
    "error_cells": 0,
    "meta": {
-    "running_lines": 0
+    "running_lines": 2
    }
   },
   {
@@ -256,7 +266,7 @@
    "kind": "schedule_a",
    "kind_label": "Schedule A (Site of the Project)",
    "format": "pdf",
-   "sha256": "3f0cbd7536b7204e10d83c76e7b79d9c81100e8a4ef55e0dc96d9690e30fd9f4",
+   "sha256": "83286d79f9eb0f82951b728b737955649fec5efaa72d5ec36e178558be2a0aab",
    "pages": 2,
    "sheets": [],
    "tables": 4,
@@ -288,20 +298,25 @@
    "kind": "schedule_b",
    "kind_label": "Schedule B (Development of the Project Highway)",
    "format": "pdf",
-   "sha256": "ab8b709c32a1c332105b1cc04452d26574eef881007e4198bf7507af73f4396e",
-   "pages": 3,
+   "sha256": "20a4045e2b697b26172e2218c5b31ca398e20d91eab881ebab6652572d1aca78",
+   "pages": 4,
    "sheets": [],
-   "tables": 8,
+   "tables": 10,
    "tables_by_kind": {
     "segment": 1,
     "junction": 1,
     "structure": 4,
     "count": 1,
-    "layer": 1
+    "layer": 1,
+    "median": 2
    },
-   "records": 90,
+   "records": 107,
    "unread_pages": [],
    "page_sizes": [
+    [
+     595.3,
+     841.9
+    ],
     [
      595.3,
      841.9
@@ -327,7 +342,7 @@
    "kind": "schedule_c",
    "kind_label": "Schedule C (Project Facilities)",
    "format": "pdf",
-   "sha256": "f24262d48cbd25b509f2e8dc2c0114b6e2378ede55f556c1256c5b1235ea5f08",
+   "sha256": "36e720f49fdc1e139df4f504ab622235ce8f2184ce0991e5a842436d87b26e4f",
    "pages": 1,
    "sheets": [],
    "tables": 1,
@@ -354,7 +369,7 @@
    "kind": "schedule_d",
    "kind_label": "Schedule D (Specifications and Standards)",
    "format": "pdf",
-   "sha256": "2b60b64b4f2ffc86005f66aa5977c7db09e75eccc94dfc689942500c6447e3f8",
+   "sha256": "66598bb44e398eb939903bdacce42ea405ab685aecb63b5d482345b3449ab109",
    "pages": 1,
    "sheets": [],
    "tables": 0,
@@ -375,45 +390,51 @@
  ],
  "coverage": {
   "files": 8,
-  "pdf_pages": 11,
-  "pdf_pages_read": 11,
-  "sheets": 5,
-  "tables": 24,
-  "tables_understood": 24,
-  "records": 392,
+  "pdf_pages": 13,
+  "pdf_pages_read": 13,
+  "sheets": 6,
+  "tables": 34,
+  "tables_understood": 34,
+  "records": 479,
   "records_by_kind": {
    "abstract": 10,
    "boq": 42,
-   "structure": 155,
+   "structure": 152,
    "curve": 39,
-   "gradient": 30,
+   "gradient": 31,
+   "vcurve": 29,
+   "traffic_count": 3,
    "segment": 20,
-   "junction": 20,
-   "param": 30,
+   "junction": 16,
+   "hydrology": 6,
+   "economic": 23,
+   "eirr": 4,
+   "param": 38,
    "count": 15,
    "row": 18,
    "layer": 4,
+   "median": 20,
    "facility": 9
   },
-  "checks_run": 56,
+  "checks_run": 74,
   "checks_skipped": 2,
-  "items_examined": 1479,
+  "items_examined": 1742,
   "pdf_pages_ocr": 0,
   "ocr": null
  },
  "summary": {
-  "total": 51,
+  "total": 69,
   "by_severity": {
    "critical": 5,
-   "major": 36,
-   "minor": 8,
+   "major": 52,
+   "minor": 10,
    "advisory": 2
   },
   "by_category": {
-   "code": 7,
+   "code": 22,
    "cross_document": 24,
-   "ground": 6,
-   "arithmetic": 10,
+   "ground": 8,
+   "arithmetic": 11,
    "completeness": 4
   },
   "omission_cost": {
@@ -450,11 +471,11 @@
      "row": 2,
      "bbox": [
       45.4,
-      163.0,
+      115.0,
       549.9,
-      177.0
+      129.0
      ],
-     "caption": "Table 5.4: Underpasses to be constructed",
+     "caption": "Schedule B: Development of the Project Highway Synthetic document for software testing. Not a real project.",
      "snippet": "5.0",
      "kind": "document",
      "lat": null,
@@ -528,7 +549,7 @@
    "category": "cross_document",
    "severity": "critical",
    "title": "Light vehicular underpass (LVUP) at 17+512 is in Schedule B but not in Main Report",
-   "detail": "Schedule B lists this proposed structure. Main Report lists 8 structure(s) of the same family, but none within 300 m of this chainage.",
+   "detail": "Schedule B lists this proposed structure. Main Report lists 7 structures of the same family, but none within 300 m of this chainage.",
    "evidence": [
     {
      "label": "Listed in Schedule B",
@@ -543,11 +564,11 @@
      "row": 4,
      "bbox": [
       45.4,
-      201.0,
+      153.0,
       549.9,
-      225.0
+      177.0
      ],
-     "caption": "Table 5.4: Underpasses to be constructed",
+     "caption": "Schedule B: Development of the Project Highway Synthetic document for software testing. Not a real project.",
      "snippet": "4 | 17+512 | Light Vehicular Underpass (LVUP) | 1 x 12.0 | 12.00 | 12.5 | 4.0 | 12.0",
      "kind": "document",
      "lat": null,
@@ -556,14 +577,14 @@
     },
     {
      "label": "List searched in Main Report",
-     "value": "8 underpass row(s), 3+123 to 50+478",
+     "value": "7 underpass rows, 3+123 to 46+020",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 2,
+     "page": 3,
      "sheet": null,
      "cell": null,
-     "table": 3,
+     "table": 6,
      "row": null,
      "bbox": null,
      "caption": "Table 6.4: Proposed underpasses",
@@ -595,12 +616,12 @@
    "check_id": "GT-01",
    "category": "ground",
    "severity": "critical",
-   "title": "No cross-drainage structure within 150 m of the river crossing at 51+307.60 (unnamed river)",
-   "detail": "Open map data shows the river 'unnamed river' crossing the submitted alignment at 51+307.60. The nearest bridge or culvert in the structure lists is 492.40 m away, at 51+800. A watercourse without a structure blocks drainage and damages the embankment. At the DPR's own rates the structure costs about \u20b9 6.46 crore as a minor bridge to \u20b9 20.55 crore as a major bridge; found during construction it becomes a change of scope.",
+   "title": "No cross-drainage structure within 150 m of the river crossing at 51+308 (unnamed river)",
+   "detail": "Open map data shows the unnamed river crossing the submitted alignment at 51+308. The nearest bridge or culvert in the structure lists is 492 m away, at 51+800. A watercourse without a structure blocks drainage and damages the embankment. At the DPR's own rates the structure costs about \u20b9 6.46 crore as a minor bridge to \u20b9 20.55 crore as a major bridge; found during construction it becomes a change of scope.",
    "evidence": [
     {
      "label": "Watercourse on the ground",
-     "value": "river 'river' at 51+307.60 (21.62380, 73.41818)",
+     "value": "Unnamed river at 51+308 (21.62380, 73.41818)",
      "doc_id": null,
      "doc_name": null,
      "doc_kind": null,
@@ -618,7 +639,7 @@
      "url": "https://www.openstreetmap.org/way/1434588192"
     },
     {
-     "label": "Nearest structure listed (492.40 m away) in Schedule B (Development of the Project Highway).pdf",
+     "label": "Nearest structure listed (492 m away) in Schedule B (Development of the Project Highway).pdf",
      "value": "31 | 51+800 | Pipe Culvert | 2 x 1.2 m dia | 2.40 | 12.5",
      "doc_id": "schedule_b",
      "doc_name": "Schedule B (Development of the Project Highway).pdf",
@@ -630,9 +651,9 @@
      "row": 31,
      "bbox": [
       56.7,
-      729.0,
+      663.0,
       538.6,
-      743.0
+      677.0
      ],
      "caption": "Table 5.3: Culverts to be constructed",
      "snippet": "31 | 51+800 | Pipe Culvert | 2 x 1.2 m dia | 2.40 | 12.5",
@@ -650,7 +671,7 @@
     "rule_id": null
    },
    "action": "Verify the watercourse on site and on the topographic survey. If it exists, add a structure to Schedule B, the drawings and the estimate. If the schedule chainage is wrong, correct it.",
-   "subject": "River at 51+307.60",
+   "subject": "River at 51+308",
    "chainage": 51307.6,
    "confidence": 0.7,
    "status": "pending_review",
@@ -818,15 +839,15 @@
      "page": 2,
      "sheet": null,
      "cell": null,
-     "table": 1,
+     "table": 3,
      "row": 1,
      "bbox": [
       56.7,
-      81.0,
+      279.0,
       538.6,
-      95.0
+      293.0
      ],
-     "caption": "Detailed Project Report: Main Report Synthetic document for software testing. Not a real project.",
+     "caption": "Table 6.2: Proposed bridges",
      "snippet": "3 x 25.0",
      "kind": "document",
      "lat": null,
@@ -846,9 +867,9 @@
      "row": 1,
      "bbox": [
       56.7,
-      181.0,
+      115.0,
       538.6,
-      195.0
+      129.0
      ],
      "caption": "Table 5.2: Minor bridges to be constructed",
      "snippet": "3 x 25.0",
@@ -903,11 +924,11 @@
     },
     {
      "label": "DPR text searched",
-     "value": "No forest land or clearance reference in 16 readable pages and sheets",
+     "value": "No forest land or clearance reference in 19 readable pages and sheets",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 3,
+     "page": 4,
      "sheet": null,
      "cell": null,
      "table": null,
@@ -958,11 +979,11 @@
      "row": 1,
      "bbox": [
       45.4,
-      139.0,
+      91.0,
       549.9,
-      163.0
+      115.0
      ],
-     "caption": "Table 5.4: Underpasses to be constructed",
+     "caption": "Schedule B: Development of the Project Highway Synthetic document for software testing. Not a real project.",
      "snippet": "Light Vehicular Underpass (LVUP)",
      "kind": "document",
      "lat": null,
@@ -975,16 +996,16 @@
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 2,
+     "page": 3,
      "sheet": null,
      "cell": null,
-     "table": 3,
+     "table": 6,
      "row": 1,
      "bbox": [
       45.4,
-      751.0,
+      253.0,
       549.9,
-      775.0
+      277.0
      ],
      "caption": "Table 6.4: Proposed underpasses",
      "snippet": "Smaller Vehicular Underpass (SVUP)",
@@ -1031,11 +1052,11 @@
      "row": 2,
      "bbox": [
       45.4,
-      163.0,
+      115.0,
       549.9,
-      177.0
+      129.0
      ],
-     "caption": "Table 5.4: Underpasses to be constructed",
+     "caption": "Schedule B: Development of the Project Highway Synthetic document for software testing. Not a real project.",
      "snippet": "5.0",
      "kind": "document",
      "lat": null,
@@ -1048,16 +1069,16 @@
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 2,
+     "page": 3,
      "sheet": null,
      "cell": null,
-     "table": 3,
+     "table": 6,
      "row": 2,
      "bbox": [
       45.4,
-      775.0,
+      277.0,
       549.9,
-      789.0
+      291.0
      ],
      "caption": "Table 6.4: Proposed underpasses",
      "snippet": "5.5",
@@ -1077,6 +1098,79 @@
    "action": "Decide the correct particulars. Then correct Schedule B or Main Report, and the GAD and quantities that follow from it.",
    "subject": "Vehicular underpass (VUP) at 5+293",
    "chainage": 5293.0,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "df7c56af1826",
+   "check_id": "TR-03",
+   "category": "arithmetic",
+   "severity": "major",
+   "title": "Traffic count at TVC-1 (Ch. 8+400) totals 15,874 PCU per day; its vehicle counts give 14,698 PCU (8% more)",
+   "detail": "With the PCU factors of IRC:64: 5,265 cars x 1 + 760 three-wheelers x 1 + 3,973 two-wheelers x 0.5 + 596 LCVs x 1.5 + 336 buses x 3 + 719 trucks x 3 + 439 multi-axle trucks x 4.5 + 103 tractor-trailers x 4.5 + 249 cycles x 0.5 + 8 bullock carts x 8 = 14,698 PCU per day. The stated total overstates the traffic, which can justify more lanes than the road needs.",
+   "evidence": [
+    {
+     "label": "Total PCU stated",
+     "value": "15,874",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": 0,
+     "row": 1,
+     "bbox": [
+      51.0,
+      460.0,
+      544.3,
+      473.0
+     ],
+     "caption": "Table 3.1: Classified traffic volume count (average daily traffic, vehicles per day)",
+     "snippet": "15,874",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Count by vehicle class",
+     "value": "TVC-1 | 8+400 | 5,265 | 760 | 3,973 | 596 | 336 | 719 | 439 | 103 | 249 | 8 | 12,448 | 15,874",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": 0,
+     "row": 1,
+     "bbox": [
+      51.0,
+      460.0,
+      544.3,
+      473.0
+     ],
+     "caption": "Table 3.1: Classified traffic volume count (average daily traffic, vehicles per day)",
+     "snippet": "TVC-1 | 8+400 | 5,265 | 760 | 3,973 | 596 | 336 | 719 | 439 | 103 | 249 | 8 | 12,448 | 15,874",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:64-1990, clause 7.1 and Table 1 (PCU equivalency factors)",
+    "text": "Motor cycle or scooter 0.5; car, pick-up van or auto-rickshaw 1.0; agricultural tractor or LCV 1.5; truck or bus 3.0; truck-trailer or tractor-trailer 4.5; cycle 0.5; cycle-rickshaw 2.0; hand cart 3.0; horse-drawn vehicle 4.0; bullock cart 8.0 (6 for a smaller cart).",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Recompute the PCU of the count with the IRC:64 factors and carry the corrected traffic into the projections and the lane requirement.",
+   "subject": "Traffic count at TVC-1 (Ch. 8+400)",
+   "chainage": 8400.0,
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
@@ -1152,7 +1246,7 @@
    "category": "cross_document",
    "severity": "major",
    "title": "Land area from 9+600 to 14+210 is 23.5110 ha against 15.6740 ha calculated",
-   "detail": "4,610 m x 34 m of additional width gives 15.6740 ha. The difference exceeds 10% of the calculated area.",
+   "detail": "4,610 m \u00d7 34 m of additional width gives 15.6740 ha. The difference exceeds 10% of the calculated area.",
    "evidence": [
     {
      "label": "Land statement",
@@ -1200,12 +1294,12 @@
    "check_id": "GT-01",
    "category": "ground",
    "severity": "major",
-   "title": "No cross-drainage structure within 100 m of the stream crossing at 10+181.30 (unnamed stream)",
-   "detail": "Open map data shows the stream 'unnamed stream' crossing the submitted alignment at 10+181.30. The nearest bridge or culvert in the structure lists is 818.70 m away, at 11+000. A watercourse without a structure blocks drainage and damages the embankment. At the DPR's own rates the structure costs about \u20b9 0.15 crore as a pipe culvert to \u20b9 6.46 crore as a minor bridge; found during construction it becomes a change of scope.",
+   "title": "No cross-drainage structure within 100 m of the stream crossing at 10+181 (unnamed stream)",
+   "detail": "Open map data shows the unnamed stream crossing the submitted alignment at 10+181. The nearest bridge or culvert in the structure lists is 819 m away, at 11+000. A watercourse without a structure blocks drainage and damages the embankment. At the DPR's own rates the structure costs about \u20b9 0.15 crore as a pipe culvert to \u20b9 6.46 crore as a minor bridge; found during construction it becomes a change of scope.",
    "evidence": [
     {
      "label": "Watercourse on the ground",
-     "value": "stream 'stream' at 10+181.30 (21.55398, 73.75176)",
+     "value": "Unnamed stream at 10+181 (21.55398, 73.75176)",
      "doc_id": null,
      "doc_name": null,
      "doc_kind": null,
@@ -1223,8 +1317,8 @@
      "url": "https://www.openstreetmap.org/way/605246715"
     },
     {
-     "label": "Nearest structure listed (818.70 m away) in Schedule B (Development of the Project Highway).pdf",
-     "value": "8 | 11+000 | Pipe Culvert | 1 x 1.2 m dia | 1.20 | 12.5",
+     "label": "Nearest structure listed (819 m away) in Schedule B (Development of the Project Highway).pdf",
+     "value": "8 | 11+000 | Pipe Culvert | 1 x 0.9 m dia | 0.90 | 12.5",
      "doc_id": "schedule_b",
      "doc_name": "Schedule B (Development of the Project Highway).pdf",
      "doc_kind": "schedule_b",
@@ -1235,12 +1329,12 @@
      "row": 8,
      "bbox": [
       56.7,
-      407.0,
+      341.0,
       538.6,
-      421.0
+      355.0
      ],
      "caption": "Table 5.3: Culverts to be constructed",
-     "snippet": "8 | 11+000 | Pipe Culvert | 1 x 1.2 m dia | 1.20 | 12.5",
+     "snippet": "8 | 11+000 | Pipe Culvert | 1 x 0.9 m dia | 0.90 | 12.5",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -1255,7 +1349,7 @@
     "rule_id": null
    },
    "action": "Verify the watercourse on site and on the topographic survey. If it exists, add a structure to Schedule B, the drawings and the estimate. If the schedule chainage is wrong, correct it.",
-   "subject": "Stream at 10+181.30",
+   "subject": "Stream at 10+181",
    "chainage": 10181.3,
    "confidence": 0.6,
    "status": "pending_review",
@@ -1271,7 +1365,7 @@
       "item": "Pipe culverts, NP4 pipe of 1.2 m diameter, complete",
       "rate": 1485000.0,
       "unit": "nos",
-      "how": "rate per number 1,485,000",
+      "how": "rate per number 14,85,000",
       "doc_name": "Cost Estimate and BOQ.xlsx",
       "sheet": "BOQ",
       "page": null
@@ -1289,6 +1383,98 @@
      }
     ]
    }
+  },
+  {
+   "id": "95c1fbbc5907",
+   "check_id": "STR-07",
+   "category": "code",
+   "severity": "major",
+   "title": "The new pipe culvert at 11+000 has pipes of 900 mm diameter. New pipe culverts need a diameter of at least 1,200 mm.",
+   "detail": "The new pipe culvert at 11+000 has pipes of 900 mm diameter. New pipe culverts need a diameter of at least 1,200 mm.",
+   "evidence": [
+    {
+     "label": "Pipe diameter in Cost Estimate and BOQ.xlsx",
+     "value": "1 x 0.9 m dia",
+     "doc_id": "cost_estimate",
+     "doc_name": "Cost Estimate and BOQ.xlsx",
+     "doc_kind": "cost_estimate",
+     "page": null,
+     "sheet": "Structures",
+     "cell": "D14",
+     "table": 2,
+     "row": 11,
+     "bbox": null,
+     "caption": "Structure-wise Cost of Proposed Structures",
+     "snippet": "1 x 0.9 m dia",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Pipe diameter in DPR Main Report.pdf",
+     "value": "1 x 0.9 m dia",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 2,
+     "sheet": null,
+     "cell": null,
+     "table": 4,
+     "row": 8,
+     "bbox": [
+      56.7,
+      511.0,
+      538.6,
+      525.0
+     ],
+     "caption": "Table 6.3: Proposed culverts",
+     "snippet": "1 x 0.9 m dia",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Pipe diameter in Schedule B (Development of the Project Highway).pdf",
+     "value": "1 x 0.9 m dia",
+     "doc_id": "schedule_b",
+     "doc_name": "Schedule B (Development of the Project Highway).pdf",
+     "doc_kind": "schedule_b",
+     "page": 2,
+     "sheet": null,
+     "cell": null,
+     "table": 4,
+     "row": 8,
+     "bbox": [
+      56.7,
+      341.0,
+      538.6,
+      355.0
+     ],
+     "caption": "Table 5.3: Culverts to be constructed",
+     "snippet": "1 x 0.9 m dia",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:84-2019, Clause 7.7 (ii) (culverts and bridges using pipes)",
+    "text": "Minimum diameter of pipes for new pipe culverts shall be 1200 mm. Existing culverts of 900 mm and above in sound condition may be extended with pipes of the same diameter.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": "STR-07"
+   },
+   "action": "Use NP-4 pipes of at least 1200 mm diameter, or a box culvert, and revise the culvert schedule, the GAD and the BOQ.",
+   "subject": "New pipe culvert smaller than 1200 mm in diameter",
+   "chainage": 11000.0,
+   "confidence": 0.95,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
   },
   {
    "id": "ac0e6770c04d",
@@ -1311,9 +1497,9 @@
      "row": 2,
      "bbox": [
       56.7,
-      195.0,
+      129.0,
       538.6,
-      209.0
+      143.0
      ],
      "caption": "Table 5.2: Minor bridges to be constructed",
      "snippet": "2 x 25.0",
@@ -1335,9 +1521,9 @@
      "row": 2,
      "bbox": [
       56.7,
-      195.0,
+      129.0,
       538.6,
-      209.0
+      143.0
      ],
      "caption": "Table 5.2: Minor bridges to be constructed",
      "snippet": "60.00",
@@ -1349,7 +1535,7 @@
    ],
    "requirement": {
     "ref": "Arithmetic accuracy of schedules and estimates",
-    "text": "Total length of a structure = number of spans x span length.",
+    "text": "Total length of a structure = number of spans \u00d7 span length.",
     "basis": "arithmetic",
     "status": "n/a",
     "rule_id": null
@@ -1384,9 +1570,9 @@
      "row": 2,
      "bbox": [
       56.7,
-      195.0,
+      129.0,
       538.6,
-      209.0
+      143.0
      ],
      "caption": "Table 5.2: Minor bridges to be constructed",
      "snippet": "60.00",
@@ -1452,9 +1638,9 @@
      "row": 2,
      "bbox": [
       56.7,
-      195.0,
+      129.0,
       538.6,
-      209.0
+      143.0
      ],
      "caption": "Table 5.2: Minor bridges to be constructed",
      "snippet": "60.00",
@@ -1472,15 +1658,15 @@
      "page": 2,
      "sheet": null,
      "cell": null,
-     "table": 1,
+     "table": 3,
      "row": 2,
      "bbox": [
       56.7,
-      95.0,
+      293.0,
       538.6,
-      109.0
+      307.0
      ],
-     "caption": "Detailed Project Report: Main Report Synthetic document for software testing. Not a real project.",
+     "caption": "Table 6.2: Proposed bridges",
      "snippet": "50.00",
      "kind": "document",
      "lat": null,
@@ -1521,13 +1707,13 @@
      "page": 2,
      "sheet": null,
      "cell": null,
-     "table": 2,
+     "table": 4,
      "row": 11,
      "bbox": [
       56.7,
-      355.0,
+      553.0,
       538.6,
-      369.0
+      567.0
      ],
      "caption": "Table 6.3: Proposed culverts",
      "snippet": "11 | 11+700 | Pipe Culvert | 1 x 1.2 m dia | 1.20 | 12.5",
@@ -1538,7 +1724,7 @@
     },
     {
      "label": "List searched in Schedule B",
-     "value": "34 culvert row(s), 0+600 to 55+000",
+     "value": "34 culvert rows, 0+600 to 55+000",
      "doc_id": "schedule_b",
      "doc_name": "Schedule B (Development of the Project Highway).pdf",
      "doc_kind": "schedule_b",
@@ -1566,6 +1752,79 @@
    "action": "Add the structure to Schedule B if it is proposed, or remove it from Main Report.",
    "subject": "Pipe culvert at 11+700",
    "chainage": 11700.0,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "6cf805d4ec50",
+   "check_id": "MO-01",
+   "category": "code",
+   "severity": "major",
+   "title": "Median openings at 10+760 and 11+960 are 1,200 m apart; open country needs 2,000 m",
+   "detail": "The list of median openings has one at 10+760 and the next at 11+960, 1,200 m apart. In open country IRC:SP:84 allows openings no closer than 2,000 m, to limit the points where traffic turns across the median.",
+   "evidence": [
+    {
+     "label": "Median opening",
+     "value": "4 | 10+760 | 20 | Open country",
+     "doc_id": "schedule_b",
+     "doc_name": "Schedule B (Development of the Project Highway).pdf",
+     "doc_kind": "schedule_b",
+     "page": 3,
+     "sheet": null,
+     "cell": null,
+     "table": 8,
+     "row": 4,
+     "bbox": [
+      90.7,
+      703.0,
+      504.6,
+      717.0
+     ],
+     "caption": "Table 7.1: Median openings",
+     "snippet": "4 | 10+760 | 20 | Open country",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Next median opening",
+     "value": "5 | 11+960 | 20 | Open country",
+     "doc_id": "schedule_b",
+     "doc_name": "Schedule B (Development of the Project Highway).pdf",
+     "doc_kind": "schedule_b",
+     "page": 3,
+     "sheet": null,
+     "cell": null,
+     "table": 8,
+     "row": 5,
+     "bbox": [
+      90.7,
+      717.0,
+      504.6,
+      731.0
+     ],
+     "caption": "Table 7.1: Median openings",
+     "snippet": "5 | 11+960 | 20 | Open country",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:84-2019, clause 2.14.1 (median openings)",
+    "text": "In open country, median openings shall not be spaced closer than 2 km. In built up area ... the spacing between two median openings shall not be less than 500 m.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Close or move one of the openings, or record the stretch as built-up in Schedule B with the reasons.",
+   "subject": "Median openings 10+760 to 11+960",
+   "chainage": 11960.0,
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
@@ -1707,16 +1966,16 @@
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 1,
+     "page": 2,
      "sheet": null,
      "cell": null,
-     "table": 0,
-     "row": 3,
+     "table": 2,
+     "row": 2,
      "bbox": [
       65.2,
-      618.0,
+      95.0,
       530.1,
-      632.0
+      109.0
      ],
      "caption": "Table 6.1: Proposed typical cross-section schedule",
      "snippet": "3 | 14+210 | 16+620 | 2410 | TCS-3 | 45",
@@ -1771,12 +2030,12 @@
    "check_id": "GT-03",
    "category": "ground",
    "severity": "major",
-   "title": "No junction or grade separator within 150 m of the crossing with SH65 at 14+372.70",
-   "detail": "Open map data shows the primary road 'SH65' crosses the submitted alignment at 14+372.70. The junction list and the structure lists have nothing at this place.",
+   "title": "No junction or grade separator within 150 m of the crossing with SH65 at 14+373",
+   "detail": "Open map data shows the primary road 'SH65' crosses the submitted alignment at 14+373. The junction list and the structure lists have nothing at this place.",
    "evidence": [
     {
      "label": "Road on the ground",
-     "value": "primary 'SH65' at 14+372.70 (21.54985, 73.71380)",
+     "value": "primary 'SH65' at 14+373 (21.54985, 73.71380)",
      "doc_id": null,
      "doc_name": null,
      "doc_kind": null,
@@ -1794,24 +2053,24 @@
      "url": "https://www.openstreetmap.org/way/146802418"
     },
     {
-     "label": "Nearest junction listed (1,077.30 m away) in DPR Main Report.pdf",
-     "value": "2 | 15+450 | Minor junction (at grade) | Village road",
+     "label": "Nearest junction listed (4,323 m away) in DPR Main Report.pdf",
+     "value": "2 | 10+050 | Minor junction (at grade) | Village road",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
      "page": 3,
      "sheet": null,
      "cell": null,
-     "table": 5,
+     "table": 7,
      "row": 2,
      "bbox": [
-      59.5,
-      289.0,
-      535.7,
-      303.0
+      57.5,
+      465.0,
+      537.8,
+      479.0
      ],
      "caption": "Table 6.5: Proposed junctions",
-     "snippet": "2 | 15+450 | Minor junction (at grade) | Village road",
+     "snippet": "2 | 10+050 | Minor junction (at grade) | Village road",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -1826,7 +2085,7 @@
     "rule_id": null
    },
    "action": "Verify on site. Add the junction or structure to Schedule B, or correct the chainage in the junction list.",
-   "subject": "Road crossing at 14+372.70",
+   "subject": "Road crossing at 14+373",
    "chainage": 14372.7,
    "confidence": 0.65,
    "status": "pending_review",
@@ -1835,7 +2094,7 @@
    "cost": null
   },
   {
-   "id": "3f5c8ac48bd1",
+   "id": "e1cec414d5b1",
    "check_id": "GEO-07",
    "category": "code",
    "severity": "major",
@@ -1850,9 +2109,9 @@
      "doc_kind": "curve_report",
      "page": null,
      "sheet": "Vertical Profile",
-     "cell": "E13",
+     "cell": "E14",
      "table": 1,
-     "row": 10,
+     "row": 11,
      "bbox": null,
      "caption": "Vertical Alignment Report",
      "snippet": "4.2",
@@ -1884,7 +2143,7 @@
    "category": "cross_document",
    "severity": "major",
    "title": "Pipe culvert at 16+200 is in Schedule B but not in Main Report",
-   "detail": "Schedule B lists this proposed structure. Main Report lists 34 structure(s) of the same family, but none within 300 m of this chainage.",
+   "detail": "Schedule B lists this proposed structure. Main Report lists 34 structures of the same family, but none within 300 m of this chainage.",
    "evidence": [
     {
      "label": "Listed in Schedule B",
@@ -1899,9 +2158,9 @@
      "row": 11,
      "bbox": [
       56.7,
-      449.0,
+      383.0,
       538.6,
-      463.0
+      397.0
      ],
      "caption": "Table 5.3: Culverts to be constructed",
      "snippet": "11 | 16+200 | Pipe Culvert | 1 x 1.2 m dia | 1.20 | 12.5",
@@ -1912,14 +2171,14 @@
     },
     {
      "label": "List searched in Main Report",
-     "value": "34 culvert row(s), 0+600 to 55+000",
+     "value": "34 culvert rows, 0+600 to 55+000",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
      "page": 2,
      "sheet": null,
      "cell": null,
-     "table": 2,
+     "table": 4,
      "row": null,
      "bbox": null,
      "caption": "Table 6.3: Proposed culverts",
@@ -1940,6 +2199,69 @@
    "action": "Add the structure to Main Report, or remove it from Schedule B if it is not proposed. Correct the count and the cost.",
    "subject": "Pipe culvert at 16+200",
    "chainage": 16200.0,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "61778494c2cf",
+   "check_id": "GEO-11",
+   "category": "code",
+   "severity": "major",
+   "title": "Crest curve of 60 m at 17+400 is shorter than the 280 m needed to see 180 m ahead at 100 km/h",
+   "detail": "The grade changes from 2% to -1.8%, an algebraic difference of 3.8%. A driver must see an object 0.15 m high at the stopping sight distance of 180 m. That needs a curve of at least 280 m (L = N \u00d7 S\u00b2 / 4.4); the profile provides 60 m.",
+   "evidence": [
+    {
+     "label": "Vertical curve as printed",
+     "value": "10 | 17+400 | 2 | -1.8 | 60 | Crest",
+     "doc_id": "curve_report",
+     "doc_name": "Curve Report (Horizontal and Vertical).xlsx",
+     "doc_kind": "curve_report",
+     "page": null,
+     "sheet": "Vertical Curves",
+     "cell": null,
+     "table": 2,
+     "row": 10,
+     "bbox": null,
+     "caption": "Vertical Curve Report",
+     "snippet": "10 | 17+400 | 2 | -1.8 | 60 | Crest",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Curve length",
+     "value": "60 m",
+     "doc_id": "curve_report",
+     "doc_name": "Curve Report (Horizontal and Vertical).xlsx",
+     "doc_kind": "curve_report",
+     "page": null,
+     "sheet": "Vertical Curves",
+     "cell": "E13",
+     "table": 2,
+     "row": 10,
+     "bbox": null,
+     "caption": "Vertical Curve Report",
+     "snippet": "60",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:84-2019, Table 2.7 (sight distance); IRC:SP:23-1983 (length of crest vertical curves)",
+    "text": "Stopping sight distance 180 m at 100 km/h. Minimum crest length L = N S\u00b2 / 4.4 when S < L, and 2S - 4.4 / N when S > L.",
+    "basis": "code",
+    "status": "to_verify",
+    "rule_id": null
+   },
+   "action": "Lengthen the crest curve, or flatten the grades, so that the stopping sight distance is available. Revise the profile drawing.",
+   "subject": "Crest curve at 17+400",
+   "chainage": 17400.0,
    "confidence": 1.0,
    "status": "pending_review",
    "note": "Machine-generated finding. For review by the officer.",
@@ -1975,7 +2297,7 @@
     },
     {
      "label": "List searched in Schedule B",
-     "value": "34 culvert row(s), 0+600 to 55+000",
+     "value": "34 culvert rows, 0+600 to 55+000",
      "doc_id": "schedule_b",
      "doc_name": "Schedule B (Development of the Project Highway).pdf",
      "doc_kind": "schedule_b",
@@ -2054,6 +2376,103 @@
    "cost": null
   },
   {
+   "id": "36343ede7de2",
+   "check_id": "HY-01",
+   "category": "code",
+   "severity": "major",
+   "title": "Soffit of the major bridge at 32+168 is 600 mm above the HFL; IRC:5 requires 1,200 mm for a design discharge of 1,800 cumecs",
+   "detail": "Soffit level 99.045 m less HFL 98.445 m is 600 mm. For a design discharge above 300 and up to 3,000 cumecs the clearance must be at least 1,200 mm, so the deck is 600 mm too low and floating debris can strike it in a flood.",
+   "evidence": [
+    {
+     "label": "Design discharge",
+     "value": "1,800 cumecs",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 3,
+     "sheet": null,
+     "cell": null,
+     "table": 8,
+     "row": 3,
+     "bbox": [
+      57.5,
+      776.0,
+      537.8,
+      790.0
+     ],
+     "caption": "Table 8.1: Design discharge, HFL and soffit level of the bridges",
+     "snippet": "1800",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "HFL",
+     "value": "98.445 m",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 3,
+     "sheet": null,
+     "cell": null,
+     "table": 8,
+     "row": 3,
+     "bbox": [
+      57.5,
+      776.0,
+      537.8,
+      790.0
+     ],
+     "caption": "Table 8.1: Design discharge, HFL and soffit level of the bridges",
+     "snippet": "98.445",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Soffit level",
+     "value": "99.045 m",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 3,
+     "sheet": null,
+     "cell": null,
+     "table": 8,
+     "row": 3,
+     "bbox": [
+      57.5,
+      776.0,
+      537.8,
+      790.0
+     ],
+     "caption": "Table 8.1: Design discharge, HFL and soffit level of the bridges",
+     "snippet": "99.045",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:5-2015, clause 106.8.2 (vertical clearance over HFL)",
+    "text": "Minimum clearance from the HFL to the lowest point of the deck: 150 mm up to 0.3 cumecs; 450 mm up to 3; 600 mm up to 30; 900 mm up to 300; 1,200 mm up to 3,000; 1,500 mm above 3,000 cumecs.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Raise the deck, or confirm the design discharge and HFL from the hydraulic calculation, and revise the profile and the GAD.",
+   "subject": "Clearance above HFL",
+   "chainage": 32168.0,
+   "confidence": 0.9,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
    "id": "2c3053e8ed11",
    "check_id": "XD-03",
    "category": "cross_document",
@@ -2067,18 +2486,18 @@
      "doc_id": "schedule_b",
      "doc_name": "Schedule B (Development of the Project Highway).pdf",
      "doc_kind": "schedule_b",
-     "page": 2,
+     "page": 1,
      "sheet": null,
      "cell": null,
      "table": 2,
      "row": 1,
      "bbox": [
-      56.7,
-      81.0,
-      538.6,
-      95.0
+      58.1,
+      752.0,
+      537.2,
+      766.0
      ],
-     "caption": "Schedule B: Development of the Project Highway Synthetic document for software testing. Not a real project.",
+     "caption": "Table 5.1: Major bridges to be constructed",
      "snippet": "5 x 30.0",
      "kind": "document",
      "lat": null,
@@ -2110,18 +2529,18 @@
      "doc_id": "schedule_b",
      "doc_name": "Schedule B (Development of the Project Highway).pdf",
      "doc_kind": "schedule_b",
-     "page": 2,
+     "page": 1,
      "sheet": null,
      "cell": null,
      "table": 2,
      "row": 1,
      "bbox": [
-      56.7,
-      81.0,
-      538.6,
-      95.0
+      58.1,
+      752.0,
+      537.2,
+      766.0
      ],
-     "caption": "Schedule B: Development of the Project Highway Synthetic document for software testing. Not a real project.",
+     "caption": "Table 5.1: Major bridges to be constructed",
      "snippet": "150.00",
      "kind": "document",
      "lat": null,
@@ -2277,9 +2696,9 @@
      "row": 24,
      "bbox": [
       56.7,
-      631.0,
+      565.0,
       538.6,
-      645.0
+      579.0
      ],
      "caption": "Table 5.3: Culverts to be constructed",
      "snippet": "24 | 37+400 | Pipe Culvert | 1 x 1.2 m dia | 1.20 | 12.5",
@@ -2407,11 +2826,11 @@
     },
     {
      "label": "DPR text searched",
-     "value": "No wildlife clearance or eco-sensitive zone reference in 16 readable pages and sheets",
+     "value": "No wildlife clearance or eco-sensitive zone reference in 19 readable pages and sheets",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 3,
+     "page": 4,
      "sheet": null,
      "cell": null,
      "table": null,
@@ -2442,12 +2861,148 @@
    "cost": null
   },
   {
+   "id": "9accca4aa605",
+   "check_id": "GT-08",
+   "category": "ground",
+   "severity": "major",
+   "title": "Crossing with SH205 at 47+037 is an at-grade junction; a VUP or VOP is required",
+   "detail": "Open map data shows SH205 crossing the alignment at 47+037. The DPR provides major junction (at grade) at 47+037. The manual requires a vehicular underpass or overpass at every crossing with a National or State Highway.",
+   "evidence": [
+    {
+     "label": "Road on the ground",
+     "value": "primary 'SH205' at 47+037 (21.60474, 73.45328)",
+     "doc_id": null,
+     "doc_name": null,
+     "doc_kind": null,
+     "page": null,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": null,
+     "caption": null,
+     "snippet": "Open map data, feature way/229034583. Position computed from the submitted alignment.",
+     "kind": "ground",
+     "lat": 21.604738,
+     "lon": 73.453277,
+     "url": "https://www.openstreetmap.org/way/229034583"
+    },
+    {
+     "label": "Junction in the DPR",
+     "value": "7 | 47+037 | Major junction (at grade) | SH205",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 3,
+     "sheet": null,
+     "cell": null,
+     "table": 7,
+     "row": 7,
+     "bbox": [
+      57.5,
+      535.0,
+      537.8,
+      549.0
+     ],
+     "caption": "Table 6.5: Proposed junctions",
+     "snippet": "7 | 47+037 | Major junction (at grade) | SH205",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:84-2019, clause 2.13.2 (vehicular underpass/overpass)",
+    "text": "The vehicular under/overpass structures shall be provided at the intersection of the Project Highway with all the National Highways and State Highways.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Provide a VUP or VOP at this crossing in Schedule B, or list it as a deviation with the reasons.",
+   "subject": "Road crossing at 47+037",
+   "chainage": 47037.2,
+   "confidence": 0.8,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "aaffb1e3b409",
+   "check_id": "GT-09",
+   "category": "ground",
+   "severity": "major",
+   "title": "No SVUP or foot over bridge within 200 m of Synthetic school (school) at 50+567",
+   "detail": "Open map data shows Synthetic school, a school, 75 m from the centre line at 50+567. The nearest underpass or overpass in the DPR is 4,547 m away, at 46+020. Pupils and patients cross here on foot.",
+   "evidence": [
+    {
+     "label": "School on the map",
+     "value": "Synthetic school at 50+567 (21.62275, 73.42533)",
+     "doc_id": null,
+     "doc_name": null,
+     "doc_kind": null,
+     "page": null,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": null,
+     "caption": null,
+     "snippet": null,
+     "kind": "ground",
+     "lat": 21.622753382900758,
+     "lon": 73.42532705798666,
+     "url": ""
+    },
+    {
+     "label": "Nearest crossing structure (4,547 m away)",
+     "value": "8 | 46+020 | Light Vehicular Underpass (LVUP) | 1 x 12.0 | 12.00 | 12.5 | 4.0 | 12.0",
+     "doc_id": "schedule_b",
+     "doc_name": "Schedule B (Development of the Project Highway).pdf",
+     "doc_kind": "schedule_b",
+     "page": 3,
+     "sheet": null,
+     "cell": null,
+     "table": 5,
+     "row": 8,
+     "bbox": [
+      45.4,
+      249.0,
+      549.9,
+      273.0
+     ],
+     "caption": "Schedule B: Development of the Project Highway Synthetic document for software testing. Not a real project.",
+     "snippet": "8 | 46+020 | Light Vehicular Underpass (LVUP) | 1 x 12.0 | 12.00 | 12.5 | 4.0 | 12.0",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:84-2019, clause 2.13.4 (iv) (SVUP and foot over bridge)",
+    "text": "SVUP/Foot over Bridge shall also be provided within a distance of 200 m from a school or hospital or factory/industrial area.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Verify the school or hospital on site. Provide an SVUP or foot over bridge within 200 m of it in Schedule B.",
+   "subject": "School at 50+567",
+   "chainage": 50566.91770428559,
+   "confidence": 0.7,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
    "id": "268ee9700b52",
    "check_id": "AR-03",
    "category": "arithmetic",
    "severity": "major",
-   "title": "Printed total amount 5,209,040,285 differs from the sum of rows 5,007,736,285",
-   "detail": "The 9 rows above the total add up to 5,007,736,285. The total row states 5,209,040,285. Difference: 201,304,000.",
+   "title": "Printed total amount 5,20,90,40,285 differs from the sum of rows 5,00,77,36,285",
+   "detail": "The 9 rows above the total add up to 5,00,77,36,285. The total row states 5,20,90,40,285. Difference: 20,13,04,000.",
    "evidence": [
     {
      "label": "Total row",
@@ -2528,8 +3083,8 @@
    "check_id": "AR-04",
    "category": "arithmetic",
    "severity": "major",
-   "title": "Amount 766,144,764 is not quantity x rate (696,495,240): Wet Mix Macadam (WMM), 250 mm thick",
-   "detail": "Quantity 256,536 x rate 2,715 = 696,495,240. The amount column states 766,144,764. The estimate is overstated by 69,649,524 on this item.",
+   "title": "Amount 76,61,44,764 is not quantity \u00d7 rate (69,64,95,240): Wet Mix Macadam (WMM), 250 mm thick",
+   "detail": "Quantity 2,56,536 x rate 2,715 = 69,64,95,240. The amount column states 76,61,44,764. The estimate is overstated by 6,96,49,524 on this item.",
    "evidence": [
     {
      "label": "Quantity",
@@ -2591,7 +3146,7 @@
    ],
    "requirement": {
     "ref": "Arithmetic accuracy of schedules and estimates",
-    "text": "Amount of a BOQ item = quantity x rate.",
+    "text": "Amount of a BOQ item = quantity \u00d7 rate.",
     "basis": "arithmetic",
     "status": "n/a",
     "rule_id": null
@@ -2611,7 +3166,7 @@
    "category": "arithmetic",
    "severity": "major",
    "title": "BOQ item appears twice with the same rate: Retro-reflective traffic signs",
-   "detail": "Two rows have the same description, unit and rate. Amounts: 4,689,900 and 4,689,900. If the work is one item, the estimate counts it twice.",
+   "detail": "Two rows have the same description, unit and rate. Amounts: 46,89,900 and 46,89,900. If the work is one item, the estimate counts it twice.",
    "evidence": [
     {
      "label": "First row",
@@ -2673,7 +3228,7 @@
    "check_id": "AR-07",
    "category": "arithmetic",
    "severity": "major",
-   "title": "1 formula error cell(s) in sheet 'Abstract' of Cost Estimate and BOQ.xlsx",
+   "title": "1 formula error cell in sheet 'Abstract' of Cost Estimate and BOQ.xlsx",
    "detail": "Cells that show an error value: C11 (#REF!). A total that reads such a cell is not reliable.",
    "evidence": [
     {
@@ -2757,6 +3312,152 @@
    "cost": null
   },
   {
+   "id": "33613925dcfc",
+   "check_id": "EC-01",
+   "category": "code",
+   "severity": "major",
+   "title": "Base-case EIRR of 15.2% is stated; the DPR's own cost and benefit stream gives 11.4%",
+   "detail": "Discounting the net benefits of the 23 years (2026-27 to 2048-49) to zero gives an EIRR of 11.4%, 3.8 percentage points below the 15.2% the report states. Recomputed from the same stream: base costs and benefits 11.4%; costs plus 15% 9.7%; benefits minus 15% 9.5%; costs plus 15% and benefits minus 15% 7.9%.",
+   "evidence": [
+    {
+     "label": "EIRR stated for the base case",
+     "value": "15.2%",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 5,
+     "sheet": null,
+     "cell": null,
+     "table": 12,
+     "row": 1,
+     "bbox": [
+      113.4,
+      209.0,
+      481.9,
+      223.0
+     ],
+     "caption": "Table 16.2: EIRR of the base case and the sensitivity cases",
+     "snippet": "15.2",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Cost and benefit stream, 23 years (2026-27 to 2048-49)",
+     "value": "2026-27 | 136.95 | 0.00 | -136.95",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 4,
+     "sheet": null,
+     "cell": null,
+     "table": 10,
+     "row": 1,
+     "bbox": [
+      70.9,
+      561.0,
+      524.4,
+      575.0
+     ],
+     "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
+     "snippet": "2026-27 | 136.95 | 0.00 | -136.95",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:30-2009, clauses 7.6 and 8.5",
+    "text": "The IRR is the discount rate at which the discounted benefits of the years equal the discounted costs (clause 7.6).",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Recompute the EIRR from the cost and benefit stream, or correct the stream, and restate the viability.",
+   "subject": "EIRR",
+   "chainage": null,
+   "confidence": 0.9,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "374e1d94ca7c",
+   "check_id": "EC-01",
+   "category": "code",
+   "severity": "major",
+   "title": "Project is not economically viable at the 12% threshold: its cost and benefit stream gives an EIRR of 11.4%",
+   "detail": "The net benefits of the 23 years (2026-27 to 2048-49) give an EIRR of 11.4%, below the 12% a year that IRC:SP:30 takes as the minimum acceptable rate. Recomputed: base costs and benefits 11.4%; costs plus 15% 9.7%; benefits minus 15% 9.5%; costs plus 15% and benefits minus 15% 7.9%. The EIRR the report states is higher than the stream supports.",
+   "evidence": [
+    {
+     "label": "Cost and benefit stream, 23 years (2026-27 to 2048-49)",
+     "value": "2026-27 | 136.95 | 0.00 | -136.95",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 4,
+     "sheet": null,
+     "cell": null,
+     "table": 10,
+     "row": 1,
+     "bbox": [
+      70.9,
+      561.0,
+      524.4,
+      575.0
+     ],
+     "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
+     "snippet": "2026-27 | 136.95 | 0.00 | -136.95",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "EIRR stated for the base case",
+     "value": "15.2",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 5,
+     "sheet": null,
+     "cell": null,
+     "table": 12,
+     "row": 1,
+     "bbox": [
+      113.4,
+      209.0,
+      481.9,
+      223.0
+     ],
+     "caption": "Table 16.2: EIRR of the base case and the sensitivity cases",
+     "snippet": "15.2",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:30-2009, clauses 7.6 and 8.5",
+    "text": "For Indian conditions a discount rate, or minimum acceptable IRR, of 12 percent a year is generally acceptable (clause 8.5).",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Review the costs and the road user benefits. If the stream is right, the project needs a justification other than economic return, or a cheaper scheme.",
+   "subject": "Economic viability",
+   "chainage": null,
+   "confidence": 0.9,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
    "id": "19873eaf639d",
    "check_id": "PAR-03",
    "category": "code",
@@ -2766,7 +3467,7 @@
    "evidence": [
     {
      "label": "Value",
-     "value": ": Proposed junctions 7 Pavement Design The pavement is designed for a design life of 15 years. The design CBR of the subgrade is 8 %. The pavement composition is 4",
+     "value": ": Proposed junctions 7 Pavement Design The pavement is designed for a design life of 15 years. The design CBR of the subgrade is 4 %. The pavement composition is 4",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -2777,12 +3478,12 @@
      "row": null,
      "bbox": [
       192.7,
-      457.0,
+      605.0,
       287.8,
-      466.5
+      614.5
      ],
      "caption": null,
-     "snippet": ": Proposed junctions 7 Pavement Design The pavement is designed for a design life of 15 years. The design CBR of the subgrade is 8 %. The pavement composition is 4",
+     "snippet": ": Proposed junctions 7 Pavement Design The pavement is designed for a design life of 15 years. The design CBR of the subgrade is 4 %. The pavement composition is 4",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -2845,9 +3546,9 @@
      "row": 4,
      "bbox": [
       113.4,
-      651.0,
+      579.0,
       481.9,
-      665.0
+      593.0
      ],
      "caption": "Table 6.1: Pavement composition of the main carriageway",
      "snippet": "200",
@@ -2866,6 +3567,493 @@
    },
    "action": "Confirm the design thickness, then correct the BOQ description and recompute the quantity.",
    "subject": "GSB thickness",
+   "chainage": null,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "b43796de85d8",
+   "check_id": "STR-08",
+   "category": "code",
+   "severity": "major",
+   "title": "No six-lane width shown for new bridges at 32,000 PCU per day",
+   "detail": "Base-year traffic of 32,000 PCU per day exceeds the threshold of 30,000 PCU per day. The structure lists and readable Schedule B text do not identify any new bridge designed to six-lane standards.",
+   "evidence": [
+    {
+     "label": "Base-year traffic",
+     "value": "32,000 PCU per day",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      292.3,
+      513.0,
+      448.6,
+      522.5
+     ],
+     "caption": null,
+     "snippet": "icles per day) The busiest count station, TVC-2 at km 27+600, carries 32,000 PCU per day in the base year 2025. With the growth rates adopted, this traffic is projected to rea",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Proposed bridge",
+     "value": "1 | 32+168 | Major Bridge | 5 x 30.0 | 150.00 | 12.5",
+     "doc_id": "schedule_b",
+     "doc_name": "Schedule B (Development of the Project Highway).pdf",
+     "doc_kind": "schedule_b",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": 2,
+     "row": 1,
+     "bbox": [
+      58.1,
+      752.0,
+      537.2,
+      766.0
+     ],
+     "caption": "Table 5.1: Major bridges to be constructed",
+     "snippet": "1 | 32+168 | Major Bridge | 5 x 30.0 | 150.00 | 12.5",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:84-2019, clause 7.3(ii)(c) (width of new bridges)",
+    "text": "Where the daily traffic in PCU exceeds 30,000 at the time of feasibility study/bidding, the width of new bridge shall be as per 6-lane standards vide details given in Fig. 7.3 with footpath. Such bridges shall be indicated in Schedule \u2018B\u2019.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Confirm the traffic at feasibility study or bidding. If it exceeds 30,000 PCU per day, show the six-lane width with footpath for each new bridge in Schedule B and the drawings.",
+   "subject": "Width of new bridges",
+   "chainage": null,
+   "confidence": 0.85,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "168984488512",
+   "check_id": "TR-01",
+   "category": "code",
+   "severity": "major",
+   "title": "Design traffic of 30 msa is below the 54 msa that the DPR's own traffic inputs give",
+   "detail": "N = 365 \u00d7 [(1 + 0.050)^20 \u2212 1] / 0.050 \u00d7 2,650 CVPD (half of them in the design direction, lane distribution factor 0.75) \u00d7 VDF 4.5 = 54 msa. The pavement is designed for less traffic than the DPR forecasts, so it is likely to be too thin.",
+   "evidence": [
+    {
+     "label": "Design traffic stated",
+     "value": "30 msa",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      418.7,
+      347.0,
+      515.8,
+      356.5
+     ],
+     "caption": null,
+     "snippet": "volume counts were carried out for three days at three locations. The design traffic is 30 msa for the design period. Commercial traffic in the year of opening is 2",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Commercial vehicles per day at opening",
+     "value": "2,650",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      239.7,
+      382.0,
+      385.9,
+      391.5
+     ],
+     "caption": null,
+     "snippet": "a for the design period. Commercial traffic in the year of opening is 2,650 commercial vehicles per day in both directions, growing at 4.0% a year. The vehicle damage factor",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Traffic growth rate",
+     "value": "4%",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      465.7,
+      382.0,
+      533.8,
+      391.5
+     ],
+     "caption": null,
+     "snippet": "r of opening is 2,650 commercial vehicles per day in both directions, growing at 4.0% a year. The vehicle damage factor adopted is 4.5 and the lane distrib",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Vehicle damage factor",
+     "value": "4.5",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      107.7,
+      395.0,
+      263.0,
+      404.5
+     ],
+     "caption": null,
+     "snippet": "cial vehicles per day in both directions, growing at 4.0% a year. The vehicle damage factor adopted is 4.5 and the lane distribution factor is 0.5 for each direction. Table 3.1",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:37-2018, clauses 4.2 to 4.6 (design traffic)",
+    "text": "N = 365 \u00d7 [(1 + r)^n \u2212 1] / r \u00d7 A \u00d7 D \u00d7 F, with a design period of 20 years for a National Highway.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Recompute the design traffic from the traffic survey, then redesign the pavement crust for it. Correct the BOQ quantities that follow from the layer thicknesses.",
+   "subject": "Design traffic",
+   "chainage": null,
+   "confidence": 0.9,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "52cbff876a53",
+   "check_id": "TR-02",
+   "category": "code",
+   "severity": "major",
+   "title": "Lane distribution factor 0.5 is used; IRC:37 sets 0.75 for a divided 4-lane road (2 lanes each way)",
+   "detail": "The design lane of a divided 4-lane road (2 lanes each way) carries 75% of the commercial vehicles in its direction. A smaller factor understates the design traffic.",
+   "evidence": [
+    {
+     "label": "Lane distribution factor stated",
+     "value": "0.5",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      299.9,
+      395.0,
+      418.2,
+      404.5
+     ],
+     "caption": null,
+     "snippet": "wing at 4.0% a year. The vehicle damage factor adopted is 4.5 and the lane distribution factor is 0.5 for each direction. Table 3.1: Classified traffic volume count (avera",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:37-2018, clauses 4.2 to 4.6 (design traffic)",
+    "text": "Lane distribution factor: 0.50 for a single two-lane carriageway; 0.75, 0.60 and 0.45 for divided roads with two, three and four lanes in each direction.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Use the lane distribution factor of IRC:37 for this carriageway and recompute the design traffic.",
+   "subject": "Lane distribution factor",
+   "chainage": null,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "36159a430629",
+   "check_id": "TR-04",
+   "category": "code",
+   "severity": "major",
+   "title": "Design-year traffic of 65,024 PCU per day is above the 60,000 PCU per day at which a four-lane road is to be widened to six lanes",
+   "detail": "In plain and rolling terrain a four-lane highway carries 40,000 PCU per day at level of service B and 60,000 at level of service C, the warrant for six lanes. It is 2.03 times the base-year traffic of 32,000 PCU per day. The proposed four lanes reach that warrant before the design year.",
+   "evidence": [
+    {
+     "label": "Design-year traffic",
+     "value": "65,024 PCU per day",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      283.0,
+      526.0,
+      475.8,
+      535.5
+     ],
+     "caption": null,
+     "snippet": "25. With the growth rates adopted, this traffic is projected to reach 65,024 PCU per day by 2045, the design year at the end of the concession period. 4 Engineering Surveys and Invest",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Base-year traffic",
+     "value": "32,000 PCU per day",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      292.3,
+      513.0,
+      448.6,
+      522.5
+     ],
+     "caption": null,
+     "snippet": "icles per day) The busiest count station, TVC-2 at km 27+600, carries 32,000 PCU per day in the base year 2025. With the growth rates adopted, this traffic is projected to rea",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:84-2019, clauses 2.18 and 2.19 and Table 2.9",
+    "text": "Design service volume of a four-lane highway: 40,000 PCU per day at level of service B and 60,000 at level of service C in plain and rolling terrain; 20,000 and 30,000 in mountainous and steep terrain. The highway is to be widened to six lanes when its traffic reaches the level of service C volume.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Check the traffic projection. If it holds, propose six lanes, or four lanes with land, structures and a median wide enough to add the third lane on each side.",
+   "subject": "Lanes against design-year traffic",
+   "chainage": null,
+   "confidence": 0.9,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "0fd870a097c3",
+   "check_id": "TR-05",
+   "category": "code",
+   "severity": "major",
+   "title": "Commercial traffic growth of 4% a year is used; IRC:37 sets a minimum of 5%",
+   "detail": "The design traffic is computed with a growth rate of 4% a year. Where the estimated rate is below 5%, or there is no data to estimate it, IRC:37 requires 5% for commercial vehicles. A lower rate understates the design traffic and the pavement thickness.",
+   "evidence": [
+    {
+     "label": "Growth rate stated",
+     "value": "4%",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      465.7,
+      382.0,
+      533.8,
+      391.5
+     ],
+     "caption": null,
+     "snippet": "r of opening is 2,650 commercial vehicles per day in both directions, growing at 4.0% a year. The vehicle damage factor adopted is 4.5 and the lane distrib",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:37-2018, clause 4.2.2 (traffic growth rate)",
+    "text": "When the estimated growth rate is less than 5 per cent, a minimum annual growth rate of 5 per cent should be used for commercial vehicles for estimating the design traffic.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Recompute the design traffic with a growth rate of at least 5% a year and redesign the pavement for it.",
+   "subject": "Traffic growth rate",
+   "chainage": null,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "985bb3f2e26a",
+   "check_id": "TR-06",
+   "category": "code",
+   "severity": "major",
+   "title": "Subgrade CBR of 4% is designed for; IRC:37 needs more than 5% for 2,650 CVPD",
+   "detail": "The road carries 2,650 commercial vehicles per day, more than 450, and the pavement is designed on a subgrade CBR of 4%. IRC:37 requires an effective subgrade CBR above 5% for such roads: the subgrade must be improved (a selected-soil or stabilised layer) before the crust is designed.",
+   "evidence": [
+    {
+     "label": "Design CBR",
+     "value": "4%",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 3,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      309.4,
+      605.0,
+      459.9,
+      614.5
+     ],
+     "caption": null,
+     "snippet": "nt Design The pavement is designed for a design life of 15 years. The design CBR of the subgrade is 4 %. The pavement composition is 40 mm Bituminous Concrete (BC), 95 mm De",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Commercial vehicles per day",
+     "value": "2,650",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      239.7,
+      382.0,
+      385.9,
+      391.5
+     ],
+     "caption": null,
+     "snippet": "a for the design period. Commercial traffic in the year of opening is 2,650 commercial vehicles per day in both directions, growing at 4.0% a year. The vehicle damage factor",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:37-2018, clause 6.4.3 (effective subgrade CBR)",
+    "text": "The effective subgrade CBR should be more than 5% for roads estimated to carry more than 450 commercial vehicles per day (two-way) in the year of construction.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Provide an improved subgrade to raise the effective CBR above 5%, and redesign the pavement on it.",
+   "subject": "Subgrade CBR",
+   "chainage": null,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "9200bcd31f17",
+   "check_id": "TR-07",
+   "category": "code",
+   "severity": "major",
+   "title": "Traffic count covers only 3 days of the seven days required",
+   "detail": "The reported count spans 3 days. A shorter count can miss differences between weekday and weekend traffic and distort the daily average used for pavement design.",
+   "evidence": [
+    {
+     "label": "Traffic count duration",
+     "value": "3 days",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      160.0,
+      347.0,
+      319.4,
+      356.5
+     ],
+     "caption": null,
+     "snippet": "carriageway. 3 Traffic Surveys and Analysis Classified traffic volume counts were carried out for three days at three locations. The design traffic is 30 msa for the design perio",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:37-2018, clause 4.1.3 (traffic volume count)",
+    "text": "Estimation of the present day average traffic should be based on the seven-day 24-hour traffic volume count made in accordance with IRC:9[15].",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Provide a seven-day, 24-hour traffic count under IRC:9 and recompute the average daily traffic.",
+   "subject": "Traffic count duration",
    "chainage": null,
    "confidence": 1.0,
    "status": "pending_review",
@@ -2894,12 +4082,12 @@
      "row": null,
      "bbox": [
       183.2,
-      479.0,
+      627.0,
       303.1,
-      488.5
+      636.5
      ],
      "caption": null,
-     "snippet": "s. The design CBR of the subgrade is 8 %. The pavement composition is 40 mm Bituminous Concrete (BC), 95 mm Dense Bituminous Macadam (DBM), 250 mm Wet Mix Macadam (W",
+     "snippet": "s. The design CBR of the subgrade is 4 %. The pavement composition is 40 mm Bituminous Concrete (BC), 95 mm Dense Bituminous Macadam (DBM), 250 mm Wet Mix Macadam (W",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -2918,9 +4106,9 @@
      "row": 1,
      "bbox": [
       113.4,
-      609.0,
+      537.0,
       481.9,
-      623.0
+      551.0
      ],
      "caption": "Table 6.1: Pavement composition of the main carriageway",
      "snippet": "40",
@@ -2975,7 +4163,7 @@
    "check_id": "XD-04",
    "category": "cross_document",
    "severity": "major",
-   "title": "Pipe culvert: Schedule B states 32, Schedule B lists 31",
+   "title": "Pipe culvert: Schedule B states 32 but lists 31",
    "detail": "Count stated: 32. Rows counted in Schedule B (proposed): 31. A wrong count carries into the cost estimate and the scope of work.",
    "evidence": [
     {
@@ -2991,9 +4179,9 @@
      "row": 4,
      "bbox": [
       127.6,
-      449.0,
+      377.0,
       467.7,
-      463.0
+      391.0
      ],
      "caption": "Table 5.5: Summary of structures to be constructed",
      "snippet": "32",
@@ -3015,9 +4203,9 @@
      "row": 1,
      "bbox": [
       56.7,
-      309.0,
+      243.0,
       538.6,
-      323.0
+      257.0
      ],
      "caption": "Table 5.3: Culverts to be constructed",
      "snippet": "1 | 0+600 | Pipe Culvert | 1 x 1.2 m dia | 1.20 | 12.5",
@@ -3039,9 +4227,9 @@
      "row": 34,
      "bbox": [
       56.7,
-      771.0,
+      705.0,
       538.6,
-      785.0
+      719.0
      ],
      "caption": "Table 5.3: Culverts to be constructed",
      "snippet": "34 | 55+000 | Pipe Culvert | 1 x 1.2 m dia | 1.20 | 12.5",
@@ -3072,7 +4260,7 @@
    "check_id": "XD-05",
    "category": "cross_document",
    "severity": "major",
-   "title": "Length of cross-section TCS-1 is 23,280 m in DPR Main Report.pdf and 23,080 m in Schedule B (Development of the Project Highway).pdf",
+   "title": "Length of cross-section TCS-1 is 23,280 m in Main Report and 23,080 m in Schedule B",
    "detail": "The two documents give different total lengths for TCS-1. Difference: 200 m.",
    "evidence": [
     {
@@ -3084,13 +4272,13 @@
      "page": 1,
      "sheet": null,
      "cell": null,
-     "table": 0,
+     "table": 1,
      "row": 1,
      "bbox": [
       65.2,
-      590.0,
+      769.0,
       530.1,
-      604.0
+      783.0
      ],
      "caption": "Table 6.1: Proposed typical cross-section schedule",
      "snippet": "1 | 0+000 | 9+600 | 9600 | TCS-1 | 32",
@@ -3145,7 +4333,7 @@
    "check_id": "XD-05",
    "category": "cross_document",
    "severity": "major",
-   "title": "Length of cross-section TCS-2 is 8,500 m in DPR Main Report.pdf and 8,380 m in Schedule B (Development of the Project Highway).pdf",
+   "title": "Length of cross-section TCS-2 is 8,500 m in Main Report and 8,380 m in Schedule B",
    "detail": "The two documents give different total lengths for TCS-2. Difference: 120 m.",
    "evidence": [
     {
@@ -3154,16 +4342,16 @@
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 1,
+     "page": 2,
      "sheet": null,
      "cell": null,
-     "table": 0,
-     "row": 2,
+     "table": 2,
+     "row": 1,
      "bbox": [
       65.2,
-      604.0,
+      81.0,
       530.1,
-      618.0
+      95.0
      ],
      "caption": "Table 6.1: Proposed typical cross-section schedule",
      "snippet": "2 | 9+600 | 14+210 | 4610 | TCS-2 | 36",
@@ -3218,7 +4406,7 @@
    "check_id": "XD-05",
    "category": "cross_document",
    "severity": "major",
-   "title": "Length of cross-section TCS-4 is 9,940 m in DPR Main Report.pdf and 10,140 m in Schedule B (Development of the Project Highway).pdf",
+   "title": "Length of cross-section TCS-4 is 9,940 m in Main Report and 10,140 m in Schedule B",
    "detail": "The two documents give different total lengths for TCS-4. Difference: 200 m.",
    "evidence": [
     {
@@ -3227,16 +4415,16 @@
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 1,
+     "page": 2,
      "sheet": null,
      "cell": null,
-     "table": 0,
-     "row": 5,
+     "table": 2,
+     "row": 4,
      "bbox": [
       65.2,
-      646.0,
+      123.0,
       530.1,
-      660.0
+      137.0
      ],
      "caption": "Table 6.1: Proposed typical cross-section schedule",
      "snippet": "5 | 25+960 | 35+900 | 9940 | TCS-4 | 42",
@@ -3364,7 +4552,7 @@
    "check_id": "CP-03",
    "category": "completeness",
    "severity": "minor",
-   "title": "2 row(s) with blank or undecided cells in 'Table 5.3: Culverts to be constructed' of Schedule B (Development of the Project Highway).pdf",
+   "title": "2 rows with blank or undecided cells in 'Table 5.3: Culverts to be constructed' of Schedule B (Development of the Project Highway).pdf",
    "detail": "Columns left blank, '-' or 'to be decided': Span Arrangement (m), Total Length (m). A technical schedule becomes part of the contract and must be complete.",
    "evidence": [
     {
@@ -3380,9 +4568,9 @@
      "row": 4,
      "bbox": [
       56.7,
-      351.0,
+      285.0,
       538.6,
-      365.0
+      299.0
      ],
      "caption": "Table 5.3: Culverts to be constructed",
      "snippet": "4 | 5+800 | Pipe Culvert | - | - | 12.5",
@@ -3404,9 +4592,9 @@
      "row": 5,
      "bbox": [
       56.7,
-      365.0,
+      299.0,
       538.6,
-      379.0
+      313.0
      ],
      "caption": "Table 5.3: Culverts to be constructed",
      "snippet": "5 | 6+900 | Pipe Culvert | - | - | 12.5",
@@ -3433,7 +4621,162 @@
    "cost": null
   },
   {
-   "id": "0bc508f490c0",
+   "id": "85af4593892f",
+   "check_id": "GEO-12",
+   "category": "code",
+   "severity": "minor",
+   "title": "Grade changes at 8+600 and 8+700 are 100 m apart; the manual needs 150 m",
+   "detail": "The profile changes grade at 8+600 (-1.2% to -0.4%) and again at 8+700 (-0.4% to -2.4%). Changes of grade this close make kinks in the profile that a driver sees as a broken line.",
+   "evidence": [
+    {
+     "label": "Short stretch",
+     "value": "6 | 8+600 | 8+700 | 100 | -0.4",
+     "doc_id": "curve_report",
+     "doc_name": "Curve Report (Horizontal and Vertical).xlsx",
+     "doc_kind": "curve_report",
+     "page": null,
+     "sheet": "Vertical Profile",
+     "cell": null,
+     "table": 1,
+     "row": 6,
+     "bbox": null,
+     "caption": "Vertical Alignment Report",
+     "snippet": "6 | 8+600 | 8+700 | 100 | -0.4",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Grade before",
+     "value": "-1.2",
+     "doc_id": "curve_report",
+     "doc_name": "Curve Report (Horizontal and Vertical).xlsx",
+     "doc_kind": "curve_report",
+     "page": null,
+     "sheet": "Vertical Profile",
+     "cell": "E8",
+     "table": 1,
+     "row": 5,
+     "bbox": null,
+     "caption": "Vertical Alignment Report",
+     "snippet": "-1.2",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Grade after",
+     "value": "-2.4",
+     "doc_id": "curve_report",
+     "doc_name": "Curve Report (Horizontal and Vertical).xlsx",
+     "doc_kind": "curve_report",
+     "page": null,
+     "sheet": "Vertical Profile",
+     "cell": "E10",
+     "table": 1,
+     "row": 7,
+     "bbox": null,
+     "caption": "Vertical Alignment Report",
+     "snippet": "-2.4",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:84-2019, clause 2.9.6.1 (vertical alignment)",
+    "text": "Grade changes shall not be too frequent as to cause kinks and visual discontinuities in the profile and grade change shall not be allowed within 150 m.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Merge the short stretch into one grade, or move the grade change so that changes are at least 150 m apart.",
+   "subject": "Grade changes 8+600 to 8+700",
+   "chainage": 8600.0,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "f7b8c1636d00",
+   "check_id": "JN-01",
+   "category": "code",
+   "severity": "minor",
+   "title": "Village road junction at 10+050 is 1,500 m from the junction at 8+550; the manual needs 3 km",
+   "detail": "The junction list joins a village road or other district road at 10+050. The nearest intersection is at 8+550, 1,500 m away. Access to the project highway is partially controlled: such roads may join only 3 km or more from the nearest intersection; nearer ones should be taken to the service road.",
+   "evidence": [
+    {
+     "label": "Village road junction",
+     "value": "2 | 10+050 | Minor junction (at grade) | Village road",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 3,
+     "sheet": null,
+     "cell": null,
+     "table": 7,
+     "row": 2,
+     "bbox": [
+      57.5,
+      465.0,
+      537.8,
+      479.0
+     ],
+     "caption": "Table 6.5: Proposed junctions",
+     "snippet": "2 | 10+050 | Minor junction (at grade) | Village road",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Nearest intersection",
+     "value": "1 | 8+550 | Minor junction (at grade) | Village road",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 3,
+     "sheet": null,
+     "cell": null,
+     "table": 7,
+     "row": 1,
+     "bbox": [
+      57.5,
+      451.0,
+      537.8,
+      465.0
+     ],
+     "caption": "Table 6.5: Proposed junctions",
+     "snippet": "1 | 8+550 | Minor junction (at grade) | Village road",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:84-2019, clause 2.12.1 (iv) (access control)",
+    "text": "Intersection with Village Roads and Other District Roads, subject to a minimum distance of 3 km from the nearest intersection.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Connect the village road to a service road or to the nearest permitted intersection, and revise Schedule B.",
+   "subject": "Junction at 10+050",
+   "chainage": 10050.0,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "14dc2ca4e690",
    "check_id": "AR-08",
    "category": "arithmetic",
    "severity": "minor",
@@ -3449,13 +4792,13 @@
      "page": 2,
      "sheet": null,
      "cell": null,
-     "table": 2,
+     "table": 4,
      "row": 10,
      "bbox": [
       56.7,
-      341.0,
+      539.0,
       538.6,
-      355.0
+      553.0
      ],
      "caption": "Table 6.3: Proposed culverts",
      "snippet": "15+100",
@@ -3473,13 +4816,13 @@
      "page": 2,
      "sheet": null,
      "cell": null,
-     "table": 2,
+     "table": 4,
      "row": 11,
      "bbox": [
       56.7,
-      355.0,
+      553.0,
       538.6,
-      369.0
+      567.0
      ],
      "caption": "Table 6.3: Proposed culverts",
      "snippet": "11+700",
@@ -3510,7 +4853,7 @@
    "check_id": "CP-04",
    "category": "completeness",
    "severity": "minor",
-   "title": "1 placeholder or broken-reference text(s) in DPR Main Report.pdf",
+   "title": "1 placeholder or broken reference left in DPR Main Report.pdf",
    "detail": "Text such as 'Error! Reference source not found', 'XXXX' or 'to be updated' shows that the document was not finished. Pages: 1.",
    "evidence": [
     {
@@ -3554,8 +4897,8 @@
    "check_id": "QT-02",
    "category": "arithmetic",
    "severity": "minor",
-   "title": "BC and DBM quantities imply different pavement areas: 1,026,150 sqm and 872,221 sqm.",
-   "detail": "In Cost Estimate and BOQ.xlsx, sheet BOQ: Bituminous Concrete (BC) 41,046 cum at 40 mm covers 1,026,150 sqm; Dense Bituminous Macadam (DBM) 82,861 cum at 95 mm covers 872,221 sqm at the thicknesses of Schedule B (Development of the Project Highway).pdf, table 7. The areas are 15% apart; the bituminous layers of one carriageway have the same width.",
+   "title": "BC and DBM quantities imply different pavement areas: 10,26,150 sqm and 8,72,221 sqm.",
+   "detail": "In Cost Estimate and BOQ.xlsx, sheet BOQ: Bituminous Concrete (BC) 41,046 cum at 40 mm covers 10,26,150 sqm; Dense Bituminous Macadam (DBM) 82,861 cum at 95 mm covers 8,72,221 sqm at the thicknesses of Schedule B (Development of the Project Highway).pdf, table 7. The areas are 15% apart; the bituminous layers of one carriageway have the same width.",
    "evidence": [
     {
      "label": "BC quantity",
@@ -3617,8 +4960,8 @@
    "check_id": "QT-03",
    "category": "arithmetic",
    "severity": "minor",
-   "title": "Prime coat of 615,686 sqm against 1,026,144 sqm of WMM it seals.",
-   "detail": "In Cost Estimate and BOQ.xlsx, sheet BOQ the prime coat is laid over the granular base. The WMM quantity implies 1,026,144 sqm of base; the prime coat item is 40% less.",
+   "title": "Prime coat of 6,15,686 sqm against 10,26,144 sqm of WMM it seals.",
+   "detail": "In Cost Estimate and BOQ.xlsx, sheet BOQ the prime coat is laid over the granular base. The WMM quantity implies 10,26,144 sqm of base; the prime coat item is 40% less.",
    "evidence": [
     {
      "label": "Prime coat",
@@ -3701,7 +5044,7 @@
       199.5
      ],
      "caption": null,
-     "snippet": "f Way is 60 m. The project includes 2 major bridges, 4 minor bridges, 5 box culverts and 31 pipe culverts. It also includes 1 VUPs, 2 LVUPs and 5 SVUPs. O",
+     "snippet": "f Way is 60 m. The project includes 2 major bridges, 4 minor bridges, 5 box culverts and 31 pipe culverts. It also includes 1 VUPs, 2 LVUPs and 4 SVUPs. O",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -3720,9 +5063,9 @@
      "row": 6,
      "bbox": [
       56.7,
-      379.0,
+      313.0,
       538.6,
-      393.0
+      327.0
      ],
      "caption": "Table 5.3: Culverts to be constructed",
      "snippet": "6 | 8+030 | Box Culvert | 1 x 6.0 x 4.0 | 6.00 | 12.5",
@@ -3744,9 +5087,9 @@
      "row": 32,
      "bbox": [
       56.7,
-      743.0,
+      677.0,
       538.6,
-      757.0
+      691.0
      ],
      "caption": "Table 5.3: Culverts to be constructed",
      "snippet": "32 | 52+506 | Box Culvert | 1 x 5.0 x 3.0 | 5.00 | 12.5",
@@ -3798,7 +5141,7 @@
       212.5
      ],
      "caption": null,
-     "snippet": "ridges, 5 box culverts and 31 pipe culverts. It also includes 1 VUPs, 2 LVUPs and 5 SVUPs. One toll plaza is proposed. The civil construction cost",
+     "snippet": "ridges, 5 box culverts and 31 pipe culverts. It also includes 1 VUPs, 2 LVUPs and 4 SVUPs. One toll plaza is proposed. The civil construction cost",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -3817,11 +5160,11 @@
      "row": 1,
      "bbox": [
       45.4,
-      139.0,
+      91.0,
       549.9,
-      163.0
+      115.0
      ],
-     "caption": "Table 5.4: Underpasses to be constructed",
+     "caption": "Schedule B: Development of the Project Highway Synthetic document for software testing. Not a real project.",
      "snippet": "1 | 3+123 | Light Vehicular Underpass (LVUP) | 1 x 12.0 | 12.00 | 12.5 | 4.0 | 12.0",
      "kind": "document",
      "lat": null,
@@ -3841,11 +5184,11 @@
      "row": 8,
      "bbox": [
       45.4,
-      297.0,
+      249.0,
       549.9,
-      321.0
+      273.0
      ],
-     "caption": "Table 5.4: Underpasses to be constructed",
+     "caption": "Schedule B: Development of the Project Highway Synthetic document for software testing. Not a real project.",
      "snippet": "8 | 46+020 | Light Vehicular Underpass (LVUP) | 1 x 12.0 | 12.00 | 12.5 | 4.0 | 12.0",
      "kind": "document",
      "lat": null,
@@ -3861,7 +5204,7 @@
     "rule_id": null
    },
    "action": "Reconcile the count with the list. Correct whichever is wrong, and the estimate if it uses the count.",
-   "subject": "Count of light vehicular underpass (lvup)",
+   "subject": "Count of light vehicular underpass (LVUP)",
    "chainage": null,
    "confidence": 0.6,
    "status": "pending_review",
@@ -3870,16 +5213,16 @@
    "cost": null
   },
   {
-   "id": "b6a4a1baf1be",
+   "id": "8bc15ddc45d6",
    "check_id": "XD-04",
    "category": "cross_document",
    "severity": "minor",
-   "title": "Smaller vehicular underpass (SVUP): Main Report states 5, Schedule B lists 4",
-   "detail": "Count stated: 5. Rows counted in Schedule B (proposed): 4. A wrong count carries into the cost estimate and the scope of work.",
+   "title": "Smaller vehicular underpass (SVUP): Main Report states 4, Schedule B lists 3",
+   "detail": "Count stated: 4. Rows counted in Schedule B (proposed): 3. A wrong count carries into the cost estimate and the scope of work.",
    "evidence": [
     {
      "label": "Stated count",
-     "value": "5",
+     "value": "4",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -3895,14 +5238,14 @@
       212.5
      ],
      "caption": null,
-     "snippet": "x culverts and 31 pipe culverts. It also includes 1 VUPs, 2 LVUPs and 5 SVUPs. One toll plaza is proposed. The civil construction cost of the proje",
+     "snippet": "x culverts and 31 pipe culverts. It also includes 1 VUPs, 2 LVUPs and 4 SVUPs. One toll plaza is proposed. The civil construction cost of the proje",
      "kind": "document",
      "lat": null,
      "lon": null,
      "url": null
     },
     {
-     "label": "First of 4 listed in Schedule B",
+     "label": "First of 3 listed in Schedule B",
      "value": "3 | 12+513 | Smaller Vehicular Underpass (SVUP) | 1 x 7.0 | 7.00 | 12.5 | 4.0 | 7.0",
      "doc_id": "schedule_b",
      "doc_name": "Schedule B (Development of the Project Highway).pdf",
@@ -3914,11 +5257,11 @@
      "row": 3,
      "bbox": [
       45.4,
-      177.0,
+      129.0,
       549.9,
-      201.0
+      153.0
      ],
-     "caption": "Table 5.4: Underpasses to be constructed",
+     "caption": "Schedule B: Development of the Project Highway Synthetic document for software testing. Not a real project.",
      "snippet": "3 | 12+513 | Smaller Vehicular Underpass (SVUP) | 1 x 7.0 | 7.00 | 12.5 | 4.0 | 7.0",
      "kind": "document",
      "lat": null,
@@ -3926,8 +5269,8 @@
      "url": null
     },
     {
-     "label": "Last of 4 listed in Schedule B",
-     "value": "9 | 50+478 | Smaller Vehicular Underpass (SVUP) | 1 x 7.0 | 7.00 | 12.5 | 4.0 | 7.0",
+     "label": "Last of 3 listed in Schedule B",
+     "value": "7 | 41+258 | Smaller Vehicular Underpass (SVUP) | 1 x 7.0 | 7.00 | 12.5 | 4.0 | 7.0",
      "doc_id": "schedule_b",
      "doc_name": "Schedule B (Development of the Project Highway).pdf",
      "doc_kind": "schedule_b",
@@ -3935,15 +5278,15 @@
      "sheet": null,
      "cell": null,
      "table": 5,
-     "row": 9,
+     "row": 7,
      "bbox": [
       45.4,
-      321.0,
+      225.0,
       549.9,
-      345.0
+      249.0
      ],
-     "caption": "Table 5.4: Underpasses to be constructed",
-     "snippet": "9 | 50+478 | Smaller Vehicular Underpass (SVUP) | 1 x 7.0 | 7.00 | 12.5 | 4.0 | 7.0",
+     "caption": "Schedule B: Development of the Project Highway Synthetic document for software testing. Not a real project.",
+     "snippet": "7 | 41+258 | Smaller Vehicular Underpass (SVUP) | 1 x 7.0 | 7.00 | 12.5 | 4.0 | 7.0",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -3958,7 +5301,7 @@
     "rule_id": null
    },
    "action": "Reconcile the count with the list. Correct whichever is wrong, and the estimate if it uses the count.",
-   "subject": "Count of smaller vehicular underpass (svup)",
+   "subject": "Count of smaller vehicular underpass (SVUP)",
    "chainage": null,
    "confidence": 0.6,
    "status": "pending_review",
@@ -4020,7 +5363,7 @@
    "check_id": "XD-07",
    "category": "cross_document",
    "severity": "advisory",
-   "title": "NH-48 is named 1 time(s) in a DPR for NH-753B",
+   "title": "NH-48 is named once in a DPR for NH-753B",
    "detail": "The text names NH-48 without a junction or connection in the same line. This can be text copied from another project. First place: Schedule C (Project Facilities).pdf, p.1.",
    "evidence": [
     {
@@ -4065,7 +5408,7 @@
    "check_id": "AR-01",
    "title": "Segment length equals end minus start chainage",
    "category": "arithmetic",
-   "examined": 48,
+   "examined": 49,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -4087,7 +5430,7 @@
   },
   {
    "check_id": "AR-04",
-   "title": "BOQ amount equals quantity x rate",
+   "title": "BOQ amount equals quantity \u00d7 rate",
    "category": "arithmetic",
    "examined": 31,
    "flagged": 1,
@@ -4097,15 +5440,15 @@
    "check_id": "AR-05",
    "title": "No item or structure is listed twice",
    "category": "arithmetic",
-   "examined": 184,
+   "examined": 181,
    "flagged": 1,
    "skipped_reason": null
   },
   {
    "check_id": "AR-06",
-   "title": "Structure length equals number of spans x span",
+   "title": "Structure length equals number of spans \u00d7 span",
    "category": "arithmetic",
-   "examined": 145,
+   "examined": 142,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -4113,7 +5456,7 @@
    "check_id": "AR-07",
    "title": "Workbooks have no formula error cells",
    "category": "arithmetic",
-   "examined": 5,
+   "examined": 6,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -4121,7 +5464,7 @@
    "check_id": "AR-08",
    "title": "Chainages are inside the project limits and in sequence",
    "category": "arithmetic",
-   "examined": 321,
+   "examined": 303,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -4153,7 +5496,7 @@
    "check_id": "WB-04",
    "title": "Hidden sheets of a workbook are declared, and what reads them",
    "category": "arithmetic",
-   "examined": 5,
+   "examined": 6,
    "flagged": 0,
    "skipped_reason": null
   },
@@ -4201,7 +5544,7 @@
    "check_id": "XD-01",
    "title": "Key project parameters have one value across the DPR",
    "category": "cross_document",
-   "examined": 13,
+   "examined": 17,
    "flagged": 2,
    "skipped_reason": null
   },
@@ -4217,7 +5560,7 @@
    "check_id": "XD-03",
    "title": "A structure has the same particulars in every document",
    "category": "cross_document",
-   "examined": 96,
+   "examined": 94,
    "flagged": 5,
    "skipped_reason": null
   },
@@ -4241,7 +5584,7 @@
    "check_id": "XD-07",
    "title": "No other highway's number is left in the text",
    "category": "cross_document",
-   "examined": 11,
+   "examined": 13,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -4329,7 +5672,7 @@
    "check_id": "GEO-07",
    "title": "Gradient steeper than the limiting gradient",
    "category": "code",
-   "examined": 30,
+   "examined": 31,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -4337,7 +5680,7 @@
    "check_id": "GEO-08",
    "title": "Gradient steeper than the ruling gradient",
    "category": "code",
-   "examined": 29,
+   "examined": 30,
    "flagged": 0,
    "skipped_reason": null
   },
@@ -4345,7 +5688,7 @@
    "check_id": "GEO-09",
    "title": "Gradient at a vertical intersection point above the limiting gradient",
    "category": "code",
-   "examined": 0,
+   "examined": 29,
    "flagged": 0,
    "skipped_reason": null
   },
@@ -4369,7 +5712,7 @@
    "check_id": "STR-02",
    "title": "Vertical clearance of a light vehicular underpass below 4.0 m",
    "category": "code",
-   "examined": 15,
+   "examined": 13,
    "flagged": 0,
    "skipped_reason": null
   },
@@ -4377,7 +5720,7 @@
    "check_id": "STR-03",
    "title": "Lateral clearance of an underpass below the minimum",
    "category": "code",
-   "examined": 17,
+   "examined": 15,
    "flagged": 0,
    "skipped_reason": null
   },
@@ -4406,6 +5749,14 @@
    "skipped_reason": null
   },
   {
+   "check_id": "STR-07",
+   "title": "New pipe culvert smaller than 1200 mm in diameter",
+   "category": "code",
+   "examined": 91,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
    "check_id": "PAR-01",
    "title": "Design speed of the project below the minimum for the terrain",
    "category": "code",
@@ -4430,6 +5781,126 @@
    "skipped_reason": null
   },
   {
+   "check_id": "JN-01",
+   "title": "Village roads join at least 3 km from the nearest intersection",
+   "category": "code",
+   "examined": 6,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "MO-01",
+   "title": "Median openings are spaced as the manual requires",
+   "category": "code",
+   "examined": 19,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "GEO-11",
+   "title": "Crest vertical curve long enough for the stopping sight distance",
+   "category": "code",
+   "examined": 13,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "GEO-12",
+   "title": "Grade changes are at least 150 m apart",
+   "category": "code",
+   "examined": 57,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "TR-01",
+   "title": "Design traffic agrees with the DPR's own traffic inputs",
+   "category": "code",
+   "examined": 1,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "TR-02",
+   "title": "Lane distribution factor suits the carriageway",
+   "category": "code",
+   "examined": 1,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "TR-03",
+   "title": "Totals of the traffic count agree with its vehicle classes and PCU factors",
+   "category": "arithmetic",
+   "examined": 6,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "TR-04",
+   "title": "Proposed lanes suit the traffic projected for the design year",
+   "category": "code",
+   "examined": 1,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "TR-05",
+   "title": "Commercial traffic growth is taken at no less than 5% a year",
+   "category": "code",
+   "examined": 1,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "TR-06",
+   "title": "Subgrade CBR is above 5% for a road with more than 450 CVPD",
+   "category": "code",
+   "examined": 1,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "TR-07",
+   "title": "Traffic counts cover at least seven days",
+   "category": "code",
+   "examined": 1,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "STR-08",
+   "title": "New bridges provide for six lanes above 30,000 PCU per day",
+   "category": "code",
+   "examined": 23,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "HY-01",
+   "title": "Bridge soffit clears the HFL by the minimum for its design discharge",
+   "category": "code",
+   "examined": 6,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "EC-01",
+   "title": "Economic viability: EIRR agrees with the cost and benefit stream and clears 12%",
+   "category": "code",
+   "examined": 1,
+   "flagged": 2,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "EN-01",
+   "title": "Prior environmental clearance is addressed where the EIA Notification requires it",
+   "category": "code",
+   "examined": 1,
+   "flagged": 0,
+   "skipped_reason": null
+  },
+  {
    "check_id": "CP-01",
    "title": "All required volumes are in the submission",
    "category": "completeness",
@@ -4449,7 +5920,7 @@
    "check_id": "CP-03",
    "title": "Schedule tables have no blank or 'to be decided' cells",
    "category": "completeness",
-   "examined": 113,
+   "examined": 130,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -4457,7 +5928,7 @@
    "check_id": "CP-04",
    "title": "No placeholder or broken-reference text is left",
    "category": "completeness",
-   "examined": 11,
+   "examined": 13,
    "flagged": 1,
    "skipped_reason": null
   },
@@ -4465,7 +5936,7 @@
    "check_id": "CP-05",
    "title": "Pages that could not be read by machine are declared",
    "category": "completeness",
-   "examined": 11,
+   "examined": 13,
    "flagged": 0,
    "skipped_reason": null
   },
@@ -4499,6 +5970,22 @@
    "category": "ground",
    "examined": 1,
    "flagged": 0,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "GT-08",
+   "title": "Every National or State Highway crossing has a grade separator",
+   "category": "ground",
+   "examined": 2,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "GT-09",
+   "title": "Schools and hospitals beside the highway have a pedestrian crossing",
+   "category": "ground",
+   "examined": 1,
+   "flagged": 1,
    "skipped_reason": null
   },
   {
@@ -4695,7 +6182,7 @@
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 2,
+     "page": 3,
      "sheet": null,
      "row": 1,
      "type": "svup",
@@ -4851,7 +6338,7 @@
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 2,
+     "page": 3,
      "sheet": null,
      "row": 2,
      "type": "vup",
@@ -5113,8 +6600,8 @@
      "type": "pipe_culvert",
      "chainage": 11000.0,
      "frame": "design",
-     "span": "1 x 1.2 m dia",
-     "length": 1.2,
+     "span": "1 x 0.9 m dia",
+     "length": 0.9,
      "width": 12.5
     },
     {
@@ -5127,8 +6614,8 @@
      "type": "pipe_culvert",
      "chainage": 11000.0,
      "frame": "design",
-     "span": "1 x 1.2 m dia",
-     "length": 1.2,
+     "span": "1 x 0.9 m dia",
+     "length": 0.9,
      "width": null
     },
     {
@@ -5141,8 +6628,8 @@
      "type": "pipe_culvert",
      "chainage": 11000.0,
      "frame": "design",
-     "span": "1 x 1.2 m dia",
-     "length": 1.2,
+     "span": "1 x 0.9 m dia",
+     "length": 0.9,
      "width": 12.5
     }
    ]
@@ -5224,7 +6711,7 @@
    ]
   },
   {
-   "id": "main_report:t2:r11",
+   "id": "main_report:t4:r11",
    "scope": "proposed",
    "type": "pipe_culvert",
    "label": "Pipe culvert",
@@ -5289,7 +6776,7 @@
      "doc_kind": "main_report",
      "page": 3,
      "sheet": null,
-     "row": 1,
+     "row": 3,
      "type": "svup",
      "chainage": 12513.0,
      "frame": "design",
@@ -5701,7 +7188,7 @@
      "doc_kind": "main_report",
      "page": 3,
      "sheet": null,
-     "row": 2,
+     "row": 4,
      "type": "svup",
      "chainage": 22259.0,
      "frame": "design",
@@ -6111,7 +7598,7 @@
      "doc_id": "schedule_b",
      "doc_name": "Schedule B (Development of the Project Highway).pdf",
      "doc_kind": "schedule_b",
-     "page": 2,
+     "page": 1,
      "sheet": null,
      "row": 1,
      "type": "major_bridge",
@@ -6321,7 +7808,7 @@
      "doc_kind": "main_report",
      "page": 3,
      "sheet": null,
-     "row": 3,
+     "row": 5,
      "type": "lvup",
      "chainage": 35558.0,
      "frame": "design",
@@ -6529,7 +8016,7 @@
      "doc_kind": "main_report",
      "page": 3,
      "sheet": null,
-     "row": 4,
+     "row": 6,
      "type": "svup",
      "chainage": 41258.0,
      "frame": "design",
@@ -6579,9 +8066,9 @@
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 2,
+     "page": 3,
      "sheet": null,
-     "row": 27,
+     "row": 1,
      "type": "pipe_culvert",
      "chainage": 41900.0,
      "frame": "design",
@@ -6707,9 +8194,9 @@
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 2,
+     "page": 3,
      "sheet": null,
-     "row": 28,
+     "row": 2,
      "type": "pipe_culvert",
      "chainage": 43200.0,
      "frame": "design",
@@ -6731,7 +8218,7 @@
      "doc_id": "schedule_b",
      "doc_name": "Schedule B (Development of the Project Highway).pdf",
      "doc_kind": "schedule_b",
-     "page": 2,
+     "page": 1,
      "sheet": null,
      "row": 2,
      "type": "major_bridge",
@@ -6813,7 +8300,7 @@
      "doc_kind": "main_report",
      "page": 3,
      "sheet": null,
-     "row": 5,
+     "row": 7,
      "type": "lvup",
      "chainage": 46020.0,
      "frame": "design",
@@ -6863,9 +8350,9 @@
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 2,
+     "page": 3,
      "sheet": null,
-     "row": 29,
+     "row": 3,
      "type": "pipe_culvert",
      "chainage": 47900.0,
      "frame": "design",
@@ -6915,9 +8402,9 @@
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 2,
+     "page": 3,
      "sheet": null,
-     "row": 30,
+     "row": 4,
      "type": "pipe_culvert",
      "chainage": 49600.0,
      "frame": "design",
@@ -7004,58 +8491,6 @@
    ]
   },
   {
-   "id": "schedule_b:t5:r9",
-   "scope": "proposed",
-   "type": "svup",
-   "label": "Smaller vehicular underpass (SVUP)",
-   "chainage": 50478.0,
-   "listed_at": 50478.0,
-   "mentions": [
-    {
-     "doc_id": "schedule_b",
-     "doc_name": "Schedule B (Development of the Project Highway).pdf",
-     "doc_kind": "schedule_b",
-     "page": 3,
-     "sheet": null,
-     "row": 9,
-     "type": "svup",
-     "chainage": 50478.0,
-     "frame": "design",
-     "span": "1 x 7.0",
-     "length": 7.0,
-     "width": 12.5
-    },
-    {
-     "doc_id": "cost_estimate",
-     "doc_name": "Cost Estimate and BOQ.xlsx",
-     "doc_kind": "cost_estimate",
-     "page": null,
-     "sheet": "Structures",
-     "row": 46,
-     "type": "svup",
-     "chainage": 50478.0,
-     "frame": "design",
-     "span": "1 x 7.0",
-     "length": 7.0,
-     "width": null
-    },
-    {
-     "doc_id": "main_report",
-     "doc_name": "DPR Main Report.pdf",
-     "doc_kind": "main_report",
-     "page": 3,
-     "sheet": null,
-     "row": 6,
-     "type": "svup",
-     "chainage": 50478.0,
-     "frame": "design",
-     "span": "1 x 7.0",
-     "length": 7.0,
-     "width": 12.5
-    }
-   ]
-  },
-  {
    "id": "schedule_b:t4:r31",
    "scope": "proposed",
    "type": "pipe_culvert",
@@ -7083,7 +8518,7 @@
      "doc_kind": "cost_estimate",
      "page": null,
      "sheet": "Structures",
-     "row": 47,
+     "row": 46,
      "type": "pipe_culvert",
      "chainage": 51800.0,
      "frame": "design",
@@ -7095,9 +8530,9 @@
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 2,
+     "page": 3,
      "sheet": null,
-     "row": 31,
+     "row": 5,
      "type": "pipe_culvert",
      "chainage": 51800.0,
      "frame": "design",
@@ -7135,7 +8570,7 @@
      "doc_kind": "cost_estimate",
      "page": null,
      "sheet": "Structures",
-     "row": 48,
+     "row": 47,
      "type": "box_culvert",
      "chainage": 52506.0,
      "frame": "design",
@@ -7147,9 +8582,9 @@
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 2,
+     "page": 3,
      "sheet": null,
-     "row": 32,
+     "row": 6,
      "type": "box_culvert",
      "chainage": 52506.0,
      "frame": "design",
@@ -7211,7 +8646,7 @@
      "doc_kind": "cost_estimate",
      "page": null,
      "sheet": "Structures",
-     "row": 49,
+     "row": 48,
      "type": "pipe_culvert",
      "chainage": 53500.0,
      "frame": "design",
@@ -7223,9 +8658,9 @@
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 2,
+     "page": 3,
      "sheet": null,
-     "row": 33,
+     "row": 7,
      "type": "pipe_culvert",
      "chainage": 53500.0,
      "frame": "design",
@@ -7263,7 +8698,7 @@
      "doc_kind": "cost_estimate",
      "page": null,
      "sheet": "Structures",
-     "row": 50,
+     "row": 49,
      "type": "pipe_culvert",
      "chainage": 55000.0,
      "frame": "design",
@@ -7275,9 +8710,9 @@
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
-     "page": 2,
+     "page": 3,
      "sheet": null,
-     "row": 34,
+     "row": 8,
      "type": "pipe_culvert",
      "chainage": 55000.0,
      "frame": "design",
@@ -7295,7 +8730,7 @@
    "doc_name": "DPR Main Report.pdf"
   },
   {
-   "chainage": 15450.0,
+   "chainage": 10050.0,
    "label": "Minor junction (at grade)",
    "doc_name": "DPR Main Report.pdf"
   },
@@ -7311,22 +8746,12 @@
   },
   {
    "chainage": 31772.0,
-   "label": "Major junction (at grade)",
+   "label": "Grade separated (VOP)",
    "doc_name": "DPR Main Report.pdf"
   },
   {
    "chainage": 33127.0,
    "label": "Major junction (at grade)",
-   "doc_name": "DPR Main Report.pdf"
-  },
-  {
-   "chainage": 33630.0,
-   "label": "Minor junction (at grade)",
-   "doc_name": "DPR Main Report.pdf"
-  },
-  {
-   "chainage": 45530.0,
-   "label": "Minor junction (at grade)",
    "doc_name": "DPR Main Report.pdf"
   },
   {
@@ -7345,7 +8770,7 @@
    "doc_name": "Schedule B (Development of the Project Highway).pdf"
   },
   {
-   "chainage": 15450.0,
+   "chainage": 10050.0,
    "label": "Minor junction (at grade)",
    "doc_name": "Schedule B (Development of the Project Highway).pdf"
   },
@@ -7361,22 +8786,12 @@
   },
   {
    "chainage": 31772.0,
-   "label": "Major junction (at grade)",
+   "label": "Grade separated (VOP)",
    "doc_name": "Schedule B (Development of the Project Highway).pdf"
   },
   {
    "chainage": 33127.0,
    "label": "Major junction (at grade)",
-   "doc_name": "Schedule B (Development of the Project Highway).pdf"
-  },
-  {
-   "chainage": 33630.0,
-   "label": "Minor junction (at grade)",
-   "doc_name": "Schedule B (Development of the Project Highway).pdf"
-  },
-  {
-   "chainage": 45530.0,
-   "label": "Minor junction (at grade)",
    "doc_name": "Schedule B (Development of the Project Highway).pdf"
   },
   {
@@ -9467,7 +10882,7 @@
   "source": "OpenStreetMap lines and places with synthetic polygons",
   "fetched_at": "2026-12-09",
   "attribution": "Map data \u00a9 OpenStreetMap contributors, available under the Open Database Licence (ODbL).",
-  "features": 117,
+  "features": 118,
   "polygons": [
    {
     "id": "synthetic/forest",
@@ -24907,6 +26322,12 @@
     "subtype": "village",
     "lon": 73.951678,
     "lat": 21.541414
+   },
+   {
+    "name": "Synthetic school",
+    "subtype": "school",
+    "lon": 73.42532705798666,
+    "lat": 21.622753382900758
    }
   ]
  }

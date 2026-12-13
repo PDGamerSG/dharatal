@@ -109,7 +109,7 @@ def records_from_text(doc: Document) -> list[Record]:
                         continue
                     seen.add(m.span(1))
                     raw = m.group(1)
-                    value = pack["word_numbers"].get(raw.lower()) if p["name"] == "lanes" else parse_number(raw)
+                    value = pack["word_numbers"].get(raw.lower()) if raw.isalpha() else parse_number(raw)
                     if value is None:
                         continue
                     n += 1

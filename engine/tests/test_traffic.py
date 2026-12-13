@@ -4,10 +4,10 @@ import json
 
 from dharatal.checks.base import ReviewContext
 from dharatal.checks.traffic import (
-    FOUR_LANE_DSV, LDF_BY_LANES, PCU_FACTORS, TWO_LANE_DSV, cumulative_msa, lane_capacity, pcu_totals,
+    FOUR_LANE_DSV, LDF_BY_LANES, PCU_FACTORS, TWO_LANE_DSV, count_duration, cumulative_msa, lane_capacity, pcu_totals,
 )
 from dharatal.extract.tables import table_roles
-from dharatal.models import Document, Record, Source, Table
+from dharatal.models import Document, Page, Record, Source, Table
 from dharatal.pipeline import extract_records, run_review
 from dharatal.synth import generate
 
@@ -33,6 +33,9 @@ def test_seeded_traffic_errors_are_found(tmp_path):
     assert "below the 54 msa" in by["TR-01"][0]["title"]
     assert by["TR-01"][0]["severity"] == "major"
     assert "0.5 is used; IRC:37 sets 0.75" in by["TR-02"][0]["title"]
+    (duration,) = by["TR-07"]
+    assert duration["severity"] == "major" and "3 days" in duration["title"]
+    assert "for three days" in duration["evidence"][0]["snippet"]
     pcu = by["TR-03"]
     assert len(pcu) == 1 and pcu[0]["severity"] == "major" and pcu[0]["chainage"] == 8400
     assert pcu[0]["title"].startswith("Traffic count at TVC-1 (Ch. 8+400) totals ") and "PCU (8% more)" in pcu[0]["title"]
@@ -47,6 +50,7 @@ def test_consistent_traffic_raises_nothing(tmp_path):
     assert not [o for o in result["observations"] if o["check_id"] in ("TR-01", "TR-02", "TR-03", "TR-04")]
     runs = {c["check_id"]: c for c in result["checks"]}
     assert runs["TR-01"]["examined"] == 1 and runs["TR-02"]["examined"] == 1
+    assert runs["TR-07"]["examined"] == 1 and runs["TR-07"]["flagged"] == 0
     # Three count stations, each with a vehicle total and a PCU total; one design-year projection.
     assert runs["TR-03"]["examined"] == 6 and runs["TR-04"]["examined"] == 1
 
@@ -186,3 +190,29 @@ def test_growth_and_subgrade_floors(tmp_path):
     assert "Subgrade CBR of 4% is designed for" in by["TR-06"][0]["title"]
     # The design traffic is recomputed at the 5% floor, not the 4% the DPR used.
     assert "below the 54 msa" in by["TR-01"][0]["title"]
+
+
+def _duration(text):
+    doc = Document("main_report", "report.pdf", "", "pdf", kind="main_report")
+    doc.pages.append(Page(8, text, words=[(word, i, 0, i + 1, 1) for i, word in enumerate(text.split())]))
+    records, _ = extract_records([doc])
+    ctx = ReviewContext([doc], records)
+    count_duration(ctx)
+    return ctx
+
+
+def test_count_duration_reads_words_and_numbers_and_cites_the_page():
+    for text in ("Traffic counts were carried out for six days.", "A 6-day count.", "Traffic count: 6 days."):
+        ctx = _duration(text)
+        (obs,) = ctx.observations
+        assert ctx.runs[0].examined == 1 and obs.evidence[0].value == "6 days"
+        assert obs.evidence[0].page == 8 and obs.evidence[0].bbox
+        assert "4.1.3" in obs.requirement.ref and obs.requirement.status == "cross_checked"
+    assert "1 day of" in _duration("One day traffic count.").observations[0].title
+
+
+def test_count_duration_checks_each_survey_and_skips_unrelated_days():
+    ctx = _duration("Seven-day 24-hour traffic volume count. Counts were conducted for 10 days.")
+    assert ctx.runs[0].examined == 2 and not ctx.observations
+    ctx = _duration("Traffic counts at three locations. Submit the report within 3 days.")
+    assert not ctx.observations and ctx.runs[0].skipped_reason

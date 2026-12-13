@@ -379,6 +379,23 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     add("S55", ["TR-06"], "main_report", "Pavement designed on a subgrade CBR of 4% for more than 450 CVPD", hint="CBR")
     settle()
 
+    checkpoint()
+    views["main_report"]["traffic"]["count_days"] = "three"
+    add("S60", ["TR-07"], "main_report", "Traffic volume counts carried out for three days", hint="traffic count")
+    settle()
+
+    # Keep the classified count and base-year statement in agreement without changing CVPD or S46.
+    checkpoint()
+    m = views["main_report"]
+    counts = max(m["traffic_counts"], key=lambda st: pcu(st["counts"]))["counts"]
+    # Cars add one PCU each. A two-wheeler supplies the last half PCU when needed.
+    cars, half = divmod(32_000 - pcu(counts), 1)
+    counts["car"] += int(cars)
+    counts["two_wheeler"] += int(2 * half)
+    m["projection"]["base_pcu"] = 32_000
+    add("S61", ["STR-08"], "main_report", "Base-year traffic of 32,000 PCU per day without six-lane provision for new bridges")
+    settle()
+
     # ---- completeness ----
     checkpoint()
     b, m, c, cr = views["schedule_b"], views["main_report"], views["cost_estimate"], views["curve_report"]
