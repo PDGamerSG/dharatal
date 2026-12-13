@@ -223,6 +223,13 @@ def write_schedule_b(v: dict[str, Any], path: str) -> None:
         [[x["layer"], x["mm"]] for x in v["layers"]],
         [90, 40],
     )
+    pdf.h("7 Median Openings")
+    pdf.table(
+        "Table 7.1: Median openings",
+        ["Sl No", "Design Chainage (km)", "Length (m)", "Setting"],
+        [[i, km(o["ch"]), o["length"], o["setting"]] for i, o in enumerate(v.get("medians", []), start=1)],
+        [16, 40, 30, 60],
+    )
     pdf.build()
 
 

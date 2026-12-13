@@ -261,6 +261,13 @@ def build_design(seed: int = 7) -> dict[str, Any]:
         vcurves.append({"no": n, "ch": g1["to"], "g1": g1["grade"], "g2": g2["grade"],
                         "length": max(100, int(-(-(need * 1.15) // 20)) * 20)})
 
+    # Median openings in open country, at least 2 km apart (IRC:SP:84-2019 clause 2.14.1).
+    medians = []
+    ch = 2600
+    while ch < length - 1500:
+        medians.append({"ch": ch + rng.randrange(0, 300, 10), "length": 20, "setting": "Open country"})
+        ch += rng.randrange(2400, 3400, 100)
+
     facilities = [{"type": "Toll Plaza", "ch": 24500, "side": "Both"}]
     for ch in (4200, 13800, 21900, 30800, 39500, 48600):
         facilities.append({"type": "Bus Bay with Shelter", "ch": ch, "side": rng.choice(["LHS", "RHS"])})
@@ -302,6 +309,7 @@ def build_design(seed: int = 7) -> dict[str, Any]:
         "curves": curves,
         "gradients": gradients,
         "vcurves": vcurves,
+        "medians": medians,
         "facilities": facilities,
         "layers": layers,
         "alignment": fix["alignment"],

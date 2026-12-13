@@ -12,7 +12,7 @@ from typing import Any, Callable
 
 from . import __version__, costing, ocr
 from .checks import (
-    arithmetic, clearances, code, completeness, crossdoc, economics, environment, ground, hydrology, land, profile, quantity,
+    arithmetic, clearances, code, completeness, crossdoc, economics, environment, ground, hydrology, land, median, profile, quantity,
     traffic, workbook,
 )
 from .checks.base import DEFAULT_TOLERANCES, ReviewContext
@@ -25,7 +25,7 @@ from .ingest import list_files, read_document
 from .ingest.classify import DOC_KINDS, classify
 from .models import SEVERITIES, Document, Record
 
-CHECK_GROUPS = [arithmetic.ALL, workbook.ALL, quantity.ALL, crossdoc.ALL, land.ALL, code.ALL, profile.ALL, traffic.ALL,
+CHECK_GROUPS = [arithmetic.ALL, workbook.ALL, quantity.ALL, crossdoc.ALL, land.ALL, code.ALL, median.ALL, profile.ALL, traffic.ALL,
                 hydrology.ALL, economics.ALL, environment.ALL, completeness.ALL, ground.ALL, clearances.ALL]
 Progress = Callable[[str, float], None]
 
