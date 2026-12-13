@@ -175,7 +175,7 @@ function Workbench({ rid }: { rid: string }) {
       <Alert variant="destructive">
         <AlertTitle>The review did not load</AlertTitle>
         <AlertDescription>
-          {error}. <Link to="/">Go to the project list</Link>
+          {error}. <Link to="/projects">Go to the project list</Link>
         </AlertDescription>
       </Alert>
     )
@@ -226,7 +226,7 @@ function Workbench({ rid }: { rid: string }) {
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink render={<Link to="/" />}>Projects</BreadcrumbLink>
+              <BreadcrumbLink render={<Link to="/projects" />}>Projects</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
@@ -241,7 +241,7 @@ function Workbench({ rid }: { rid: string }) {
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 flex-col gap-2">
-            <h1 className="max-w-4xl text-2xl leading-tight font-bold text-balance">{project?.name ?? result.project.name ?? "DPR review"}</h1>
+            <h1 className="max-w-4xl text-3xl leading-tight font-semibold tracking-tight text-balance">{project?.name ?? result.project.name ?? "DPR review"}</h1>
             <div className="flex flex-wrap items-center gap-1.5">
               {result.project.nh_number && <Badge variant="stone">NH-{nhNumber(result.project.nh_number)}</Badge>}
               {result.alignment && <Badge variant="secondary">{km(result.alignment.length_m)} on the alignment</Badge>}

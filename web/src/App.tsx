@@ -1,11 +1,14 @@
-import { useEffect } from "react"
+import { lazy, Suspense, useEffect } from "react"
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router"
 
 import { AppShell } from "@/components/app-shell"
 import { buttonVariants } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { useTitle } from "@/hooks/use-title"
+import { Spinner } from "@/components/ui/spinner"
 import { BoardPage } from "@/pages/board"
+import { DashboardPage } from "@/pages/dashboard"
+import { HomePage } from "@/pages/home"
 import { InsightsPage } from "@/pages/insights"
 import { ProjectPage } from "@/pages/project"
 import { ProjectsPage } from "@/pages/projects"
@@ -13,6 +16,9 @@ import { ReviewPage } from "@/pages/review"
 import { ProofPage } from "@/pages/proof"
 import { RulesPage } from "@/pages/rules"
 import { ServicesPage } from "@/pages/services"
+
+// The map library is large: load it only on the map page.
+const Map3DPage = lazy(() => import("@/pages/map3d"))
 
 function NotFound() {
   useTitle("Page not found")
@@ -23,7 +29,7 @@ function NotFound() {
         <EmptyDescription>The address may be mistyped, or the project may have been deleted.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Link to="/" className={buttonVariants()}>
+        <Link to="/projects" className={buttonVariants()}>
           Go to the project list
         </Link>
       </EmptyContent>
@@ -47,11 +53,20 @@ export default function App() {
     <AppShell>
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<ProjectsPage />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route
+          path="/map"
+          element={
+            <Suspense fallback={<div className="flex flex-1 items-center justify-center py-24"><Spinner /></div>}>
+              <Map3DPage />
+            </Suspense>
+          }
+        />
         <Route path="/board" element={<BoardPage />} />
-        <Route path="/projects" element={<Navigate to="/" replace />} />
+        <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/projects/:pid" element={<ProjectPage />} />
-        <Route path="/reviews" element={<Navigate to="/" replace />} />
+        <Route path="/reviews" element={<Navigate to="/projects" replace />} />
         <Route path="/reviews/:rid" element={<ReviewPage />} />
         <Route path="/insights" element={<InsightsPage />} />
         <Route path="/rules" element={<RulesPage />} />

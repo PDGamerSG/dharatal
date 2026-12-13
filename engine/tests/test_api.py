@@ -120,3 +120,14 @@ def test_upload_rejects_unsupported_files(client):
     pid = client.post("/api/projects", json={"name": "Upload test"}).json()["id"]
     r = client.post(f"/api/projects/{pid}/reviews", files=[("files", ("notes.txt", b"hello", "text/plain"))])
     assert r.status_code == 422
+
+
+
+def test_demo_is_reused_on_the_open_site(client, monkeypatch):
+    """With DHARATAL_DEMO_REUSE=1 a second press returns the finished demo instead of a copy."""
+    monkeypatch.setenv("DHARATAL_DEMO_REUSE", "1")
+    first = client.post("/api/demo").json()
+    before = len(client.get("/api/projects").json())
+    again = client.post("/api/demo").json()
+    assert again["id"] == first["id"]
+    assert len(client.get("/api/projects").json()) == before
