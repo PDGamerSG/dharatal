@@ -23,6 +23,9 @@ class Lexicon:
         self.roles = [
             (r["role"], [re.compile(p, re.I) for p in r["any"]]) for r in syn["roles"]
         ]
+        self.traffic_roles = [
+            (r["role"], [re.compile(p, re.I) for p in r["any"]]) for r in syn.get("traffic_roles", [])
+        ]
         self.types = [
             (t["type"], [re.compile(p, re.I) for p in t["any"]]) for t in syn["structure_types"]
         ]
@@ -32,11 +35,12 @@ class Lexicon:
                 self.families[m] = family
         self.labels: dict[str, str] = syn["labels"]
 
-    def role_of(self, header: str) -> str | None:
+    def role_of(self, header: str, traffic: bool = False) -> str | None:
+        """Role of a column heading. ``traffic`` reads it as a column of a classified traffic count."""
         text = re.sub(r"\s+", " ", header or "").strip()
         if not text:
             return None
-        for role, patterns in self.roles:
+        for role, patterns in self.traffic_roles if traffic else self.roles:
             if any(p.search(text) for p in patterns):
                 return role
         return None

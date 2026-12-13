@@ -129,6 +129,54 @@ roles:
   - role: remarks
     any: ['remark', 'proposal', 'status']
 
+# Columns of a classified traffic count. They are read only in a table that
+# has at least three vehicle-class columns and a total (vehicles or PCU), so
+# these words do not change how any other table is read. First match wins:
+# the more specific names come first (cycle rickshaw before cycle, multi-axle
+# truck before truck). A role "veh:<class>" is one vehicle class; the PCU
+# factor of each class is in checks/traffic.py (IRC:64-1990, Table 1).
+traffic_roles:
+  - role: total_pcu
+    any: ['\bpcus?\b(?!\s*(factor|equivalen))', 'passenger\s+car\s+units?(?!\s*(factor|equivalen))']
+  - role: total_vehicles
+    any: ['^total\s*(no\.?\s*of\s*)?(vehicles?|veh\.?|traffic)\b(?!.*\bpcu)', '^total\s*\(\s*(nos?\.?|numbers?|vehicles?|veh\.?)\s*\)', '^total$']
+  - role: station
+    any: ['count(ing)?\s+(station|point|location)', 'survey\s+(location|station|point)', '^location$', '^station\s+(no|name|id)', '^name\s+of\s+(the\s+)?(station|location)']
+  - role: veh:cycle_rickshaw
+    any: ['cycle[\s-]*rick']
+  - role: veh:three_wheeler
+    any: ['three[\s-]*wheel', '\b3[\s-]*w(heeler)?s?\b', 'auto[\s-]*rick', '\bautos?\b']
+  - role: veh:two_wheeler
+    any: ['two[\s-]*wheel', '\b2[\s-]*w(heeler)?s?\b', 'motor[\s-]*cycle', 'scooter']
+  - role: veh:mini_bus
+    any: ['mini[\s-]*bus']
+  - role: veh:bus
+    any: ['\bbus(es)?\b']
+  - role: veh:tractor_trailer
+    any: ['tractor[\s-]*(with\s+|&\s*|and\s+)?trailer']
+  - role: veh:tractor
+    any: ['tractor']
+  - role: veh:mav
+    any: ['multi[\s-]*axle', '\bmavs?\b', 'articulated', 'truck[\s-]*trailer', 'semi[\s-]*trailer', '\b[4-9]\s*(\+|or\s+more)?[\s-]*axle', 'over[\s-]*size']
+  - role: veh:lcv
+    any: ['\blcvs?\b', 'light\s+commercial', 'mini[\s-]*truck', 'tempo', 'pick[\s-]*up(?!\s*van)']
+  - role: veh:truck
+    any: ['\btrucks?\b', '\b[23]\s*(/\s*3\s*)?[\s-]*axle', 'lorr(y|ies)', '\bhcvs?\b']
+  - role: veh:car
+    any: ['\bcars?\b', '\bjeeps?\b', '\bvans?\b', '\btaxis?\b']
+  - role: veh:cycle
+    any: ['\b(bi)?cycles?\b']
+  - role: veh:hand_cart
+    any: ['hand[\s-]*carts?']
+  - role: veh:horse_drawn
+    any: ['horse', 'tonga']
+  - role: veh:bullock_cart
+    any: ['bullock']
+  - role: veh:animal_drawn
+    any: ['animal[\s-]*drawn', 'animal\s+carts?']
+  - role: veh:other
+    any: ['^others?\b', 'other\s+vehicles?']
+
 # Structure names as printed -> canonical type. First match wins.
 structure_types:
   - {type: rob, any: ['\brobs?\b', 'road\s+over\s+bridge', 'rail(way)?\s+over']}
