@@ -367,6 +367,18 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     add("S53", ["JN-01"], "all", "Village road junction 1.5 km from a major junction", near)
     settle()
 
+    # ---- pavement inputs below the IRC:37 floors ----
+    checkpoint()
+    m = views["main_report"]
+    m["traffic"] = {**m["traffic"], "growth": 4.0}
+    add("S54", ["TR-05"], "main_report", "Commercial traffic growth of 4% a year used for the design traffic", hint="growth")
+    settle()
+
+    checkpoint()
+    _everywhere(views, lambda v: v.__setitem__("cbr", 4))
+    add("S55", ["TR-06"], "main_report", "Pavement designed on a subgrade CBR of 4% for more than 450 CVPD", hint="CBR")
+    settle()
+
     # ---- completeness ----
     checkpoint()
     b, m, c, cr = views["schedule_b"], views["main_report"], views["cost_estimate"], views["curve_report"]

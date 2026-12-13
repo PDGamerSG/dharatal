@@ -175,3 +175,14 @@ def test_capacity_needs_a_known_lane_count_and_projection():
     ctx = ReviewContext([], [], particulars={"lanes": 4})
     lane_capacity(ctx)
     assert ctx.runs[0].examined == 0 and ctx.runs[0].skipped_reason
+
+
+def test_growth_and_subgrade_floors(tmp_path):
+    generate(str(tmp_path), seed=7)
+    by = {}
+    for o in _review(tmp_path)["observations"]:
+        by.setdefault(o["check_id"], []).append(o)
+    assert "growth of 4% a year is used; IRC:37 sets a minimum of 5%" in by["TR-05"][0]["title"]
+    assert "Subgrade CBR of 4% is designed for" in by["TR-06"][0]["title"]
+    # The design traffic is recomputed at the 5% floor, not the 4% the DPR used.
+    assert "below the 54 msa" in by["TR-01"][0]["title"]

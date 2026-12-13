@@ -14,18 +14,18 @@ reviews both, and scores the result. See `engine/dharatal/synth` for the generat
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 208 |
-| Detected | 208 |
+| Seeded errors | 216 |
+| Detected | 216 |
 | Recall | 100.0% |
-| Detected with evidence in the document that holds the error | 208 |
+| Detected with evidence in the document that holds the error | 216 |
 | Observations raised on the clean packages (false alarms) | 0 |
 
 | Seed | Files | Records | Items examined | Seeded | Detected | Observations | Review time (s) |
 |---|---|---|---|---|---|---|---|
-| 7 | 8 | 478 | 1716 | 52 | 52 | 65 | 0.65 |
-| 11 | 8 | 473 | 1685 | 52 | 52 | 65 | 0.67 |
-| 23 | 8 | 462 | 1604 | 52 | 52 | 65 | 0.65 |
-| 42 | 8 | 469 | 1656 | 52 | 52 | 65 | 0.65 |
+| 7 | 8 | 478 | 1718 | 54 | 54 | 67 | 0.68 |
+| 11 | 8 | 473 | 1687 | 54 | 54 | 67 | 0.66 |
+| 23 | 8 | 462 | 1606 | 54 | 54 | 67 | 0.67 |
+| 42 | 8 | 469 | 1658 | 54 | 54 | 67 | 0.65 |
 
 An error usually raises more than one observation. A bridge whose length is wrong in Schedule B is reported
 by the span arithmetic check and again by the comparison with the Main Report and the estimate.
@@ -77,6 +77,8 @@ These further observations are true findings, counted above under Observations.
 | S51 | SVUP beside a school left out of every document | all | GT-09 | Yes | No SVUP or foot over bridge within 200 m of Synthetic school (school) at 50+567 |
 | S52 | A 100 m stretch at its own grade between two grade changes | curve_report | GEO-12 | Yes | Grade changes at 8+600 and 8+700 are 100 m apart; the manual needs 150 m |
 | S53 | Village road junction 1.5 km from a major junction | all | JN-01 | Yes | Village road junction at 10+050 is 1,500 m from the junction at 8+550; the manual needs 3 km |
+| S54 | Commercial traffic growth of 4% a year used for the design traffic | main_report | TR-05 | Yes | Commercial traffic growth of 4% a year is used; IRC:37 sets a minimum of 5% |
+| S55 | Pavement designed on a subgrade CBR of 4% for more than 450 CVPD | main_report | TR-06 | Yes | Subgrade CBR of 4% is designed for; IRC:37 needs more than 5% for 2,650 CVPD |
 | S23 | No Road Safety Audit in the submission | all | CP-01 | Yes | Road Safety Audit is not in the submission |
 | S24 | Span arrangement left blank for two culverts | schedule_b | CP-03 | Yes | 2 rows with blank or undecided cells in 'Table 5.3: Culverts to be constructed' of Schedule B (Development of the Project Highway).pdf |
 | S25 | Broken cross-reference text left in the report | main_report | CP-04 | Yes | 1 placeholder or broken reference left in DPR Main Report.pdf |
