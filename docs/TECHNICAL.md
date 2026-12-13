@@ -264,6 +264,15 @@ code. Without a date every rule applies. `GET /api/rules` gives each rule's `in_
 A rule can read `declared`: it is true for a curve or gradient inside a stretch that Schedule D or Schedule B
 lists as a deviation. The radius rules do not report a curve that the DPR has already declared.
 
+### Grade separation at National and State Highways
+
+IRC:SP:84-2019 clause 2.13.2 requires a vehicular underpass or overpass wherever the project highway crosses a
+National or State Highway. GT-08 takes each crossing of a road whose map reference is NH or SH and that the
+DPR serves with a junction (GT-03 reports crossings served by nothing). If the junction type in the DPR is not
+grade separated (VUP, VOP, flyover, interchange and the like) and no underpass or overpass is listed within
+reach, the finding is major. A crossing within 500 m of either end is the project's terminal junction and is
+left out.
+
 ### Sight distance over a crest
 
 GEO-11 reads the vertical curve report (intersection point, grade in, grade out, curve length). On a crest a

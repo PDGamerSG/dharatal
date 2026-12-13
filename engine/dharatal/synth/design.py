@@ -178,6 +178,9 @@ def build_design(seed: int = 7) -> dict[str, Any]:
             structures.append(
                 {"type": "vup", "ch": round(c["chainage"]), "n": 1, "span": 20.0, "width": 12.5, "vc": 5.5, "lc": 20.0, "name": label}
             )
+        elif c["ref"].startswith(("SH", "NH")) and 500 < c["chainage"] < length - 500:
+            # IRC:SP:84-2019 clause 2.13.2: the cross road is carried over the project highway.
+            junctions.append({"ch": round(c["chainage"]), "type": "Grade separated (VOP)", "road": label})
         else:
             junctions.append({"ch": round(c["chainage"]), "type": "Major junction (at grade)", "road": label})
 
