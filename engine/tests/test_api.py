@@ -65,6 +65,16 @@ def test_demo_review_decisions_and_exports(client):
     assert not cleared.get("wording")
     assert client.put(f"/api/reviews/{first['id']}/observations/nope/wording", json={"text": "x"}).status_code == 404
 
+    placemarks = client.get(f"/api/reviews/{first['id']}/export/findings.kml")
+    assert placemarks.status_code == 200 and placemarks.headers["content-type"].startswith("application/vnd.google-earth.kml+xml")
+    import xml.etree.ElementTree as ET
+
+    root = ET.fromstring(placemarks.content)
+    ns = {"k": "http://www.opengis.net/kml/2.2"}
+    assert root.find(".//k:LineString", ns) is not None
+    assert len(root.findall(".//k:Point", ns)) >= 20
+    assert any("without a structure" in (f.findtext("k:name", namespaces=ns) or "") for f in root.findall(".//k:Folder", ns))
+
     for kind in ("register.xlsx", "letter.docx", "result.json"):
         r = client.get(f"/api/reviews/{first['id']}/export/{kind}")
         assert r.status_code == 200 and len(r.content) > 2000

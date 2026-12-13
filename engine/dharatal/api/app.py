@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .. import __version__, ask as asking, graph, hooks, lang, llm, ocr, replies as replying
 from ..checks.code import in_force_from, in_force_to, load_rules
+from ..export.kml import kml as findings_kml
 from ..export.letter import write_letter
 from ..export.site import write_site_sheet
 from ..export.note import paragraphs as note_paragraphs, write_note
@@ -614,6 +615,10 @@ def export(rid: str, kind: str, lang_code: str = Query("en-IN", alias="lang")) -
         stem += f"-{lang_code.split('-')[0]}"
     if kind == "result.json":
         return JSONResponse(result, headers={"Content-Disposition": f'attachment; filename="{stem}.json"'})
+    if kind == "findings.kml":
+        text, _ = findings_kml(result, stated["name"])
+        return Response(text, media_type="application/vnd.google-earth.kml+xml",
+                        headers={"Content-Disposition": f'attachment; filename="{stem}-observations.kml"'})
     with tempfile.TemporaryDirectory() as tmp:
         if kind == "register.xlsx":
             path = os.path.join(tmp, "register.xlsx")

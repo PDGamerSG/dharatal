@@ -9,6 +9,7 @@ import { UploadReplies } from "@/components/review/replies"
 import { CorridorMap } from "@/components/review/corridor-map"
 import { CorridorStrip } from "@/components/review/corridor-strip"
 import { useLanguages } from "@/components/review/language-panel"
+import { KeyboardHelp, useTriageKeys } from "@/components/review/keyboard"
 import { ObservationDetail } from "@/components/review/observation-detail"
 import { ObservationFilters, ObservationList } from "@/components/review/observation-list"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -167,6 +168,8 @@ function Workbench({ rid }: { rid: string }) {
     }
   }
 
+  const keys = useTriageKeys({ active: tab === "observations" && !!result, shown, selected, select, decide })
+
   if (error) {
     return (
       <Alert variant="destructive">
@@ -305,6 +308,11 @@ function Workbench({ rid }: { rid: string }) {
                       {health?.languages && language !== "en-IN" ? ` (English and ${languageName})` : ""}
                     </DropdownMenuItem>
                   )}
+                  {result.alignment && (
+                    <DropdownMenuItem render={<a href={api.exportUrl(rid, "findings.kml")} download />}>
+                      Observations on the map (KML, for Google Earth)
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem render={<a href={api.exportUrl(rid, "result.json")} download />}>
                     Full result (JSON)
                   </DropdownMenuItem>
@@ -372,7 +380,12 @@ function Workbench({ rid }: { rid: string }) {
         <TabsContent value="observations">
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(320px,440px)_minmax(0,1fr)]">
             <div className="flex flex-col gap-3">
-              <ObservationFilters all={all} />
+              <div className="flex items-start gap-2">
+                <div className="min-w-0 flex-1">
+                  <ObservationFilters all={all} />
+                </div>
+                <KeyboardHelp open={keys.help} onOpenChange={keys.setHelp} />
+              </div>
               {pickedChecked.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-accent px-2.5 py-2 text-sm">
                   <span className="mr-auto">{pickedChecked.length} selected</span>
