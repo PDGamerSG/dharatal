@@ -18,7 +18,7 @@ from ..models import Requirement
 from .base import ReviewContext, ev, fmt, km
 from .crossdoc import _majority_param
 
-SSD_M = {120: 250, 100: 180, 80: 130, 65: 90, 60: 80, 50: 60, 40: 45}
+SSD_M = {100: 180, 80: 130, 60: 90, 40: 45}  # IRC:SP:84-2019 Table 2.7, safe stopping sight distance
 
 
 def crest_length(a_pct: float, ssd: float) -> float:
