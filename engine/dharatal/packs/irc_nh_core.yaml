@@ -86,6 +86,20 @@ rules:
       text: "Superelevation shall be limited to 7% where the radius is less than the desirable minimum, and to 5% where it is more."
     status: cross_checked
     action: "Limit superelevation to 7% and recheck the radius for the design speed."
+  - id: GEO-13
+    title: Superelevation above 5% on a curve flatter than the desirable minimum radius
+    target: curve
+    need: [superelevation, radius]
+    applies: {terrain: [plain_rolling]}
+    test: "superelevation <= 5 or radius <= 400"
+    severity: major
+    message: "Superelevation {superelevation}% on the curve of radius {radius} m at {chainage}. Above the desirable minimum radius of 400 m it is limited to 5%."
+    clause:
+      code: "IRC:SP:84-2019"
+      ref: "Clause 2.9.3 (superelevation) and Table 2.6 (radii of horizontal curves)"
+      text: "Super Elevation shall be limited to 7 percent, if radius of curve is less than desirable minimum radius. It shall be limited to 5 percent, if radius is more than desirable minimum radius. Desirable minimum radius, plain and rolling terrain: 400 m."
+    status: cross_checked
+    action: "Reduce the superelevation to 5% on this curve and revise the curve report and the cross-section drawings."
   - id: GEO-06
     title: Design speed of a curve below the minimum for the terrain
     target: curve
@@ -299,7 +313,47 @@ rules:
     message: "A pavement design life of {value} years is stated. National Highways are designed for 20 years."
     clause:
       code: "IRC:37-2018"
-      ref: "Design period"
-      text: "Design period for National Highways: 20 years."
-    status: to_verify
+      ref: "Clause 4.3.1 (design period)"
+      text: "It is recommended that a design period of 20 years may be adopted for the structural design of pavements for National Highways, State Highways and Urban Roads."
+    status: cross_checked
     action: "Redesign the pavement for a 20-year period, or state the approval for stage construction."
+  - id: PAR-04
+    title: Paved shoulder narrower than 2.5 m on a four-lane highway
+    target: param
+    param: paved_shoulder_m
+    applies: {lanes: [4]}
+    test: "value >= 2.5"
+    severity: major
+    message: "Paved shoulders of {value} m are stated. In open country the four-lane manual requires 2.5 m paved and 1.5 m earthen shoulder."
+    clause:
+      code: "IRC:SP:84-2019"
+      ref: "Clause 2.6.1 and Table 2.3 (width of shoulders in plain and rolling terrain)"
+      text: "Open country with isolated built up area: paved 2.5 m, earthen 1.5 m, total 4.0 m. Built up area: paved 2.5 m."
+    status: cross_checked
+    action: "Widen the paved shoulders to 2.5 m, or list the stretch as an approved deviation in Schedule D, and revise the typical cross-sections and the quantities."
+  - id: PV-01
+    title: Wet mix macadam base thinner than 150 mm
+    target: param
+    param: wmm_thickness_mm
+    test: "value >= 150"
+    severity: major
+    message: "A wet mix macadam (WMM) base of {value} mm is stated. An unbound granular base shall be at least 150 mm thick."
+    clause:
+      code: "IRC:37-2018"
+      ref: "Clause 8.1 (unbound base layer)"
+      text: "The thickness of the unbound granular layer shall not be less than 150 mm except for the crack relief layer placed over cement treated base for which the thickness shall be 100 mm."
+    status: cross_checked
+    action: "Redesign the base with at least 150 mm of WMM and revise the pavement design, the typical cross-sections and the BOQ."
+  - id: PV-02
+    title: Granular sub-base thinner than 150 mm
+    target: param
+    param: gsb_thickness_mm
+    test: "value >= 150"
+    severity: major
+    message: "A granular sub-base (GSB) of {value} mm is stated. A single filter-cum-drainage layer shall be at least 150 mm thick."
+    clause:
+      code: "IRC:37-2018"
+      ref: "Clause 7.2.2 (ii) (granular sub-base as drainage and filter layer)"
+      text: "The minimum thickness of the single filter-cum-drainage layer shall be 150 mm from functional requirement."
+    status: cross_checked
+    action: "Provide at least 150 mm of GSB and revise the pavement design and the BOQ."

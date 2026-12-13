@@ -14,18 +14,18 @@ reviews both, and scores the result. See `engine/dharatal/synth` for the generat
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 232 |
-| Detected | 232 |
+| Seeded errors | 248 |
+| Detected | 248 |
 | Recall | 100.0% |
-| Detected with evidence in the document that holds the error | 232 |
+| Detected with evidence in the document that holds the error | 248 |
 | Observations raised on the clean packages (false alarms) | 0 |
 
 | Seed | Files | Records | Items examined | Seeded | Detected | Observations | Review time (s) |
 |---|---|---|---|---|---|---|---|
-| 7 | 8 | 489 | 1744 | 58 | 58 | 71 | 0.67 |
-| 11 | 8 | 484 | 1713 | 58 | 58 | 71 | 0.69 |
-| 23 | 8 | 473 | 1632 | 58 | 58 | 71 | 0.73 |
-| 42 | 8 | 480 | 1684 | 58 | 58 | 71 | 0.71 |
+| 7 | 8 | 489 | 1808 | 62 | 62 | 76 | 0.69 |
+| 11 | 8 | 484 | 1777 | 62 | 62 | 76 | 0.69 |
+| 23 | 8 | 473 | 1695 | 62 | 62 | 75 | 0.69 |
+| 42 | 8 | 480 | 1745 | 62 | 62 | 76 | 0.69 |
 
 An error usually raises more than one observation. A bridge whose length is wrong in Schedule B is reported
 by the span arithmetic check and again by the comparison with the Main Report and the estimate.
@@ -44,7 +44,7 @@ These further observations are true findings, counted above under Observations.
 | S22 | 75 m bridge listed as a minor bridge in every document | all | STR-04 | Yes | The minor bridge at 1+550 has a total length of 75 m. A bridge longer than 60 m is a major bridge. |
 | S01 | Length of a cross-section stretch does not equal end minus start | schedule_b | AR-01 | Yes | Stated length 2,560 m does not match 14+210 to 16+620 (2,410 m) |
 | S02 | 120 m gap between two cross-section stretches | schedule_b | AR-02 | Yes | 120 m gap between 35+900 and 36+020 |
-| S03 | Sub-total of BOQ section D does not equal the sum of its items | cost_estimate | AR-03 | Yes | Printed total amount 5,20,90,40,285 differs from the sum of rows 5,00,77,36,285 |
+| S03 | Sub-total of BOQ section D does not equal the sum of its items | cost_estimate | AR-03 | Yes | Printed total amount 5,01,97,16,225 differs from the sum of rows 4,81,84,12,225 |
 | S04 | BOQ amount is not quantity x rate (item C.2) | cost_estimate | AR-04 | Yes | Amount 76,61,44,764 is not quantity × rate (69,64,95,240): Wet Mix Macadam (WMM), 250 mm thick |
 | S05 | BOQ item repeated with the same rate (item I.3 as I.5) | cost_estimate | AR-05 | Yes | BOQ item appears twice with the same rate: Retro-reflective traffic signs |
 | S06 | Bridge length does not equal spans x span length | schedule_b | AR-06 | Yes | Length 60 m at 11+560 does not match span arrangement 2 x 25.0 (50 m) |
@@ -60,13 +60,14 @@ These further observations are true findings, counted above under Observations.
 | S16 | Executive summary states two more box culverts than Schedule B lists | main_report | XD-04 | Yes | Box culvert: Main Report states 5, Schedule B lists 3 |
 | S17 | Cross-section lengths differ between the Main Report and Schedule B | main_report | XD-05 | Yes | Length of cross-section TCS-1 is 23,280 m in Main Report and 23,080 m in Schedule B |
 | S18 | Curve radius of 180 m, below the absolute minimum | curve_report | GEO-01 | Yes | Radius 180 m at 9+250 is below the absolute minimum of 250 m for plain and rolling terrain, and no schedule lists this place as a deviation. |
-| S19 | Superelevation of 8% | curve_report | GEO-05 | Yes | Superelevation 8% at 20+900 is above the maximum of 7%. |
+| S19 | Superelevation of 8% | curve_report | GEO-05, GEO-13 | Yes | Superelevation 8% at 20+900 is above the maximum of 7%. |
 | S20 | Gradient of 4.2% | curve_report | GEO-07 | Yes | Gradient 4.20% from 16+200 to 17+400 is steeper than the limiting gradient of 3.3%. |
 | S21 | VUP vertical clearance of 5.0 m | schedule_b | STR-01 | Yes | Vertical clearance 5 m of the VUP at 5+293 is below 5.5 m. |
 | S29 | Pavement design life of 15 years | main_report | PAR-03 | Yes | A pavement design life of 15 years is stated. National Highways are designed for 20 years. |
 | S40 | Design traffic of 30 msa is below the 54 msa its own inputs give | main_report | TR-01 | Yes | Design traffic of 30 msa is below the 54 msa that the DPR's own traffic inputs give |
 | S41 | Lane distribution factor of 0.5 used for a divided four-lane road | main_report | TR-02 | Yes | Lane distribution factor 0.5 is used; IRC:37 sets 0.75 for a divided 4-lane road (2 lanes each way) |
 | S48 | Crest vertical curve of 60 m, too short for the stopping sight distance | curve_report | GEO-11 | Yes | Crest curve of 60 m at 17+400 is shorter than the 280 m needed to see 180 m ahead at 100 km/h |
+| S58 | Granular sub-base of 125 mm in every volume | all | PV-02 | Yes | A granular sub-base (GSB) of 125 mm is stated. A single filter-cum-drainage layer shall be at least 150 mm thick. |
 | S42 | Base-case EIRR of 15.2% stated; the cost and benefit stream gives 11.4% | main_report | EC-01 | Yes | Base-case EIRR of 15.2% is stated; the DPR's own cost and benefit stream gives 11.4% |
 | S62 | Economic analysis extended to 30 operating years | main_report | EC-02, EC-01 | Yes | Economic analysis covers 30 operating years after construction |
 | S63 | Economic cost factor of 1.00 applied to civil cost | main_report | EC-03, EC-01 | Yes | Economic cost factor is above 0.90 (rounded value 1.00) |
@@ -87,9 +88,12 @@ These further observations are true findings, counted above under Observations.
 | S24 | Span arrangement left blank for two culverts | schedule_b | CP-03 | Yes | 2 rows with blank or undecided cells in 'Table 5.3: Culverts to be constructed' of Schedule B (Development of the Project Highway).pdf |
 | S25 | Broken cross-reference text left in the report | main_report | CP-04 | Yes | 1 placeholder or broken reference left in DPR Main Report.pdf |
 | S30 | Another highway's number left in the text | schedule_c | XD-07 | Yes | NH-48 is named once in a DPR for NH-753B |
-| S31 | BOQ describes GSB as 150 mm against 200 mm in the pavement design | cost_estimate | QT-01 | Yes | BOQ describes Granular Sub-Base (GSB) as 150 mm; the pavement design gives 200 mm. |
+| S31 | BOQ describes GSB as 150 mm against 200 mm in the pavement design | cost_estimate | QT-01 | Yes | BOQ describes Granular Sub-Base (GSB) as 150 mm; the pavement design gives 125 mm. |
 | S32 | DBM quantity 15% short of the area the BC covers | cost_estimate | QT-02 | Yes | BC and DBM quantities imply different pavement areas: 10,26,150 sqm and 8,72,221 sqm. |
 | S33 | Prime coat area 40% short of the base it seals | cost_estimate | QT-03 | Yes | Prime coat of 6,15,686 sqm against 10,26,144 sqm of WMM it seals. |
 | S37 | Proposed ROW of 40 m cannot fit the 45 m formation | schedule_a | LA-01 | Yes | Proposed ROW of 40 m cannot fit the 45 m formation at 14+210 |
 | S38 | A stretch is missing from the ROW schedule | schedule_a | LA-02 | Yes | 3,880 m gap in ROW coverage from 39+790 to 43+670 |
 | S39 | Acquisition area overstated by 50% on one stretch | schedule_a | LA-03 | Yes | Land area from 9+600 to 14+210 is 23.5110 ha against 15.6740 ha calculated |
+| S56 | Superelevation of 6% on a curve of 1000 m radius | curve_report | GEO-13 | Yes | Superelevation 6% on the curve of radius 1,000 m at 0+700. Above the desirable minimum radius of 400 m it is limited to 5%. |
+| S57 | Paved shoulders of 1.5 m on a four-lane highway | schedule_b | PAR-04 | Yes | Paved shoulders of 1.50 m are stated. In open country the four-lane manual requires 2.5 m paved and 1.5 m earthen shoulder. |
+| S59 | Median opening 35 m long | schedule_b | MO-02 | Yes | Median opening at 7+670 is 35 m long; the manual sets 18 to 20 m |

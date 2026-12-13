@@ -251,7 +251,8 @@ def build_design(seed: int = 7) -> dict[str, Any]:
     n = 1
     while ch < length - 600:
         radius = rng.choice([400, 450, 500, 600, 750, 800, 1000, 1200, 1500, 2000])
-        e = min(7.0, round(100.0 * 100 * 100 / (225.0 * radius), 1))
+        # IRC:SP:84-2019 clause 2.9.3: 7% at most below the desirable minimum radius (400 m), 5% above it.
+        e = min(7.0 if radius <= 400 else 5.0, round(100.0 * 100 * 100 / (225.0 * radius), 1))
         curves.append({"no": n, "ch": ch, "radius": radius, "speed": 100, "e": e})
         ch += rng.randrange(900, 2100, 50)
         n += 1
@@ -325,6 +326,7 @@ def build_design(seed: int = 7) -> dict[str, Any]:
         "medians": medians,
         "facilities": facilities,
         "layers": layers,
+        "paved_shoulder_m": 2.5,
         "alignment": fix["alignment"],
         "layer": layer.to_dict(),
     }
@@ -348,6 +350,8 @@ def build_boq(d: dict[str, Any]) -> list[dict[str, Any]]:
     length = d["length_m"]
     area = length * 2 * 9.0                      # two carriageways with paved shoulders
     count = lambda t: sum(1 for s in d["structures"] if s["type"] == t)  # noqa: E731
+    mm = {x["layer"]: x["mm"] for x in d.get("layers", [])}
+    gsb, wmm = mm.get("Granular Sub-Base (GSB)", 200), mm.get("Wet Mix Macadam (WMM)", 250)
     deck = lambda t: sum(s["length"] * s["width"] * 2 for s in d["structures"] if s["type"] == t)  # noqa: E731
     sections = [
         ("A", "Site Clearance and Dismantling", [
@@ -361,8 +365,8 @@ def build_boq(d: dict[str, Any]) -> list[dict[str, Any]]:
             ("Construction of subgrade and earthen shoulders", "cum", round(area * 0.5 * 1.1), 312.0),
         ]),
         ("C", "Sub-base and Base Courses", [
-            ("Granular Sub-Base (GSB), 200 mm thick", "cum", round(area * 0.20), 2460.0),
-            ("Wet Mix Macadam (WMM), 250 mm thick", "cum", round(area * 0.25), 2715.0),
+            (f"Granular Sub-Base (GSB), {gsb} mm thick", "cum", round(area * gsb / 1000), 2460.0),
+            (f"Wet Mix Macadam (WMM), {wmm} mm thick", "cum", round(area * wmm / 1000), 2715.0),
         ]),
         ("D", "Bituminous Courses", [
             ("Prime coat over granular base", "sqm", round(area), 38.0),

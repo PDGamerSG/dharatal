@@ -11,6 +11,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import re
 from typing import Any, Callable
 
 from .design import (
@@ -233,7 +234,9 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     checkpoint()
     b, m, c, cr = views["schedule_b"], views["main_report"], views["cost_estimate"], views["curve_report"]
     cr["curves"][14]["e"] = 8.0
-    add("S19", ["GEO-05"], "curve_report", "Superelevation of 8%", cr["curves"][14]["ch"])
+    # Above the desirable minimum radius 8% also breaks the 5% limit of GEO-13.
+    add("S19", ["GEO-05"] + (["GEO-13"] if cr["curves"][14]["radius"] > 400 else []), "curve_report",
+        "Superelevation of 8%", cr["curves"][14]["ch"])
     settle()
     checkpoint()
     b, m, c, cr = views["schedule_b"], views["main_report"], views["cost_estimate"], views["curve_report"]
@@ -273,6 +276,24 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     crest = max((c for c in cr["vcurves"] if c["g1"] > c["g2"]), key=lambda c: c["g1"] - c["g2"])
     crest["length"] = 60
     add("S48", ["GEO-11"], "curve_report", "Crest vertical curve of 60 m, too short for the stopping sight distance", crest["ch"])
+    settle()
+
+    # ---- granular sub-base below 150 mm (IRC:37-2018 clause 7.2.2), before the economic stream reads the cost ----
+    checkpoint()
+
+    def thin_subbase(v: dict[str, Any]) -> None:
+        # The layer table, the report text and the BOQ line all say 125 mm, so the volumes still agree.
+        old = next(x["mm"] for x in v["layers"] if x["layer"].startswith("Granular Sub-Base"))
+        v["layers"] = [{**x, "mm": 125} if x["layer"].startswith("Granular Sub-Base") else x for x in v["layers"]]
+        for sec in v.get("boq", []):
+            for item in sec["items"]:
+                if item["desc"].startswith("Granular Sub-Base"):
+                    item["desc"] = item["desc"].replace(f"{old} mm", "125 mm")
+                    item["qty"] = round(item["qty"] * 125 / old)
+                    item["amount"] = round(item["qty"] * item["rate"], 2)
+
+    _everywhere(views, thin_subbase)
+    add("S58", ["PV-02"], "all", "Granular sub-base of 125 mm in every volume", hint="GSB")
     settle()
 
     # ---- economic viability (IRC:SP:30) ----
@@ -437,7 +458,7 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     checkpoint()
     c = views["cost_estimate"]
     gsb = c["boq"][2]["items"][0]
-    gsb["desc"] = gsb["desc"].replace("200 mm", "150 mm")
+    gsb["desc"] = re.sub(r"\d+ mm", "150 mm", gsb["desc"])
     add("S31", ["QT-01"], "cost_estimate", "BOQ describes GSB as 150 mm against 200 mm in the pavement design", hint="Granular Sub-Base")
     settle()
 
@@ -474,6 +495,26 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     land["area"] *= 1.5
     add("S39", ["LA-03"], "schedule_a", "Acquisition area overstated by 50% on one stretch", land["from"])
     settle()
+    # ---- superelevation, shoulders, granular layers and median opening length ----
+    checkpoint()
+    cr = views["curve_report"]
+    flat = next(c for i, c in enumerate(cr["curves"]) if c["radius"] >= 600 and i not in (6, 14))
+    flat["e"] = 6.0
+    add("S56", ["GEO-13"], "curve_report", f"Superelevation of 6% on a curve of {flat['radius']} m radius", flat["ch"])
+    settle()
+
+    checkpoint()
+    views["schedule_b"]["paved_shoulder_m"] = 1.5
+    add("S57", ["PAR-04"], "schedule_b", "Paved shoulders of 1.5 m on a four-lane highway", hint="paved shoulder")
+    settle()
+
+
+    checkpoint()
+    long_one = views["schedule_b"]["medians"][2]
+    long_one["length"] = 35
+    add("S59", ["MO-02"], "schedule_b", "Median opening 35 m long", long_one["ch"])
+    settle()
+
     return truth
 
 
