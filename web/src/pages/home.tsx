@@ -4,22 +4,16 @@ import { toast } from "sonner"
 import NumberFlow from "@number-flow/react"
 import {
   ArrowRightIcon,
-  BoxesIcon,
   CalculatorIcon,
   CheckCheckIcon,
   FileSearchIcon,
   FilesIcon,
-  GaugeIcon,
-  KanbanSquareIcon,
   LandmarkIcon,
   LanguagesIcon,
-  LayoutDashboardIcon,
   MapIcon,
   MountainIcon,
-  NetworkIcon,
   ScaleIcon,
   ScrollTextIcon,
-  ServerCogIcon,
   ShieldCheckIcon,
   SparklesIcon,
 } from "lucide-react"
@@ -106,16 +100,6 @@ const STEPS = [
   { title: "Decide and issue", text: "The officer accepts, rejects or refers each finding; the letter and the register follow." },
 ]
 
-const PAGES = [
-  { to: "/dashboard", icon: LayoutDashboardIcon, title: "Dashboard", text: "One review explained: where the problems are, what kind, and what they cost." },
-  { to: "/map", icon: MapIcon, title: "3D corridor map", text: "The alignment over real terrain, with every finding raised at its chainage." },
-  { to: "/projects", icon: FileSearchIcon, title: "Review workbench", text: "Each finding with the page it came from, the clause, and the officer's decision." },
-  { to: "/board", icon: KanbanSquareIcon, title: "Decision board", text: "Every open finding across projects, from review to decision." },
-  { to: "/insights", icon: NetworkIcon, title: "Graph insights", text: "Findings carried over between submissions and repeated by consultants, from Neo4j." },
-  { to: "/rules", icon: BoxesIcon, title: "Rule pack", text: "The IRC and MoRTH clauses the checks rely on, with their status." },
-  { to: "/proof", icon: GaugeIcon, title: "Proof", text: "Seeded-error benchmark: what each check finds, and false alarms on clean data." },
-  { to: "/services", icon: ServerCogIcon, title: "Services", text: "Live status of the language model, OCR and the review graph." },
-]
 
 export function HomePage() {
   useTitle("")
@@ -175,11 +159,6 @@ export function HomePage() {
                 <MapIcon data-icon="inline-start" />
                 See it in 3D
               </Link>
-              {review && (
-                <Link to={`/reviews/${review.id}`} className={cn(buttonVariants({ size: "lg", variant: "ghost" }))}>
-                  Open the review
-                </Link>
-              )}
             </div>
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
               {["Evidence on every finding", "Officer stays in charge", "Hash-chained decision log"].map((item) => (
@@ -250,7 +229,7 @@ export function HomePage() {
       </section>
 
       {/* What it checks */}
-      <section className="border-y bg-sheet">
+      <section id="checks" className="scroll-mt-16 border-y bg-sheet">
         <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-12 px-4 py-20 sm:px-6 lg:py-28">
           <div className="flex max-w-2xl flex-col gap-4">
             <p className="eyebrow">What it checks</p>
@@ -271,7 +250,7 @@ export function HomePage() {
       </section>
 
       {/* How it works */}
-      <section className="mx-auto flex w-full max-w-[1280px] flex-col gap-12 px-4 py-20 sm:px-6 lg:py-28">
+      <section id="how" className="scroll-mt-16 mx-auto flex w-full max-w-[1280px] flex-col gap-12 px-4 py-20 sm:px-6 lg:py-28">
         <div className="flex max-w-2xl flex-col gap-4">
           <p className="eyebrow">How it works</p>
           <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">From upload to an issued letter.</h2>
@@ -287,30 +266,8 @@ export function HomePage() {
         </ol>
       </section>
 
-      {/* Everything in the product */}
-      <section className="border-y bg-sheet">
-        <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-12 px-4 py-20 sm:px-6 lg:py-28">
-          <div className="flex max-w-2xl flex-col gap-4">
-            <p className="eyebrow">Inside Dharatal</p>
-            <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Everything an officer needs, on one site.</h2>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {PAGES.map((page) => (
-              <Link key={page.to} to={page.to} className="surface group flex flex-col gap-3 p-5 transition-shadow hover:shadow-md">
-                <span className="flex items-center justify-between">
-                  <page.icon className="size-5 text-primary" />
-                  <ArrowRightIcon className="size-4 -translate-x-1 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
-                </span>
-                <h3 className="font-semibold tracking-tight">{page.title}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">{page.text}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Trust */}
-      <section className="mx-auto grid w-full max-w-[1280px] gap-10 px-4 py-20 sm:px-6 lg:grid-cols-3 lg:py-28">
+      <section id="trust" className="scroll-mt-16 mx-auto grid w-full max-w-[1280px] gap-10 px-4 py-20 sm:px-6 lg:grid-cols-3 lg:py-28">
         {[
           { icon: FileSearchIcon, title: "Evidence, not opinions", text: "Every finding carries the document, page, table or cell it came from, and the clause it is tested against." },
           { icon: LandmarkIcon, title: "The officer decides", text: "Nothing is sent until an officer accepts it. Rejected and referred findings keep their remarks." },

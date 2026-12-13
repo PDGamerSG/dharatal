@@ -75,13 +75,21 @@ test("on a phone every menu link and tab can be reached", async ({ browser }) =>
   await phone.goto(`/reviews/${r1}`)
   await phone.getByRole("tab", { name: "Observations" }).waitFor()
   expect(await phone.evaluate<number>("document.documentElement.scrollWidth - window.innerWidth")).toBeLessThanOrEqual(0)
-  for (const target of [phone.getByRole("link", { name: "Rule pack" }), phone.getByRole("link", { name: "Services" }), phone.getByRole("tab", { name: "Changes" })]) {
+  async function fits(target: ReturnType<Page["getByRole"]>) {
     await target.scrollIntoViewIfNeeded()
     const box = await target.boundingBox()
     expect(box).not.toBeNull()
     expect(box!.x + box!.width).toBeLessThanOrEqual(376) // a sub-pixel of font metrics is allowed
     expect(box!.height).toBeLessThan(40) // one line, not wrapped
   }
+  await fits(phone.getByRole("tab", { name: "Changes" }))
+  // The menu slides in from the left on a phone.
+  await phone.getByRole("button", { name: "Toggle Sidebar" }).click()
+  const menu = phone.getByRole("dialog")
+  for (const name of ["Dashboard", "Needs decision", "Rule pack", "Services"]) await fits(menu.getByRole("link", { name }))
+  await menu.getByRole("link", { name: "Rule pack" }).click()
+  await expect(phone).toHaveURL(/\/rules$/)
+  await expect(phone.getByRole("dialog")).toHaveCount(0)
   await phone.close()
 })
 
@@ -227,14 +235,17 @@ test("the home page shows the demo review and leads to the dashboard and the 3D 
   await page.goto("/")
   await expect(page.getByRole("heading", { name: "Review a highway DPR in minutes, not months." })).toBeVisible()
   await expect(page.getByText(/R1: first submission/).first()).toBeVisible()
-  await expect(page.getByRole("heading", { name: "Everything an officer needs, on one site." })).toBeVisible()
+  // The website leads into the workbench and does not carry its menu.
+  await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0)
 
   await page.getByRole("main").getByRole("link", { name: "Open the live dashboard" }).click()
   await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(page.getByRole("heading", { name: /waiting for your decision/ })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Review next" })).toBeVisible()
   await expect(page.getByRole("heading", { name: "What this review found" })).toBeVisible()
   await expect(page.getByRole("heading", { name: "What kind of problems" })).toBeVisible()
 
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "3D map" }).click()
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "3D corridor map" }).click()
   await expect(page).toHaveURL(/\/map$/)
   await expect(page.getByRole("heading", { name: /three dimensions/ })).toBeVisible()
 })
@@ -327,10 +338,10 @@ test("pages redirect, name the tab and lead back from a missing address", async 
   await expect(page).toHaveURL(/\/rules$/)
   await expect(page).toHaveTitle("Rule pack · Dharatal")
 
-  // Inside a review the Projects menu entry stays lit, and the tab names the submission.
+  // Inside a review its Findings entry is lit in the sidebar, and the tab names the submission.
   await page.goto(`/reviews/${r1}`)
   await expect(page).toHaveTitle(/^R1 · Demo: .+ · Dharatal$/)
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Projects" })).toHaveClass(/(^| )text-foreground( |$)/)
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Findings" })).toHaveAttribute("data-active", /.*/)
 
   // A new page opens at the top, even from the foot of a long one.
   await page.goto("/board")

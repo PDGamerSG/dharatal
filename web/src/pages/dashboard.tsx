@@ -5,12 +5,13 @@ import { ArrowRightIcon, BoxIcon, ShieldCheckIcon } from "lucide-react"
 import { CategoryBars, ChainageChart } from "@/components/dashboard/charts"
 import { Kpi, Section, SeverityBar, Stat } from "@/components/dashboard/parts"
 import { Pipeline } from "@/components/dashboard/pipeline"
+import { WorkQueue } from "@/components/dashboard/work"
+import { useWorkspace } from "@/components/workspace"
 import { DecisionBadge } from "@/components/marks"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useLoad } from "@/hooks/use-load"
@@ -19,43 +20,30 @@ import { api, type Project, type ReviewResult, type ReviewRow } from "@/lib/api"
 import { CATEGORY_LABEL, DECISIONS, chainage, count, crore, km, rupees, titleCase, when } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
-interface Pick {
-  project: Project
-  review: ReviewRow
-}
 
 function done(project: Project): ReviewRow[] {
   return project.reviews.filter((r) => r.status === "done").sort((a, b) => a.revision - b.revision)
 }
 
-function choose(projects: Project[], wanted: string | null): Pick | null {
-  for (const project of projects) {
-    const review = done(project).find((r) => r.id === wanted)
-    if (review) return { project, review }
-  }
-  const newest = [...projects].filter((p) => done(p).length).sort((a, b) => b.created_at.localeCompare(a.created_at))[0]
-  if (!newest) return null
-  // The first submission, as it came in: the one with everything still to find (the home page shows it too).
-  return { project: newest, review: done(newest)[0] }
-}
 
 /** One review explained, block by block, for someone who has never seen Dharatal. */
 export function DashboardPage() {
   useTitle("Dashboard")
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const wanted = params.get("review")
-  const projects = useLoad(api.projects, "projects")
-  const pick = useMemo(() => (projects.data ? choose(projects.data, wanted) : null), [projects.data, wanted])
+  const workspace = useWorkspace()
+  const projects = { data: workspace.projects, error: null as string | null, loading: workspace.projects === null }
+  const setActive = workspace.setActive
+  const pick = useMemo(
+    () => (projects.data ? (workspace.choices.find((c) => c.review.id === wanted) ?? workspace.active) : null),
+    [projects.data, workspace.choices, workspace.active, wanted],
+  )
+  // A review named in the address becomes the one the sidebar works on.
+  useEffect(() => {
+    if (wanted && pick?.review.id === wanted) setActive(wanted)
+  }, [wanted, pick, setActive])
   const rid = pick?.review.id ?? ""
   const review = useLoad(() => (rid ? api.review(rid) : Promise.resolve(null)), `review:${rid}`)
-
-  const items = useMemo(
-    () =>
-      (projects.data ?? []).flatMap((p) =>
-        done(p).map((r) => ({ value: r.id, label: `${p.name.length > 48 ? `${p.name.slice(0, 46)}…` : p.name} · R${r.revision}` })),
-      ),
-    [projects.data],
-  )
 
   if (projects.error) {
     return (
@@ -90,28 +78,12 @@ export function DashboardPage() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-3xl min-w-0 flex-col gap-2">
             <span className="eyebrow">Dashboard · {pick.review.label}</span>
-            <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">{pick.project.name}</h1>
+            <h1 className="text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl">{pick.project.name}</h1>
             <p className="text-sm/relaxed text-muted-foreground">
               Everything Dharatal found in this submission, and what each figure means. Every finding points to the page it came
               from and waits for the officer's decision.
             </p>
           </div>
-          {items.length > 1 && (
-            <Select items={items} value={rid} onValueChange={(value) => setParams(value ? { review: String(value) } : {})}>
-              <SelectTrigger aria-label="Review" className="w-full lg:w-80">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {items.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          )}
         </div>
         <Particulars project={pick.project} review={pick.review} result={result} />
         <div className="flex flex-wrap gap-2">
@@ -175,8 +147,12 @@ function Body({ project, review, result }: { project: Project; review: ReviewRow
   const at = reviews.findIndex((r) => r.id === review.id)
   const pair = at > 0 ? [reviews[at], reviews[at - 1]] : reviews.length > 1 ? [reviews[1], reviews[0]] : null
 
+  const later = reviews[at + 1] ?? null
+
   return (
     <>
+      <WorkQueue project={project} review={review} result={result} later={later} />
+
       <Section
         eyebrow="01 · At a glance"
         title="What this review found"
