@@ -14,18 +14,18 @@ reviews both, and scores the result. See `engine/dharatal/synth` for the generat
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 164 |
-| Detected | 164 |
+| Seeded errors | 192 |
+| Detected | 192 |
 | Recall | 100.0% |
-| Detected with evidence in the document that holds the error | 164 |
+| Detected with evidence in the document that holds the error | 192 |
 | Observations raised on the clean packages (false alarms) | 0 |
 
 | Seed | Files | Records | Items examined | Seeded | Detected | Observations | Review time (s) |
 |---|---|---|---|---|---|---|---|
-| 7 | 8 | 396 | 1485 | 41 | 41 | 53 | 0.6 |
-| 11 | 8 | 387 | 1451 | 41 | 41 | 53 | 0.61 |
-| 23 | 8 | 374 | 1376 | 41 | 41 | 53 | 0.54 |
-| 42 | 8 | 381 | 1419 | 41 | 41 | 53 | 0.57 |
+| 7 | 8 | 464 | 1640 | 48 | 48 | 61 | 0.65 |
+| 11 | 8 | 456 | 1601 | 48 | 48 | 61 | 0.63 |
+| 23 | 8 | 444 | 1512 | 48 | 48 | 61 | 0.64 |
+| 42 | 8 | 452 | 1566 | 48 | 48 | 61 | 0.65 |
 
 An error usually raises more than one observation. A bridge whose length is wrong in Schedule B is reported
 by the span arithmetic check and again by the comparison with the Main Report and the estimate.
@@ -38,17 +38,17 @@ These further observations are true findings, counted above under Observations.
 | S34 | Forest crossing omitted from the environmental assessment | main_report | GT-05 | Yes | No forest clearance reference for mapped forest from 2+100 to 2+500 |
 | S35 | No wildlife clearance discussion for a sanctuary within 1 km | main_report | GT-06 | Yes | No wildlife clearance reference within 1 km of Synthetic wildlife sanctuary at 40+200 |
 | S36 | Bridge across an irrigation tank omitted from every volume | all | GT-07 | Yes | No bridge or culvert for the water body crossing from 36+480 to 36+520 |
-| S26 | Bridge at a river crossing left out of every document | all | GT-01 | Yes | No cross-drainage structure within 150 m of the river crossing at 51+307.60 (unnamed river) |
-| S27 | Culvert at a stream crossing left out of every document | all | GT-01 | Yes | No cross-drainage structure within 100 m of the stream crossing at 10+181.30 (unnamed stream) |
-| S28 | Junction with a classified road left out of every document | all | GT-03 | Yes | No junction or grade separator within 150 m of the crossing with SH65 at 14+372.70 |
+| S26 | Bridge at a river crossing left out of every document | all | GT-01 | Yes | No cross-drainage structure within 150 m of the river crossing at 51+308 (unnamed river) |
+| S27 | Culvert at a stream crossing left out of every document | all | GT-01 | Yes | No cross-drainage structure within 100 m of the stream crossing at 10+181 (unnamed stream) |
+| S28 | Junction with a classified road left out of every document | all | GT-03 | Yes | No junction or grade separator within 150 m of the crossing with SH65 at 14+373 |
 | S22 | 75 m bridge listed as a minor bridge in every document | all | STR-04 | Yes | The minor bridge at 1+550 has a total length of 75 m. A bridge longer than 60 m is a major bridge. |
 | S01 | Length of a cross-section stretch does not equal end minus start | schedule_b | AR-01 | Yes | Stated length 2,560 m does not match 14+210 to 16+620 (2,410 m) |
 | S02 | 120 m gap between two cross-section stretches | schedule_b | AR-02 | Yes | 120 m gap between 35+900 and 36+020 |
-| S03 | Sub-total of BOQ section D does not equal the sum of its items | cost_estimate | AR-03 | Yes | Printed total amount 5,209,040,285 differs from the sum of rows 5,007,736,285 |
-| S04 | BOQ amount is not quantity x rate (item C.2) | cost_estimate | AR-04 | Yes | Amount 766,144,764 is not quantity x rate (696,495,240): Wet Mix Macadam (WMM), 250 mm thick |
+| S03 | Sub-total of BOQ section D does not equal the sum of its items | cost_estimate | AR-03 | Yes | Printed total amount 5,20,90,40,285 differs from the sum of rows 5,00,77,36,285 |
+| S04 | BOQ amount is not quantity x rate (item C.2) | cost_estimate | AR-04 | Yes | Amount 76,61,44,764 is not quantity × rate (69,64,95,240): Wet Mix Macadam (WMM), 250 mm thick |
 | S05 | BOQ item repeated with the same rate (item I.3 as I.5) | cost_estimate | AR-05 | Yes | BOQ item appears twice with the same rate: Retro-reflective traffic signs |
 | S06 | Bridge length does not equal spans x span length | schedule_b | AR-06 | Yes | Length 60 m at 11+560 does not match span arrangement 2 x 25.0 (50 m) |
-| S07 | #REF! error cell in the abstract of cost | cost_estimate | AR-07 | Yes | 1 formula error cell(s) in sheet 'Abstract' of Cost Estimate and BOQ.xlsx |
+| S07 | #REF! error cell in the abstract of cost | cost_estimate | AR-07 | Yes | 1 formula error cell in sheet 'Abstract' of Cost Estimate and BOQ.xlsx |
 | S08 | Culvert chainage mistyped, out of sequence | main_report | AR-08, XD-02 | Yes | Pipe culvert at 11+700 is in Main Report but not in Schedule B |
 | S09 | Project length differs between Schedule A and the other volumes | schedule_a | XD-01 | Yes | Project length is stated as 57.008 and 57.408 km |
 | S10 | BC thickness is 50 mm in Schedule D and 40 mm elsewhere | schedule_d | XD-01 | Yes | Bituminous Concrete (BC) thickness is stated as 40 and 50 mm |
@@ -56,9 +56,9 @@ These further observations are true findings, counted above under Observations.
 | S12 | Culvert in the estimate that is in no schedule | cost_estimate | XD-02 | Yes | Box culvert at 19+350 is in Cost Estimate / BOQ but not in Schedule B |
 | S13 | Span arrangement of a major bridge differs in the estimate | cost_estimate | XD-03 | Yes | Major bridge at 32+168: Schedule B and Cost Estimate / BOQ disagree on span arrangement, total length |
 | S14 | Underpass is an LVUP in Schedule B and an SVUP in the Main Report | main_report | XD-03 | Yes | Light vehicular underpass (LVUP) at 3+123: Schedule B and Main Report disagree on structure type |
-| S15 | Summary count of pipe culverts is one more than the list | schedule_b | XD-04 | Yes | Pipe culvert: Schedule B states 32, Schedule B lists 31 |
+| S15 | Summary count of pipe culverts is one more than the list | schedule_b | XD-04 | Yes | Pipe culvert: Schedule B states 32 but lists 31 |
 | S16 | Executive summary states two more box culverts than Schedule B lists | main_report | XD-04 | Yes | Box culvert: Main Report states 5, Schedule B lists 3 |
-| S17 | Cross-section lengths differ between the Main Report and Schedule B | main_report | XD-05 | Yes | Length of cross-section TCS-1 is 23,280 m in DPR Main Report.pdf and 23,080 m in Schedule B (Development of the Project Highway).pdf |
+| S17 | Cross-section lengths differ between the Main Report and Schedule B | main_report | XD-05 | Yes | Length of cross-section TCS-1 is 23,280 m in Main Report and 23,080 m in Schedule B |
 | S18 | Curve radius of 180 m, below the absolute minimum | curve_report | GEO-01 | Yes | Radius 180 m at 9+250 is below the absolute minimum of 250 m for plain and rolling terrain, and no schedule lists this place as a deviation. |
 | S19 | Superelevation of 8% | curve_report | GEO-05 | Yes | Superelevation 8% at 20+900 is above the maximum of 7%. |
 | S20 | Gradient of 4.2% | curve_report | GEO-07 | Yes | Gradient 4.20% from 16+200 to 17+400 is steeper than the limiting gradient of 3.3%. |
@@ -66,13 +66,20 @@ These further observations are true findings, counted above under Observations.
 | S29 | Pavement design life of 15 years | main_report | PAR-03 | Yes | A pavement design life of 15 years is stated. National Highways are designed for 20 years. |
 | S40 | Design traffic of 30 msa is below the 54 msa its own inputs give | main_report | TR-01 | Yes | Design traffic of 30 msa is below the 54 msa that the DPR's own traffic inputs give |
 | S41 | Lane distribution factor of 0.5 used for a divided four-lane road | main_report | TR-02 | Yes | Lane distribution factor 0.5 is used; IRC:37 sets 0.75 for a divided 4-lane road (2 lanes each way) |
+| S48 | Crest vertical curve of 60 m, too short for the stopping sight distance | curve_report | GEO-11 | Yes | Crest curve of 60 m at 17+400 is shorter than the 280 m needed to see 180 m ahead at 100 km/h |
+| S42 | Base-case EIRR of 15.2% stated; the cost and benefit stream gives 11.4% | main_report | EC-01 | Yes | Base-case EIRR of 15.2% is stated; the DPR's own cost and benefit stream gives 11.4% |
+| S43 | Major bridge soffit 0.6 m above HFL; 1800 cumecs needs 1.2 m | main_report | HY-01 | Yes | Soffit of the major bridge at 32+168 is 600 mm above the HFL; IRC:5 requires 1,200 mm for a design discharge of 1,800 cumecs |
+| S44 | New pipe culvert of 900 mm diameter | schedule_b | STR-07 | Yes | The new pipe culvert at 11+000 has pipes of 900 mm diameter. New pipe culverts need a diameter of at least 1,200 mm. |
+| S45 | PCU total of one traffic count station overstated by 8% | main_report | TR-03 | Yes | Traffic count at TVC-1 (Ch. 8+400) totals 15,874 PCU per day; its vehicle counts give 14,698 PCU (8% more) |
+| S46 | Design-year traffic above the six-lane warrant of the proposed four lanes | main_report | TR-04 | Yes | Design-year traffic of 65,024 PCU per day is above the 60,000 PCU per day at which a four-lane road is to be widened to six lanes |
+| S49 | State Highway crossing provided as an at-grade junction | all | GT-08 | Yes | Crossing with SH205 at 47+037 is an at-grade junction; a VUP or VOP is required |
 | S23 | No Road Safety Audit in the submission | all | CP-01 | Yes | Road Safety Audit is not in the submission |
-| S24 | Span arrangement left blank for two culverts | schedule_b | CP-03 | Yes | 2 row(s) with blank or undecided cells in 'Table 5.3: Culverts to be constructed' of Schedule B (Development of the Project Highway).pdf |
-| S25 | Broken cross-reference text left in the report | main_report | CP-04 | Yes | 1 placeholder or broken-reference text(s) in DPR Main Report.pdf |
-| S30 | Another highway's number left in the text | schedule_c | XD-07 | Yes | NH-48 is named 1 time(s) in a DPR for NH-753B |
+| S24 | Span arrangement left blank for two culverts | schedule_b | CP-03 | Yes | 2 rows with blank or undecided cells in 'Table 5.3: Culverts to be constructed' of Schedule B (Development of the Project Highway).pdf |
+| S25 | Broken cross-reference text left in the report | main_report | CP-04 | Yes | 1 placeholder or broken reference left in DPR Main Report.pdf |
+| S30 | Another highway's number left in the text | schedule_c | XD-07 | Yes | NH-48 is named once in a DPR for NH-753B |
 | S31 | BOQ describes GSB as 150 mm against 200 mm in the pavement design | cost_estimate | QT-01 | Yes | BOQ describes Granular Sub-Base (GSB) as 150 mm; the pavement design gives 200 mm. |
-| S32 | DBM quantity 15% short of the area the BC covers | cost_estimate | QT-02 | Yes | BC and DBM quantities imply different pavement areas: 1,026,150 sqm and 872,221 sqm. |
-| S33 | Prime coat area 40% short of the base it seals | cost_estimate | QT-03 | Yes | Prime coat of 615,686 sqm against 1,026,144 sqm of WMM it seals. |
+| S32 | DBM quantity 15% short of the area the BC covers | cost_estimate | QT-02 | Yes | BC and DBM quantities imply different pavement areas: 10,26,150 sqm and 8,72,221 sqm. |
+| S33 | Prime coat area 40% short of the base it seals | cost_estimate | QT-03 | Yes | Prime coat of 6,15,686 sqm against 10,26,144 sqm of WMM it seals. |
 | S37 | Proposed ROW of 40 m cannot fit the 45 m formation | schedule_a | LA-01 | Yes | Proposed ROW of 40 m cannot fit the 45 m formation at 14+210 |
 | S38 | A stretch is missing from the ROW schedule | schedule_a | LA-02 | Yes | 3,880 m gap in ROW coverage from 39+790 to 43+670 |
 | S39 | Acquisition area overstated by 50% on one stretch | schedule_a | LA-03 | Yes | Land area from 9+600 to 14+210 is 23.5110 ha against 15.6740 ha calculated |
