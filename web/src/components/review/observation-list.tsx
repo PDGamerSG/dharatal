@@ -153,7 +153,7 @@ export function ObservationList({ all, shown, checked, onChecked }: Props) {
       <ScrollArea className="h-[min(70vh,720px)] rounded-lg border bg-sheet">
         <ul className="divide-y">
           {shown.map((o) => (
-            <li key={o.id} className={cn("flex items-start gap-2.5 px-2.5 py-2", selected === o.id && "bg-accent")}>
+            <li key={o.id} data-observation={o.id} className={cn("flex items-start gap-2.5 px-2.5 py-2", selected === o.id && "bg-accent")}>
               <Checkbox
                 className="mt-1"
                 aria-label={`Select observation: ${o.title}`}

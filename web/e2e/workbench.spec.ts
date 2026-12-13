@@ -49,6 +49,26 @@ test("an observation shows its cited page and takes the officer's decision", asy
   await expect(page.getByText(/Hash chain intact: 1 entry/)).toBeVisible()
 })
 
+test("keys move through the list and the export menu offers KML", async ({ page }) => {
+  await page.goto(`/reviews/${r1}`)
+  await expect(page.locator("[data-observation]").first()).toBeVisible()
+  await page.keyboard.press("j")
+  const firstTitle = (await page.locator("[data-observation] button").first().innerText()).split("\n")[0]
+  await expect(page.getByRole("heading", { name: firstTitle }).first()).toBeVisible()
+  await page.keyboard.press("j")
+  const second = page.locator("[data-observation]").nth(1).locator("button")
+  await expect(second).toHaveAttribute("aria-current", "true")
+  await page.keyboard.press("k")
+  await expect(page.locator("[data-observation]").first().locator("button")).toHaveAttribute("aria-current", "true")
+  await page.keyboard.press("?")
+  await expect(page.getByTestId("keyboard-help")).toBeVisible()
+  await page.keyboard.press("Escape")
+
+  const kml = await page.request.get(`/api/reviews/${r1}/export/findings.kml`)
+  expect(kml.ok()).toBeTruthy()
+  expect(await kml.text()).toContain("<LineString>")
+})
+
 test("on a phone every menu link and tab can be reached", async ({ browser }) => {
   const phone = await browser.newPage({ viewport: { width: 375, height: 812 } })
   await phone.goto(`/reviews/${r1}`)
