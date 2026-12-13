@@ -10,6 +10,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
+from ..checks.economics import irr
 from ..geo.alignment import Alignment
 from ..geo.ground import GroundLayer, GroundPolygon, find_crossings
 from .fixture import load_fixture
@@ -65,6 +66,47 @@ def span_text(s: dict[str, Any]) -> str:
     if s.get("height"):
         return f"{s['n']} x {s['span']:.1f} x {s['height']:.1f}"
     return f"{s['n']} x {s['span']:.1f}"
+
+
+def hydrology(s: dict[str, Any]) -> tuple[int, float, float]:
+    """Design discharge (cumecs), HFL and soffit level (m) of a bridge, from its length and chainage.
+
+    The soffit clears the HFL by at least 1.6 m, above the largest minimum of IRC:5-2015 clause 106.8.2.
+    """
+    q = round(s["length"] * (12 if s["type"] == "major_bridge" else 6))
+    hfl = round(95.0 + (s["ch"] % 9000) / 1500.0, 3)
+    return q, hfl, round(hfl + 1.6 + (s["ch"] % 5) / 10.0, 3)
+
+
+ECON_START = 2026       # first year of construction
+ECON_BUILD = (0.3, 0.4, 0.3)
+ECON_YEARS = 20         # years of operation analysed
+ECON_GROWTH = 0.065     # yearly growth of road user benefits
+ECON_EIRR = 15.2        # base-case EIRR the stream is built to give
+
+
+def economic_stream(capital_cr: float, target: float = ECON_EIRR) -> dict[str, Any]:
+    """Yearly economic costs and road user benefits (Rs crore) whose EIRR is ``target`` percent."""
+    years, costs, shape = [], [], []
+    for i, share in enumerate(ECON_BUILD):
+        years.append(f"{ECON_START + i}-{(ECON_START + i + 1) % 100:02d}")
+        costs.append(capital_cr * share)
+        shape.append(0.0)
+    for t in range(1, ECON_YEARS + 1):
+        y = ECON_START + len(ECON_BUILD) + t - 1
+        years.append(f"{y}-{(y + 1) % 100:02d}")
+        costs.append(capital_cr * (0.01 + (0.06 if t % 6 == 0 else 0.0)))
+        shape.append((1 + ECON_GROWTH) ** (t - 1))
+
+    def rate(b0: float) -> float:
+        return irr([b0 * g - c for g, c in zip(shape, costs)]) or 0.0
+
+    lo, hi = 0.0, capital_cr
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if rate(mid) < target else (lo, mid)
+    b0 = (lo + hi) / 2
+    return {"years": years, "cost": [round(c, 2) for c in costs], "benefit": [round(b0 * g, 2) for g in shape]}
 
 
 def build_design(seed: int = 7) -> dict[str, Any]:
@@ -225,7 +267,19 @@ def build_design(seed: int = 7) -> dict[str, Any]:
         "layer": layer.to_dict(),
     }
     design["boq"] = build_boq(design)
+    # Economic cost: the civil cost less taxes and duties, taken as 85% of it.
+    capital = round(boq_total(design["boq"]) / 1e7 * 0.85, 2)
+    stream = economic_stream(capital)
+    design["economics"] = {**stream, "capital_cr": capital, "stated": stated_eirr(stream)}
     return design
+
+
+def stated_eirr(stream: dict[str, Any]) -> dict[str, float]:
+    """EIRR of the base case and the three sensitivity cases of the NHAI terms of reference, to one decimal."""
+    out = {}
+    for case, cf, bf in (("base", 1.0, 1.0), ("cost", 1.15, 1.0), ("benefit", 1.0, 0.85), ("both", 1.15, 0.85)):
+        out[case] = round(irr([bf * b - cf * c for c, b in zip(stream["cost"], stream["benefit"])]), 1)
+    return out
 
 
 def build_boq(d: dict[str, Any]) -> list[dict[str, Any]]:

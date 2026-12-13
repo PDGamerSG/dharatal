@@ -18,6 +18,26 @@ roles:
     any: ['latitude', '^lat\b']
   - role: lon
     any: ['longitude', '^long?\b']
+  # Hydrology of a bridge: design discharge, highest flood level, deck soffit.
+  - role: discharge
+    any: ['discharge', 'cumecs?\b', '^q\s*\(\s*(m3|m³)']
+  - role: hfl
+    any: ['\bh\.?\s?f\.?\s?l\b', 'high(est)?\s+flood\s+level']
+  - role: soffit_level
+    any: ['soffit', '(bottom|underside)\s+of\s+(the\s+)?(deck|girder|superstructure)', 'deck\s+bottom']
+  # Economic analysis: yearly cost and benefit stream, and the EIRR of each case.
+  - role: eirr
+    any: ['\beirr\b', 'economic\s+internal\s+rate', '^irr\b']
+  - role: sensitivity_case
+    any: ['sensitivity', 'scenario']
+  - role: net_benefit
+    any: ['net\s+(economic\s+)?benefits?', 'net\s+cash\s+flow']
+  - role: econ_benefit
+    any: ['\bbenefits?\b']
+  - role: econ_cost
+    any: ['economic\s+costs?', 'total\s+economic\s+cost']
+  - role: year
+    any: ['^years?\b', 'financial\s+year', 'year\s+of\s+(analysis|operation)']
   - role: vertical_clearance
     any: ['vert(ical)?\.?\s+clear']
   - role: lateral_clearance

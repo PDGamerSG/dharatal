@@ -13,7 +13,7 @@ import json
 import os
 from typing import Any, Callable
 
-from .design import FOREST_START, RESERVE_START, TANK_BRIDGE, build_boq, build_design
+from .design import FOREST_START, RESERVE_START, TANK_BRIDGE, build_boq, build_design, economic_stream, hydrology
 from .writer import FILES, write_package
 
 ALL_VIEWS = list(FILES)
@@ -270,6 +270,36 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     crest = max((c for c in cr["vcurves"] if c["g1"] > c["g2"]), key=lambda c: c["g1"] - c["g2"])
     crest["length"] = 60
     add("S48", ["GEO-11"], "curve_report", "Crest vertical curve of 60 m, too short for the stopping sight distance", crest["ch"])
+    settle()
+
+    # ---- economic viability (IRC:SP:30) ----
+    checkpoint()
+    m = views["main_report"]
+    weak = economic_stream(m["economics"]["capital_cr"], target=11.4)
+    m["economics"] = {**m["economics"], "cost": weak["cost"], "benefit": weak["benefit"]}
+    add("S42", ["EC-01"], "main_report", "Base-case EIRR of 15.2% stated; the cost and benefit stream gives 11.4%", hint="EIRR")
+    settle()
+
+    # ---- clearance above HFL (IRC:5) ----
+    checkpoint()
+    m = views["main_report"]
+    bridge = _find(m, "major_bridge", 0)
+    q, hfl, _ = hydrology(bridge)
+    m["soffit_override"] = {bridge["ch"]: round(hfl + 0.6, 3)}
+    add("S43", ["HY-01"], "main_report", f"Major bridge soffit 0.6 m above HFL; {q} cumecs needs 1.2 m", bridge["ch"])
+    settle()
+
+    # ---- pipe culvert diameter (IRC:SP:84) ----
+    checkpoint()
+    pipe_ch = [x for x in views["schedule_b"]["structures"] if x["type"] == "pipe_culvert"][6]["ch"]
+
+    def narrow(v: dict) -> None:
+        s = [x for x in v["structures"] if x["type"] == "pipe_culvert"][6]
+        s["span"] = 0.9
+        s["length"] = round(s["n"] * s["span"], 2)
+
+    _everywhere(views, narrow)
+    add("S44", ["STR-07"], "schedule_b", "New pipe culvert of 900 mm diameter", pipe_ch)
     settle()
 
     # ---- completeness ----

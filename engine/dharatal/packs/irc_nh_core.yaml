@@ -245,6 +245,21 @@ rules:
       text: "Culvert: a cross-drainage structure with a total length of 6 m or less between the inner faces of the dirt walls."
     status: to_verify
     action: "Reclassify the structure as a minor bridge. Correct the counts and the cost."
+  - id: STR-07
+    title: New pipe culvert smaller than 1200 mm in diameter
+    target: structure
+    where: "type == 'pipe_culvert'"
+    need: [pipe_dia_m]
+    labels: {pipe_dia_m: Pipe diameter}
+    test: "pipe_dia_mm >= 1200"
+    severity: major
+    message: "The new pipe culvert at {chainage} has pipes of {pipe_dia_mm} mm diameter. New pipe culverts need a diameter of at least 1,200 mm."
+    clause:
+      code: "IRC:SP:84-2019"
+      ref: "Clause 7.7 (ii) (culverts and bridges using pipes)"
+      text: "Minimum diameter of pipes for new pipe culverts shall be 1200 mm. Existing culverts of 900 mm and above in sound condition may be extended with pipes of the same diameter."
+    status: cross_checked
+    action: "Use NP-4 pipes of at least 1200 mm diameter, or a box culvert, and revise the culvert schedule, the GAD and the BOQ."
 
   # ---- Project parameters ---------------------------------------------------
   - id: PAR-01

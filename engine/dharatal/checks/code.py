@@ -70,6 +70,8 @@ def _env(rec: Record) -> dict[str, Any]:
     length = rec.get("total_length_m") or rec.get("span_total_m")
     if length is not None:
         env["length"] = length
+    if rec.get("pipe_dia_m") is not None:
+        env["pipe_dia_mm"] = int(round(rec.get("pipe_dia_m") * 1000))
     return env
 
 
@@ -195,7 +197,9 @@ def code_compliance(ctx: ReviewContext) -> None:
                     shown[k] = fmt(v, 2)
             message = rule["message"].format_map(_Missing(shown))
             attrs = rule.get("need") or ["value"]
-            evidence = [ev(a.replace("_", " ").capitalize(), rec, a if a != "length" else "span_text") for a in attrs]
+            labels = rule.get("labels") or {}
+            evidence = [ev(labels.get(a) or a.replace("_", " ").capitalize(), rec, a if a != "length" else "span_text")
+                        for a in attrs]
             if rule["target"] != "param" and not rec.sources.get(attrs[0] if attrs[0] != "length" else "span_text"):
                 evidence = [ev("Row as printed", rec)]
             if rec.get("chainage") is not None:

@@ -144,6 +144,15 @@ parameters:
     severity: critical
     patterns:
       - 'total\s+(?:project|capital)\s+cost[^.;\n]{0,60}?(?:Rs\.?|INR|₹)\s*([\d,]+(?:\.\d{1,2})?)\s*(?:crores?|cr\b)'
+  - name: eirr_base_pct
+    label: EIRR in the base case
+    compare: false   # a report states the EIRR of several cases; EC-01 compares it with the cost and benefit stream
+    unit: '%'
+    tolerance: 0
+    severity: major
+    patterns:
+      - '\bEIRR\b[^.;\n]{0,40}?\bbase\s+case\b[^.;\n\d]{0,20}?\b(\d{1,2}(?:\.\d{1,2})?)\s*%'
+      - '\bbase[\s-]+case\s+(?:EIRR|economic\s+internal\s+rate\s+of\s+return)\b[^.;\n\d]{0,25}?\b(\d{1,2}(?:\.\d{1,2})?)\s*%'
 
 # Counts stated in prose, e.g. "12 minor bridges". The second group of the
 # pattern is matched against structure names in synonyms.yaml.

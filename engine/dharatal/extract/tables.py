@@ -44,6 +44,7 @@ NUMERIC_ROLES = {
     "width", "carriageway_width", "vertical_clearance", "lateral_clearance", "radius", "min_radius",
     "design_speed", "superelevation", "gradient", "grade_in", "grade_out", "k_value", "curve_length",
     "thickness", "quantity", "rate", "amount", "count", "lat", "lon",
+    "discharge", "hfl", "soffit_level", "eirr", "econ_cost", "econ_benefit", "net_benefit",
 }
 CH_ROLES = ("chainage", "ch_from", "ch_to")
 SIDED_ROLES = {"structure_type", "span", "width", "carriageway_width", "structure_length", "structure_part"}
@@ -169,6 +170,13 @@ def table_kind(table: Table, roles: list[str | None]) -> str | None:
     if {"quantity", "rate", "amount"} <= have:
         return "boq"
     located = bool({"chainage", "ch_from"} & have)
+    if "eirr" in have and not located:
+        return "eirr"
+    if "year" in have and {"econ_benefit", "net_benefit"} & have and not located:
+        return "economic"
+    if located and "hfl" in have and {"discharge", "soffit_level"} & have and "span" not in have:
+        # A structure list with spans keeps its kind; its HFL columns ride along.
+        return "hydrology"
     if located and ("k_value" in have or {"grade_in", "grade_out"} <= have):
         return "vcurve"
     if "radius" in have and located:
@@ -495,6 +503,23 @@ def records_from_table(doc: Document, table: Table) -> tuple[str | None, list[Re
                     continue
             elif kind == "layer":
                 if "thickness" not in rec.attrs:
+                    continue
+            elif kind == "hydrology":
+                if "chainage" not in rec.attrs or rec.is_total or "hfl" not in rec.attrs:
+                    continue
+                if "type" not in rec.attrs:
+                    guess = lex.structure_type(str(rec.attrs.get("description", "")))
+                    if guess:
+                        rec.attrs["type"] = guess
+                rec.scope = _scope(doc.kind, table.caption, table.section, frame=row_frame)
+            elif kind == "economic":
+                if rec.is_total or not ({"econ_benefit", "net_benefit"} & set(rec.attrs)):
+                    continue
+                year = str(rec.attrs.get("year", ""))
+                if not re.search(r"\d", year) or re.search(r"\b(npv|e?irr|b\s*/\s*c|ratio|discount)", year, re.I):
+                    continue  # a summary row under the stream: NPV, EIRR, B/C ratio
+            elif kind == "eirr":
+                if "eirr" not in rec.attrs:
                     continue
 
             if len(rec.attrs) == 0:
