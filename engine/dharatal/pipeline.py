@@ -259,12 +259,12 @@ def run_review(
                     {"kind": f.kind, "subtype": f.subtype, "name": f.name or f.ref,
                      "coords": [[round(x, 5), round(y, 5)] for x, y in f.coords[:: max(1, len(f.coords) // 60)]]}
                     for f in layer.features
-                    if f.kind != "place"
+                    if f.kind not in ("place", "amenity")
                 ],
                 "places": [
                     {"name": f.name, "subtype": f.subtype, "lon": f.coords[0][0], "lat": f.coords[0][1]}
                     for f in layer.features
-                    if f.kind == "place" and f.name
+                    if f.kind in ("place", "amenity") and f.name
                 ],
             }
             if layer is not None

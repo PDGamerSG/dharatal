@@ -309,4 +309,55 @@ def grade_separation(ctx: ReviewContext) -> None:
         )
 
 
-ALL = [ground_checks, grade_separation]
+SCHOOL_REACH_M = 200.0   # IRC:SP:84-2019 clause 2.13.4(iv)
+FRONTING_M = 150.0       # a school or hospital this close to the centre line fronts the highway
+
+
+def pedestrian_crossings(ctx: ReviewContext) -> None:
+    """IRC:SP:84-2019 clause 2.13.4(iv): an SVUP or foot over bridge within 200 m of a school or hospital."""
+    run = ctx.start("GT-09", "Schools and hospitals beside the highway have a pedestrian crossing", "ground")
+    if ctx.alignment is None or ctx.ground is None:
+        run.skipped_reason = "No digital alignment and ground layer."
+        return
+    lex = lexicon()
+    structures, _ = _all_structures(ctx)
+    crossings_ok = [s for s in structures if lex.family(s.get("type")) in ("underpass", "overpass")]
+    for f in ctx.ground.features:
+        if f.kind != "amenity" or not f.coords:
+            continue
+        hit = ctx.alignment.locate(*f.coords[0], reach=2)
+        if hit is None or hit[1] > FRONTING_M:
+            continue
+        run.examined += 1
+        at, offset = hit
+        near, dist = _nearest(crossings_ok, at)
+        if near is not None and dist <= SCHOOL_REACH_M:
+            continue
+        what = f.subtype
+        name = f.name or f"unnamed {what}"
+        ctx.flag(
+            run,
+            key=["pedestrian", f.id, round(at, -1)],
+            severity="major",
+            title=f"No SVUP or foot over bridge within 200 m of {name} ({what}) at {km(round(at))}",
+            detail=(f"Open map data shows {name}, a {what}, {fmt(round(offset))} m from the centre line at {km(round(at))}. "
+                    + (f"The nearest underpass or overpass in the DPR is {fmt(round(dist))} m away, at {km(D(near))}. " if near is not None
+                       else "The DPR lists no underpass or overpass. ")
+                    + "Pupils and patients cross here on foot."),
+            evidence=[Evidence(label=f"{what.capitalize()} on the map", value=f"{name} at {km(round(at))} ({f.coords[0][1]:.5f}, {f.coords[0][0]:.5f})",
+                               kind="ground", lat=f.coords[0][1], lon=f.coords[0][0], url=f.url)]
+                     + ([ev(f"Nearest crossing structure ({fmt(round(dist))} m away)", near)] if near is not None else []),
+            requirement=Requirement(
+                ref="IRC:SP:84-2019, clause 2.13.4 (iv) (SVUP and foot over bridge)",
+                text="SVUP/Foot over Bridge shall also be provided within a distance of 200 m from a school or hospital or "
+                     "factory/industrial area.",
+                basis="code", status="cross_checked",
+            ),
+            action="Verify the school or hospital on site. Provide an SVUP or foot over bridge within 200 m of it in Schedule B.",
+            subject=f"{what.capitalize()} at {km(round(at))}",
+            chainage=at,
+            confidence=0.7,
+        )
+
+
+ALL = [ground_checks, grade_separation, pedestrian_crossings]
