@@ -198,7 +198,8 @@ def build_design(seed: int = 7) -> dict[str, Any]:
     used = [j["ch"] for j in junctions] + [s["ch"] for s in structures]
     for ch in range(2400, length - 1500, 6100):
         ch = ch + rng.randrange(0, 900, 10)
-        if all(abs(ch - u) > 300 for u in used):
+        # IRC:SP:84-2019 clause 2.12.1 (iv): a village road joins at least 3 km from the nearest intersection.
+        if all(abs(ch - u) > 300 for u in used) and all(abs(ch - j["ch"]) >= 3000 for j in junctions):
             junctions.append({"ch": ch, "type": "Minor junction (at grade)", "road": "Village road"})
     junctions.sort(key=lambda j: j["ch"])
 

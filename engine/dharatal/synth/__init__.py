@@ -357,6 +357,16 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     add("S52", ["GEO-12"], "curve_report", "A 100 m stretch at its own grade between two grade changes", short["from"])
     settle()
 
+    # ---- village road too near an intersection (IRC:SP:84 clause 2.12.1) ----
+    checkpoint()
+    js = views["schedule_b"]["junctions"]
+    # 1.5 km after a junction whose next neighbour is far away, so the new one is near only that one.
+    near = next(a["ch"] + 1500 for a, b in zip(js, js[1:]) if b["ch"] - a["ch"] >= 4500)
+    _everywhere(views, lambda v: v.__setitem__("junctions", sorted(
+        v["junctions"] + [{"ch": near, "type": "Minor junction (at grade)", "road": "Village road"}], key=lambda j: j["ch"])))
+    add("S53", ["JN-01"], "all", "Village road junction 1.5 km from a major junction", near)
+    settle()
+
     # ---- completeness ----
     checkpoint()
     b, m, c, cr = views["schedule_b"], views["main_report"], views["cost_estimate"], views["curve_report"]
