@@ -53,6 +53,7 @@ export interface Observation {
   decided_at?: string
   reply?: ConsultantReply
   cost?: OmissionCost | null
+  impact?: { amount: number; how: string } | null
 }
 
 export interface OmissionCost {

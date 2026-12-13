@@ -88,6 +88,7 @@ class ReviewContext:
         subject: str = "",
         chainage: float | None = None,
         confidence: float = 1.0,
+        impact: dict[str, Any] | None = None,
     ) -> Observation:
         obs = Observation(
             id=fingerprint(run.check_id, *key),
@@ -102,6 +103,7 @@ class ReviewContext:
             subject=subject,
             chainage=chainage,
             confidence=confidence,
+            impact=impact,
         )
         same = next((o for o in self.observations if o.id == obs.id), None)
         if same is not None:

@@ -64,6 +64,14 @@ export function titleCase(value: string): string {
 }
 
 /** Rupees in crore, as estimates are read in India. */
+/** Rupees in the unit an estimate uses: crore, lakh, or plain rupees for small sums. */
+export function rupees(value: number): string {
+  const v = Math.abs(value)
+  if (v >= 1e7) return crore(v)
+  if (v >= 1e5) return `₹ ${(v / 1e5).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} lakh`
+  return `₹ ${Math.round(v).toLocaleString("en-IN")}`
+}
+
 export function crore(value: number): string {
   return `₹ ${(value / 1e7).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} crore`
 }

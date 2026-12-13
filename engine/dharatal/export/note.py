@@ -25,6 +25,15 @@ from .dates import review_day
 SEVERITY_WORD = {"critical": "critical", "major": "major", "minor": "minor", "advisory": "advisory"}
 
 
+def _rupees(value: float) -> str:
+    v = abs(value)
+    if v >= 1e7:
+        return f"Rs {v / 1e7:,.2f} crore"
+    if v >= 1e5:
+        return f"Rs {v / 1e5:,.2f} lakh"
+    return f"Rs {indian(round(v))}"
+
+
 def _plural(n: int, word: str) -> str:
     return f"{n} {word}" + ("" if n == 1 else "s")
 
@@ -56,6 +65,11 @@ def paragraphs(result: dict[str, Any], review: dict[str, Any], project: dict[str
          f"{decided['rejected']} and referred {decided['referred']}; {decided['pending_review']} {'awaits' if decided['pending_review'] == 1 else 'await'} a decision. "
          f"Excluding rejected ones: " + ", ".join(f"{sev[s]} {SEVERITY_WORD[s]}" for s in SEVERITIES) + "."),
     ]
+    moved = [o for o in live if o.get("impact")]
+    net = sum(o["impact"]["amount"] for o in moved)
+    if moved and round(net):
+        out.append(("para", f"{_plural(len(moved), 'arithmetic error')} that stand{'s' if len(moved) == 1 else ''} "
+                            f"{'overstate' if net > 0 else 'understate'}{'s' if len(moved) == 1 else ''} the estimate by {_rupees(net)}."))
     all_serious = [o for o in live if o["severity"] == "critical"]
     serious = all_serious[:8]
     if serious:

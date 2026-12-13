@@ -15,7 +15,7 @@ import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { api, type Decision, type DocumentInfo, type Evidence, type Observation } from "@/lib/api"
-import { CATEGORY_HINT, CATEGORY_LABEL, chainage, crore, DECISION_LABEL, when } from "@/lib/format"
+import { CATEGORY_HINT, CATEGORY_LABEL, chainage, crore, DECISION_LABEL, rupees, when } from "@/lib/format"
 import { useWorkbench } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -265,6 +265,13 @@ function Detail({ reviewId, observation, documents, languageModel, languages, on
       {languages && <LanguagePanel reviewId={reviewId} observationId={o.id} />}
 
       {o.reply && <ReplyNote reply={o.reply} />}
+
+      {o.impact && Math.round(o.impact.amount) !== 0 && (
+        <p className="text-sm" data-testid="impact">
+          <span className="font-medium">Effect on the estimate:</span> {o.impact.amount > 0 ? "overstated" : "understated"} by{" "}
+          {rupees(o.impact.amount)} ({o.impact.how}).
+        </p>
+      )}
 
       {o.cost && (
         <section className="flex flex-col gap-1.5 rounded-lg border border-critical/30 bg-critical/5 p-3" aria-label="Cost of the omission">
