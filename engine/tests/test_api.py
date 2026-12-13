@@ -75,6 +75,22 @@ def test_demo_review_decisions_and_exports(client):
     assert len(root.findall(".//k:Point", ns)) >= 20
     assert any("without a structure" in (f.findtext("k:name", namespaces=ns) or "") for f in root.findall(".//k:Folder", ns))
 
+    # Issuing the letter numbers it, addresses it and enters the file's SHA-256 in the hash-chained log.
+    import hashlib
+
+    issued = client.get(f"/api/reviews/{first['id']}/export/letter.docx?issue=true&officer=PD%20(PIU)")
+    assert issued.status_code == 200 and "letter-01.docx" in issued.headers["content-disposition"]
+    sent = Document(io.BytesIO(issued.content))
+    paras = "\n".join(p.text for p in sent.paragraphs)
+    assert "Letter No. DPR/753B/R1/01" in paras and "Subject: Observations on the Detailed Project Report" in paras
+    assert "PD (PIU)\nProject Director" in paras and "hash-chained log" in paras
+    project_view = client.get(f"/api/projects/{project['id']}").json()
+    entry = next(e for e in project_view["decision_log"] if e["status"] == "issued")
+    assert hashlib.sha256(issued.content).hexdigest() in entry["remark"] and entry["observation_id"] == "letter R1"
+    assert project_view["log_check"]["ok"]
+    again = client.get(f"/api/reviews/{first['id']}/export/letter.docx?issue=true")
+    assert "letter-02.docx" in again.headers["content-disposition"]
+
     for kind in ("register.xlsx", "letter.docx", "result.json"):
         r = client.get(f"/api/reviews/{first['id']}/export/{kind}")
         assert r.status_code == 200 and len(r.content) > 2000

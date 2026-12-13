@@ -168,6 +168,10 @@ class Store:
             "DO UPDATE SET status=excluded.status, remark=excluded.remark, officer=excluded.officer, decided_at=excluded.decided_at",
             (pid, observation_id, status, remark, officer, at),
         )
+        self._append_log(pid, observation_id, status, remark, officer, at)
+        return {"observation_id": observation_id, "status": status, "remark": remark, "officer": officer, "decided_at": at}
+
+    def _append_log(self, pid: str, observation_id: str, status: str, remark: str, officer: str, at: str) -> str:
         with self._lock:
             # Each entry carries the hash of the one before it in the project's log, so that an entry changed or
             # removed afterwards breaks the chain (see ``verify_log``).
@@ -177,13 +181,24 @@ class Store:
             prev = last["hash"] if last else GENESIS
             entry = {"project_id": pid, "observation_id": observation_id, "status": status, "remark": remark,
                      "officer": officer, "decided_at": at}
+            head = chain_hash(prev, entry)
             self._db.execute(
                 "INSERT INTO decision_log (project_id, observation_id, status, remark, officer, decided_at, prev_hash, hash) "
                 "VALUES (?,?,?,?,?,?,?,?)",
-                (pid, observation_id, status, remark, officer, at, prev, chain_hash(prev, entry)),
+                (pid, observation_id, status, remark, officer, at, prev, head),
             )
             self._db.commit()
-        return {"observation_id": observation_id, "status": status, "remark": remark, "officer": officer, "decided_at": at}
+        return head
+
+    def issued(self, pid: str) -> list[dict[str, Any]]:
+        return [dict(r) for r in self._all("SELECT * FROM decision_log WHERE project_id=? AND status='issued' ORDER BY id", (pid,))]
+
+    def record_issue(self, pid: str, revision: int, number: str, digest: str, officer: str) -> dict[str, Any]:
+        """Enter an issued letter in the hash-chained log: its number and the SHA-256 of the file as sent."""
+        at = now()
+        remark = f"Letter {number}, SHA-256 {digest}"
+        head = self._append_log(pid, f"letter R{revision}", "issued", remark, officer, at)
+        return {"number": number, "sha256": digest, "issued_at": at, "officer": officer, "chain_head": head}
 
     # ---- wording kept for the letter ----
     def save_wording(self, pid: str, observation_id: str, text: str | None) -> None:

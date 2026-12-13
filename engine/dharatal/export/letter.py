@@ -40,6 +40,7 @@ def write_letter(
     include_rejected: bool = False,
     translations: dict[str, dict[str, Any]] | None = None,
     language: str | None = None,
+    formal: dict[str, Any] | None = None,
 ) -> None:
     """Write the letter. With ``translations`` (observation id to translated fields) the letter is bilingual."""
     doc = Document()
@@ -52,6 +53,19 @@ def write_letter(
     style.font.size = Pt(9)
 
     project = result["project"]
+    if formal:
+        # The letter as issued: number, date, addressee and subject before the observations.
+        top = doc.add_paragraph()
+        top.add_run(f"Letter No. {formal['number']}").bold = True
+        top.add_run(f"\t\tDated {formal['date']}")
+        doc.add_paragraph("To\n" + (formal.get("addressee") or "The DPR Consultant"))
+        subject = doc.add_paragraph()
+        subject.add_run("Subject: ").bold = True
+        subject.add_run(f"Observations on the Detailed Project Report of {project.get('name') or 'the project'}, "
+                        f"submission R{formal['revision']}.")
+        doc.add_paragraph("Sir/Madam,\nThe submission has been reviewed. The observations below are to be complied with, or "
+                          "answered with reasons, in the next submission. Each observation cites the document, page and value it "
+                          "relies upon.")
     doc.add_heading("Observations on the Detailed Project Report", level=1)
     doc.add_paragraph(f"Project: {project.get('name', '')}")
     doc.add_paragraph(f"National Highway: {('NH-' + project['nh_number']) if project.get('nh_number') else '-'}        Review of: {review_day(result['generated_at'])}")
@@ -128,4 +142,13 @@ def write_letter(
     if result.get("ground", {}).get("attribution") and any(o["category"] == "ground" for o in observations):
         doc.add_paragraph("")
         doc.add_paragraph(f"Ground observations use open map data and must be verified on site. {result['ground']['attribution']}")
+    if formal:
+        doc.add_paragraph("")
+        sign = doc.add_paragraph("Yours faithfully,\n\n\n" + (formal.get("officer") or "") + "\n" + formal.get("signatory", "Project Director"))
+        sign.alignment = 2  # right
+        if formal.get("log_head"):
+            foot = doc.add_paragraph()
+            foot.add_run(f"The officer's decisions behind this letter are recorded in a hash-chained log; its head at issue was "
+                         f"{formal['log_head'][:16]}. The issue of this letter is entered in the same log with the SHA-256 of "
+                         "this file.").italic = True
     doc.save(path)

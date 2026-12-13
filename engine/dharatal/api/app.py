@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import hmac
 import json
 import os
@@ -21,6 +22,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .. import __version__, ask as asking, graph, hooks, lang, llm, ocr, proof, replies as replying
 from ..checks.code import in_force_from, in_force_to, load_rules
+from ..export.dates import review_day
 from ..export.kml import kml as findings_kml
 from ..export.letter import write_letter
 from ..export.site import write_site_sheet
@@ -595,7 +597,8 @@ def page_image(rid: str, doc_id: str, page: int) -> Response:
 
 
 @app.get("/api/reviews/{rid}/export/{kind}")
-def export(rid: str, kind: str, lang_code: str = Query("en-IN", alias="lang")) -> Response:
+def export(rid: str, kind: str, lang_code: str = Query("en-IN", alias="lang"), issue: bool = False,
+           officer: str = Query("", max_length=120)) -> Response:
     r = _review_or_404(rid)
     if "result" not in r:
         raise HTTPException(409, "Review is not complete")
@@ -646,13 +649,24 @@ def export(rid: str, kind: str, lang_code: str = Query("en-IN", alias="lang")) -
             name = f"{stem}-site-verification{'-' + lang_code.split('-')[0] if lang_code != 'en-IN' else ''}.docx"
         elif kind == "letter.docx":
             path = os.path.join(tmp, "letter.docx")
-            write_letter(result, path, translations=translations, language=lang.LANGUAGES.get(lang_code))
+            formal = None
+            if issue:
+                pid = r["project_id"]
+                particulars = owner.get("particulars", {})
+                number = f"DPR/{normal_nh(stated['nh_number']) or pid}/R{r['revision']}/{len(store.issued(pid)) + 1:02d}"
+                formal = {"number": number, "date": review_day(store_now()), "revision": r["revision"],
+                          "addressee": ("The DPR Consultant\n" + str(particulars["consultant"])) if particulars.get("consultant") else None,
+                          "officer": officer.strip(), "signatory": "Project Director", "log_head": store.verify_log(pid).get("head")}
+            write_letter(result, path, translations=translations, language=lang.LANGUAGES.get(lang_code), formal=formal)
             media = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             name = f"{stem}-observation-letter.docx"
         else:
             raise HTTPException(404, "Unknown export")
         with open(path, "rb") as fh:
             data = fh.read()
+    if kind == "letter.docx" and issue:
+        record = store.record_issue(r["project_id"], r["revision"], formal["number"], hashlib.sha256(data).hexdigest(), officer.strip())
+        name = f"{stem}-letter-{record['number'].rsplit('/', 1)[-1]}.docx"
     return Response(data, media_type=media, headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 

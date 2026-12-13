@@ -291,7 +291,7 @@ export interface Project {
   decision_log?: {
     id: number
     observation_id: string
-    status: Decision
+    status: Decision | "issued"
     remark: string
     officer: string
     decided_at: string
@@ -672,4 +672,6 @@ export const api = {
   pageUrl: (rid: string, docId: string, page: number) => `/api/reviews/${rid}/pages/${docId}/${page}.png`,
   exportUrl: (rid: string, kind: "register.xlsx" | "letter.docx" | "note.docx" | "site-visit.docx" | "result.json" | "findings.kml", lang?: string) =>
     `/api/reviews/${rid}/export/${kind}${lang && lang !== "en-IN" ? `?lang=${encodeURIComponent(lang)}` : ""}`,
+  issueUrl: (rid: string, officer: string) =>
+    `/api/reviews/${rid}/export/letter.docx?issue=true&officer=${encodeURIComponent(officer)}`,
 }
