@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 
-from ..models import Record, Requirement
+from ..models import CheckRun, Record, Requirement
 from .base import ReviewContext, ev, fmt, plural
 from .crossdoc import _majority_param
 
@@ -228,4 +228,84 @@ def economic_viability(ctx: ReviewContext) -> None:
         )
 
 
-ALL = [economic_viability]
+def _split_stream(ctx: ReviewContext, run: CheckRun) -> tuple[list[Record], list[Record]]:
+    """Zero-benefit construction years and the operating years after the last of them."""
+    rows = _stream(ctx)
+    if not rows or any(r.get("econ_benefit") is None for r in rows):
+        run.skipped_reason = "No economic stream with separate benefits for every year."
+        return [], []
+    construction = [i for i, r in enumerate(rows) if r.get("econ_benefit") == 0]
+    if not construction:
+        run.skipped_reason = "No zero-benefit year identifies construction in the economic stream."
+        return [], []
+    return [rows[i] for i in construction], rows[construction[-1] + 1:]
+
+
+def analysis_period(ctx: ReviewContext) -> None:
+    run = ctx.start("EC-02", "Economic analysis covers 15 to 20 years after construction", "code")
+    construction, operating = _split_stream(ctx, run)
+    if not construction:
+        return
+    run.examined += 1
+    years = len(operating)
+    if 15 <= years <= 20:
+        return
+    last = construction[-1]
+    evidence = [ev("Last construction year with zero benefits", last)]
+    if operating:
+        evidence.append(ev("Final year of the analysis", operating[-1]))
+    ctx.flag(
+        run,
+        key=["analysis-period", years],
+        severity="advisory",
+        title=f"Economic analysis covers {plural(years, 'operating year')} after construction",
+        detail=(f"The last year with zero benefits is {last.get('year')}. The stream covers "
+                f"{plural(years, 'year')} after completion, outside the 15 to 20 years generally "
+                "considered for highway projects."),
+        evidence=evidence,
+        requirement=_requirement("A period of 15-20 years beyond the completion of the project is generally "
+                                 "considered for highway projects", "IRC:SP:30-2009, clause 2.8 (analysis period)"),
+        action="Justify the forecast period or revise the cost and benefit stream and recompute the EIRR.",
+        subject="Economic analysis period",
+    )
+
+
+def economic_cost_factor(ctx: ReviewContext) -> None:
+    run = ctx.start("EC-03", "Economic construction cost is 0.80 to 0.90 of the civil cost", "code")
+    construction, _ = _split_stream(ctx, run)
+    if not construction:
+        return
+    if any(r.get("econ_cost") is None for r in construction):
+        run.skipped_reason = "Economic cost is missing for a construction year."
+        return
+    civil = _majority_param(ctx, "civil_cost_cr")
+    if civil is None or civil[0] <= 0:
+        run.skipped_reason = "No positive civil construction cost in Rs crore is stated."
+        return
+
+    run.examined += 1
+    total = sum(abs(r.get("econ_cost")) for r in construction)
+    factor = total / civil[0]
+    if 0.80 - 1e-9 <= factor <= 0.90 + 1e-9:
+        return
+    comparison = "below 0.80" if factor < 0.80 else "above 0.90"
+    evidence = [ev(f"Economic cost in {r.get('year')}", r, "econ_cost") for r in construction]
+    evidence.append(ev("Civil construction cost", civil[1], "value", f"Rs {fmt(civil[0])} crore"))
+    ctx.flag(
+        run,
+        key=["economic-cost-factor", round(total, 2), civil[0]],
+        severity="advisory",
+        title=f"Economic cost factor is {comparison} (rounded value {factor:.2f})",
+        detail=(f"Economic costs in {plural(len(construction), 'construction year')} total Rs {fmt(total)} crore. "
+                f"Dividing by the stated civil cost of Rs {fmt(civil[0])} crore gives a factor of {factor:.2f}. "
+                "IRC:SP:30 cites 0.80 to 0.90 as a typical conversion range."),
+        evidence=evidence,
+        requirement=_requirement("As an approximation in many of the projects taken up in India, a factor "
+                                 "of 0.80 - 0.90 has been used to convert financial costs of road works to economic costs.",
+                                 "IRC:SP:30-2009, clause 5.6 (shadow pricing)"),
+        action="Document the conversion from financial to economic costs or correct the stream and recompute the EIRR.",
+        subject="Economic cost factor",
+    )
+
+
+ALL = [economic_viability, analysis_period, economic_cost_factor]

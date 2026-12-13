@@ -13,7 +13,10 @@ import json
 import os
 from typing import Any, Callable
 
-from .design import FOREST_START, RESERVE_START, TANK_BRIDGE, build_boq, build_design, economic_stream, hydrology, pcu
+from .design import (
+    ECON_EIRR, ECON_YEARS, FOREST_START, RESERVE_START, TANK_BRIDGE, boq_total, build_boq, build_design, economic_stream,
+    hydrology, pcu, stated_eirr,
+)
 from .writer import FILES, write_package
 
 ALL_VIEWS = list(FILES)
@@ -273,12 +276,21 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     settle()
 
     # ---- economic viability (IRC:SP:30) ----
-    checkpoint()
-    m = views["main_report"]
-    weak = economic_stream(m["economics"]["capital_cr"], target=11.4)
-    m["economics"] = {**m["economics"], "cost": weak["cost"], "benefit": weak["benefit"]}
-    add("S42", ["EC-01"], "main_report", "Base-case EIRR of 15.2% stated; the cost and benefit stream gives 11.4%", hint="EIRR")
-    settle()
+    # Build one stream so the period, cost factor and EIRR can be corrected independently.
+    econ = views["main_report"]["economics"]
+    target, years = ECON_EIRR, ECON_YEARS
+    if "S42" not in skip:
+        target = 11.4
+        add("S42", ["EC-01"], "main_report", "Base-case EIRR of 15.2% stated; the cost and benefit stream gives 11.4%", hint="EIRR")
+    if "S62" not in skip:
+        years = 30
+        add("S62", ["EC-02", "EC-01"], "main_report", "Economic analysis extended to 30 operating years", hint="operating years")
+    if "S63" not in skip:
+        econ["capital_cr"] = round(boq_total(views["main_report"]["boq"]) / 1e7, 2)
+        add("S63", ["EC-03", "EC-01"], "main_report", "Economic cost factor of 1.00 applied to civil cost", hint="cost factor")
+    econ.update(economic_stream(econ["capital_cr"], target=target, operating_years=years))
+    if "S42" in skip:
+        econ["stated"] = stated_eirr(econ)
 
     # ---- clearance above HFL (IRC:5) ----
     checkpoint()

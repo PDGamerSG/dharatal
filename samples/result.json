@@ -3,8 +3,8 @@
   "name": "dharatal",
   "version": "0.1.0"
  },
- "generated_at": "2026-12-13T12:42:43Z",
- "duration_s": 0.78,
+ "generated_at": "2026-12-13T12:46:53Z",
+ "duration_s": 0.69,
  "project": {
   "nh_number": "753B",
   "nh_mentions": {
@@ -165,7 +165,7 @@
    "kind": "cost_estimate",
    "kind_label": "Cost Estimate / BOQ",
    "format": "xlsx",
-   "sha256": "1fd4186aa4fa379fe89e9707384cd3728a55ee647688d6ef3d157897282f1791",
+   "sha256": "a897fa31642c3bc598e434b8fe7f09af6dac0c6e29111b59a620054755a4718e",
    "pages": 3,
    "sheets": [
     "Abstract",
@@ -191,7 +191,7 @@
    "kind": "curve_report",
    "kind_label": "Alignment / Curve Report",
    "format": "xlsx",
-   "sha256": "ddb389f7b44329b2fe5898bdbb558e51c7cd79f69bd012c7db9a38b26e9e977a",
+   "sha256": "e816daa58f342a39d4be13e19a0d8e3c471b9eadd95469debb5fea3b6f1f60e7",
    "pages": 3,
    "sheets": [
     "Horizontal Curves",
@@ -217,7 +217,7 @@
    "kind": "main_report",
    "kind_label": "Main Report",
    "format": "pdf",
-   "sha256": "55d8660e8df9f49f28e59b4c86cffd7d50a89001b699d4d0d1389a534b7a717b",
+   "sha256": "eaaf44b0323e7b0e8beb6790d47dbd3d7c1d7f5b5c4e77f3644b8bb917bc338d",
    "pages": 5,
    "sheets": [],
    "tables": 13,
@@ -230,7 +230,7 @@
     "economic": 2,
     "eirr": 1
    },
-   "records": 131,
+   "records": 141,
    "unread_pages": [],
    "page_sizes": [
     [
@@ -266,7 +266,7 @@
    "kind": "schedule_a",
    "kind_label": "Schedule A (Site of the Project)",
    "format": "pdf",
-   "sha256": "83286d79f9eb0f82951b728b737955649fec5efaa72d5ec36e178558be2a0aab",
+   "sha256": "8cd2dfa6af019d8d89d6d3c28334a476444f22ae789e7c88ef23889d76ce8f1f",
    "pages": 2,
    "sheets": [],
    "tables": 4,
@@ -298,7 +298,7 @@
    "kind": "schedule_b",
    "kind_label": "Schedule B (Development of the Project Highway)",
    "format": "pdf",
-   "sha256": "20a4045e2b697b26172e2218c5b31ca398e20d91eab881ebab6652572d1aca78",
+   "sha256": "3c526f83cd7fed8499f593cc35e9e1a2bd5a024aca6f89eb4cb60905aa188ad7",
    "pages": 4,
    "sheets": [],
    "tables": 10,
@@ -342,7 +342,7 @@
    "kind": "schedule_c",
    "kind_label": "Schedule C (Project Facilities)",
    "format": "pdf",
-   "sha256": "36e720f49fdc1e139df4f504ab622235ce8f2184ce0991e5a842436d87b26e4f",
+   "sha256": "af941849037e306283ef834fca03ff78aa4887fb5247a094bd91fa414882cb3e",
    "pages": 1,
    "sheets": [],
    "tables": 1,
@@ -369,7 +369,7 @@
    "kind": "schedule_d",
    "kind_label": "Schedule D (Specifications and Standards)",
    "format": "pdf",
-   "sha256": "66598bb44e398eb939903bdacce42ea405ab685aecb63b5d482345b3449ab109",
+   "sha256": "2a3cb0125c0cfd0e3495babe223db1e9eff7c1d031ba0ea922586ff30af078d0",
    "pages": 1,
    "sheets": [],
    "tables": 0,
@@ -395,7 +395,7 @@
   "sheets": 6,
   "tables": 34,
   "tables_understood": 34,
-  "records": 479,
+  "records": 489,
   "records_by_kind": {
    "abstract": 10,
    "boq": 42,
@@ -407,7 +407,7 @@
    "segment": 20,
    "junction": 16,
    "hydrology": 6,
-   "economic": 23,
+   "economic": 33,
    "eirr": 4,
    "param": 38,
    "count": 15,
@@ -416,22 +416,22 @@
    "median": 20,
    "facility": 9
   },
-  "checks_run": 74,
+  "checks_run": 76,
   "checks_skipped": 2,
-  "items_examined": 1742,
+  "items_examined": 1744,
   "pdf_pages_ocr": 0,
   "ocr": null
  },
  "summary": {
-  "total": 69,
+  "total": 71,
   "by_severity": {
    "critical": 5,
    "major": 52,
    "minor": 10,
-   "advisory": 2
+   "advisory": 4
   },
   "by_category": {
-   "code": 22,
+   "code": 24,
    "cross_document": 24,
    "ground": 8,
    "arithmetic": 11,
@@ -3317,7 +3317,7 @@
    "category": "code",
    "severity": "major",
    "title": "Base-case EIRR of 15.2% is stated; the DPR's own cost and benefit stream gives 11.4%",
-   "detail": "Discounting the net benefits of the 23 years (2026-27 to 2048-49) to zero gives an EIRR of 11.4%, 3.8 percentage points below the 15.2% the report states. Recomputed from the same stream: base costs and benefits 11.4%; costs plus 15% 9.7%; benefits minus 15% 9.5%; costs plus 15% and benefits minus 15% 7.9%.",
+   "detail": "Discounting the net benefits of the 33 years (2026-27 to 2058-59) to zero gives an EIRR of 11.4%, 3.8 percentage points below the 15.2% the report states. Recomputed from the same stream: base costs and benefits 11.4%; costs plus 15% 10.1%; benefits minus 15% 9.9%; costs plus 15% and benefits minus 15% 8.8%.",
    "evidence": [
     {
      "label": "EIRR stated for the base case",
@@ -3332,9 +3332,9 @@
      "row": 1,
      "bbox": [
       113.4,
-      209.0,
+      349.0,
       481.9,
-      223.0
+      363.0
      ],
      "caption": "Table 16.2: EIRR of the base case and the sensitivity cases",
      "snippet": "15.2",
@@ -3344,8 +3344,8 @@
      "url": null
     },
     {
-     "label": "Cost and benefit stream, 23 years (2026-27 to 2048-49)",
-     "value": "2026-27 | 136.95 | 0.00 | -136.95",
+     "label": "Cost and benefit stream, 33 years (2026-27 to 2058-59)",
+     "value": "2026-27 | 158.83 | 0.00 | -158.83",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -3361,7 +3361,7 @@
       575.0
      ],
      "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
-     "snippet": "2026-27 | 136.95 | 0.00 | -136.95",
+     "snippet": "2026-27 | 158.83 | 0.00 | -158.83",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -3390,11 +3390,11 @@
    "category": "code",
    "severity": "major",
    "title": "Project is not economically viable at the 12% threshold: its cost and benefit stream gives an EIRR of 11.4%",
-   "detail": "The net benefits of the 23 years (2026-27 to 2048-49) give an EIRR of 11.4%, below the 12% a year that IRC:SP:30 takes as the minimum acceptable rate. Recomputed: base costs and benefits 11.4%; costs plus 15% 9.7%; benefits minus 15% 9.5%; costs plus 15% and benefits minus 15% 7.9%. The EIRR the report states is higher than the stream supports.",
+   "detail": "The net benefits of the 33 years (2026-27 to 2058-59) give an EIRR of 11.4%, below the 12% a year that IRC:SP:30 takes as the minimum acceptable rate. Recomputed: base costs and benefits 11.4%; costs plus 15% 10.1%; benefits minus 15% 9.9%; costs plus 15% and benefits minus 15% 8.8%. The EIRR the report states is higher than the stream supports.",
    "evidence": [
     {
-     "label": "Cost and benefit stream, 23 years (2026-27 to 2048-49)",
-     "value": "2026-27 | 136.95 | 0.00 | -136.95",
+     "label": "Cost and benefit stream, 33 years (2026-27 to 2058-59)",
+     "value": "2026-27 | 158.83 | 0.00 | -158.83",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -3410,7 +3410,7 @@
       575.0
      ],
      "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
-     "snippet": "2026-27 | 136.95 | 0.00 | -136.95",
+     "snippet": "2026-27 | 158.83 | 0.00 | -158.83",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -3429,9 +3429,9 @@
      "row": 1,
      "bbox": [
       113.4,
-      209.0,
+      349.0,
       481.9,
-      223.0
+      363.0
      ],
      "caption": "Table 16.2: EIRR of the base case and the sensitivity cases",
      "snippet": "15.2",
@@ -5359,6 +5359,200 @@
    "cost": null
   },
   {
+   "id": "eea48ee4a109",
+   "check_id": "EC-02",
+   "category": "code",
+   "severity": "advisory",
+   "title": "Economic analysis covers 30 operating years after construction",
+   "detail": "The last year with zero benefits is 2028-29. The stream covers 30 years after completion, outside the 15 to 20 years generally considered for highway projects.",
+   "evidence": [
+    {
+     "label": "Last construction year with zero benefits",
+     "value": "2028-29 | 158.82 | 0.00 | -158.82",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 4,
+     "sheet": null,
+     "cell": null,
+     "table": 10,
+     "row": 3,
+     "bbox": [
+      70.9,
+      589.0,
+      524.4,
+      603.0
+     ],
+     "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
+     "snippet": "2028-29 | 158.82 | 0.00 | -158.82",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Final year of the analysis",
+     "value": "2058-59 | 37.06 | 275.28 | 238.22",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 5,
+     "sheet": null,
+     "cell": null,
+     "table": 11,
+     "row": 17,
+     "bbox": [
+      70.9,
+      295.0,
+      524.4,
+      309.0
+     ],
+     "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
+     "snippet": "2058-59 | 37.06 | 275.28 | 238.22",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:30-2009, clause 2.8 (analysis period)",
+    "text": "A period of 15-20 years beyond the completion of the project is generally considered for highway projects",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Justify the forecast period or revise the cost and benefit stream and recompute the EIRR.",
+   "subject": "Economic analysis period",
+   "chainage": null,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
+   "id": "e3590e1d489d",
+   "check_id": "EC-03",
+   "category": "code",
+   "severity": "advisory",
+   "title": "Economic cost factor is above 0.90 (rounded value 1.00)",
+   "detail": "Economic costs in 3 construction years total Rs 529.42 crore. Dividing by the stated civil cost of Rs 529.42 crore gives a factor of 1.00. IRC:SP:30 cites 0.80 to 0.90 as a typical conversion range.",
+   "evidence": [
+    {
+     "label": "Economic cost in 2026-27",
+     "value": "158.83",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 4,
+     "sheet": null,
+     "cell": null,
+     "table": 10,
+     "row": 1,
+     "bbox": [
+      70.9,
+      561.0,
+      524.4,
+      575.0
+     ],
+     "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
+     "snippet": "158.83",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Economic cost in 2027-28",
+     "value": "211.77",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 4,
+     "sheet": null,
+     "cell": null,
+     "table": 10,
+     "row": 2,
+     "bbox": [
+      70.9,
+      575.0,
+      524.4,
+      589.0
+     ],
+     "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
+     "snippet": "211.77",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Economic cost in 2028-29",
+     "value": "158.82",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 4,
+     "sheet": null,
+     "cell": null,
+     "table": 10,
+     "row": 3,
+     "bbox": [
+      70.9,
+      589.0,
+      524.4,
+      603.0
+     ],
+     "caption": "Table 16.1: Economic cost and benefit stream (Rs crore)",
+     "snippet": "158.82",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Civil construction cost",
+     "value": "Rs 529.42 crore",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      76.0,
+      225.0,
+      308.3,
+      234.5
+     ],
+     "caption": null,
+     "snippet": "includes 1 VUPs, 2 LVUPs and 4 SVUPs. One toll plaza is proposed. The civil construction cost of the project is Rs. 529.42 crore. Details of the homogeneous sections are given in Error! Reference so",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:30-2009, clause 5.6 (shadow pricing)",
+    "text": "As an approximation in many of the projects taken up in India, a factor of 0.80 - 0.90 has been used to convert financial costs of road works to economic costs.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Document the conversion from financial to economic costs or correct the stream and recompute the EIRR.",
+   "subject": "Economic cost factor",
+   "chainage": null,
+   "confidence": 1.0,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
    "id": "8314bc4250e8",
    "check_id": "XD-07",
    "category": "cross_document",
@@ -5890,6 +6084,22 @@
    "category": "code",
    "examined": 1,
    "flagged": 2,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "EC-02",
+   "title": "Economic analysis covers 15 to 20 years after construction",
+   "category": "code",
+   "examined": 1,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "EC-03",
+   "title": "Economic construction cost is 0.80 to 0.90 of the civil cost",
+   "category": "code",
+   "examined": 1,
+   "flagged": 1,
    "skipped_reason": null
   },
   {
