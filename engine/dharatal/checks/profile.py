@@ -80,4 +80,62 @@ def crest_sight_distance(ctx: ReviewContext) -> None:
         )
 
 
-ALL = [crest_sight_distance]
+MIN_GRADE_SPACING_M = 150.0  # IRC:SP:84-2019 clause 2.9.6.1
+
+
+def grade_change_spacing(ctx: ReviewContext) -> None:
+    """IRC:SP:84-2019 clause 2.9.6.1: no grade change within 150 m of the last one."""
+    run = ctx.start("GEO-12", "Grade changes are at least 150 m apart", "code")
+    seen: set[tuple[int, int]] = set()
+    # The gradient schedule: a stretch at one grade shorter than 150 m between two changes.
+    rows = sorted((r for r in ctx.of_kind("gradient") if r.get("ch_from") is not None and r.get("ch_to") is not None),
+                  key=lambda r: (r.doc_id, r.get("ch_from")))
+    for prev, cur, nxt in zip(rows, rows[1:], rows[2:]):
+        if not (prev.doc_id == cur.doc_id == nxt.doc_id):
+            continue
+        g0, g1, g2 = prev.get("gradient"), cur.get("gradient"), nxt.get("gradient")
+        if None in (g0, g1, g2):
+            continue
+        run.examined += 1
+        a, b = ctx.pos(cur, "design", "ch_from"), ctx.pos(cur, "design", "ch_to")
+        if a is None or b is None or b - a >= MIN_GRADE_SPACING_M or g0 == g1 or g1 == g2:
+            continue
+        seen.add((round(a), round(b)))
+        _flag_spacing(ctx, run, a, b, [ev("Short stretch", cur), ev("Grade before", prev, "gradient"), ev("Grade after", nxt, "gradient")],
+                      f"The profile changes grade at {km(a)} ({g0:g}% to {g1:g}%) and again at {km(b)} ({g1:g}% to {g2:g}%).")
+    # The vertical curve report: two intersection points closer than 150 m.
+    vips = sorted((r for r in ctx.of_kind("vcurve") if r.get("chainage") is not None), key=lambda r: (r.doc_id, r.get("chainage")))
+    for p, q in zip(vips, vips[1:]):
+        if p.doc_id != q.doc_id:
+            continue
+        run.examined += 1
+        a, b = ctx.pos(p, "design"), ctx.pos(q, "design")
+        if a is None or b is None or b - a >= MIN_GRADE_SPACING_M or b - a <= 0:
+            continue
+        if any(abs(a - s) < 20 and abs(b - e) < 20 for s, e in seen):
+            continue
+        _flag_spacing(ctx, run, a, b, [ev("Intersection point", p), ev("Next intersection point", q)],
+                      f"The vertical curve report has intersection points at {km(a)} and {km(b)}.")
+
+
+def _flag_spacing(ctx: ReviewContext, run, a: float, b: float, evidence, what: str) -> None:
+    ctx.flag(
+        run,
+        key=["grade-spacing", round(a), round(b)],
+        severity="minor",
+        title=f"Grade changes at {km(a)} and {km(b)} are {fmt(round(b - a))} m apart; the manual needs 150 m",
+        detail=f"{what} Changes of grade this close make kinks in the profile that a driver sees as a broken line.",
+        evidence=evidence,
+        requirement=Requirement(
+            ref="IRC:SP:84-2019, clause 2.9.6.1 (vertical alignment)",
+            text="Grade changes shall not be too frequent as to cause kinks and visual discontinuities in the profile and "
+                 "grade change shall not be allowed within 150 m.",
+            basis="code", status="cross_checked",
+        ),
+        action="Merge the short stretch into one grade, or move the grade change so that changes are at least 150 m apart.",
+        subject=f"Grade changes {km(a)} to {km(b)}",
+        chainage=a,
+    )
+
+
+ALL = [crest_sight_distance, grade_change_spacing]

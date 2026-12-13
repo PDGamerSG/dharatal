@@ -29,3 +29,12 @@ def test_short_crest_is_found_and_clean_profile_passes(tmp_path):
     clean = _review(tmp_path / "clean")
     assert not [o for o in clean["observations"] if o["check_id"] == "GEO-11"]
     assert {c["check_id"]: c for c in clean["checks"]}["GEO-11"]["examined"] > 5
+
+
+def test_grade_changes_closer_than_150_m_are_found(tmp_path):
+    generate(str(tmp_path / "seeded"), seed=11)
+    found = [o for o in _review(tmp_path / "seeded")["observations"] if o["check_id"] == "GEO-12"]
+    assert len(found) == 1 and "are 100 m apart; the manual needs 150 m" in found[0]["title"]
+    generate(str(tmp_path / "clean"), seed=11, seeded=False)
+    clean = _review(tmp_path / "clean")
+    assert not [o for o in clean["observations"] if o["check_id"] == "GEO-12"]
