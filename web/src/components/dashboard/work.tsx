@@ -112,9 +112,9 @@ export function WorkQueue({ project, review, result, later }: { project: Project
 
       <Stages stages={stages} />
 
-      <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-[1.4fr_1fr_1fr]">
         {/* Inbox */}
-        <div className="surface flex min-w-0 flex-col gap-4 p-5">
+        <div className="surface flex min-w-0 flex-col gap-4 p-5 md:col-span-2 2xl:col-span-1">
           <div className="flex items-center gap-2">
             <InboxIcon className="size-4 text-primary" />
             <span className="font-medium">Needs your decision</span>
@@ -167,7 +167,7 @@ export function WorkQueue({ project, review, result, later }: { project: Project
             <span className="font-medium">Review clock</span>
           </div>
           <div>
-            <span className={cn("font-mono text-3xl font-semibold", { critical: "text-critical", major: "text-major", settled: "text-settled" }[clock])}>{left < 0 ? `${-left} d over` : `${left} d left`}</span>
+            <span className={cn("font-mono text-3xl font-semibold whitespace-nowrap", { critical: "text-critical", major: "text-major", settled: "text-settled" }[clock])}>{left < 0 ? `${-left} d over` : `${left} d left`}</span>
             <p className="mt-1 text-xs text-muted-foreground">
               Day {age} since the submission arrived, against a target of {target} days.
             </p>
