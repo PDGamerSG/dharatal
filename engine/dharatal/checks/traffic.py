@@ -61,7 +61,9 @@ def design_traffic(ctx: ReviewContext) -> None:
                               ("design_traffic_msa", "commercial_traffic_cvpd", "traffic_growth_pct", "vehicle_damage_factor"))
     divided = (lanes or 4) >= 4
     ldf = LDF_BY_LANES.get(lanes or 4, 0.75)
-    computed = cumulative_msa(cvpd, growth, NH_DESIGN_PERIOD, ldf, vdf, divided)
+    # IRC:37 clause 4.2.2: no less than 5% a year (TR-05 reports a lower rate).
+    rate = max(growth, 5.0)
+    computed = cumulative_msa(cvpd, rate, NH_DESIGN_PERIOD, ldf, vdf, divided)
     if UNDER * computed <= msa <= OVER * computed:
         return
     under = msa < computed
@@ -70,7 +72,7 @@ def design_traffic(ctx: ReviewContext) -> None:
                 ev("Traffic growth rate", found["traffic_growth_pct"][1], "value", f"{fmt(growth)}%"),
                 ev("Vehicle damage factor", found["vehicle_damage_factor"][1], "value", f"{vdf:g}")]
     split = "half of them in the design direction, " if divided else ""
-    working = (f"N = 365 × [(1 + {fmt(growth / 100, 3)})^{NH_DESIGN_PERIOD} − 1] / {fmt(growth / 100, 3)} × "
+    working = (f"N = 365 × [(1 + {fmt(rate / 100, 3)})^{NH_DESIGN_PERIOD} − 1] / {fmt(rate / 100, 3)} × "
                f"{fmt(cvpd)} CVPD ({split}lane distribution factor {ldf:g}) × VDF {vdf:g} = {fmt(computed, 1)} msa.")
     ctx.flag(
         run,
@@ -323,4 +325,59 @@ def lane_capacity(ctx: ReviewContext) -> None:
             )
 
 
-ALL = [design_traffic, lane_distribution, pcu_totals, lane_capacity]
+MIN_GROWTH_PCT = 5.0      # IRC:37-2018 clause 4.2.2
+MIN_CBR_PCT = 5.0         # IRC:37-2018 clause 6.4.3, for more than 450 CVPD
+CBR_TRAFFIC_CVPD = 450.0
+
+
+def growth_floor(ctx: ReviewContext) -> None:
+    run = ctx.start("TR-05", "Commercial traffic growth is taken at no less than 5% a year", "code")
+    growth = _majority_param(ctx, "traffic_growth_pct")
+    if growth is None:
+        return
+    run.examined += 1
+    if growth[0] + 1e-9 >= MIN_GROWTH_PCT:
+        return
+    ctx.flag(
+        run,
+        key=["growth", round(growth[0], 2)],
+        severity="major",
+        title=f"Commercial traffic growth of {growth[0]:g}% a year is used; IRC:37 sets a minimum of 5%",
+        detail=(f"The design traffic is computed with a growth rate of {growth[0]:g}% a year. Where the estimated rate is "
+                "below 5%, or there is no data to estimate it, IRC:37 requires 5% for commercial vehicles. A lower rate "
+                "understates the design traffic and the pavement thickness."),
+        evidence=[ev("Growth rate stated", growth[1], "value", f"{growth[0]:g}%")],
+        requirement=Requirement(ref="IRC:37-2018, clause 4.2.2 (traffic growth rate)", basis="code", status="cross_checked",
+                                text="When the estimated growth rate is less than 5 per cent, a minimum annual growth rate "
+                                     "of 5 per cent should be used for commercial vehicles for estimating the design traffic."),
+        action="Recompute the design traffic with a growth rate of at least 5% a year and redesign the pavement for it.",
+        subject="Traffic growth rate",
+    )
+
+
+def subgrade_cbr(ctx: ReviewContext) -> None:
+    run = ctx.start("TR-06", "Subgrade CBR is above 5% for a road with more than 450 CVPD", "code")
+    cbr, cvpd = _majority_param(ctx, "design_cbr_pct"), _majority_param(ctx, "commercial_traffic_cvpd")
+    if cbr is None or cvpd is None:
+        return
+    run.examined += 1
+    if cvpd[0] <= CBR_TRAFFIC_CVPD or cbr[0] > MIN_CBR_PCT:
+        return
+    ctx.flag(
+        run,
+        key=["cbr", round(cbr[0], 1)],
+        severity="major",
+        title=f"Subgrade CBR of {cbr[0]:g}% is designed for; IRC:37 needs more than 5% for {fmt(cvpd[0])} CVPD",
+        detail=(f"The road carries {fmt(cvpd[0])} commercial vehicles per day, more than 450, and the pavement is designed "
+                f"on a subgrade CBR of {cbr[0]:g}%. IRC:37 requires an effective subgrade CBR above 5% for such roads: the "
+                "subgrade must be improved (a selected-soil or stabilised layer) before the crust is designed."),
+        evidence=[ev("Design CBR", cbr[1], "value", f"{cbr[0]:g}%"), ev("Commercial vehicles per day", cvpd[1], "value", fmt(cvpd[0]))],
+        requirement=Requirement(ref="IRC:37-2018, clause 6.4.3 (effective subgrade CBR)", basis="code", status="cross_checked",
+                                text="The effective subgrade CBR should be more than 5% for roads estimated to carry more "
+                                     "than 450 commercial vehicles per day (two-way) in the year of construction."),
+        action="Provide an improved subgrade to raise the effective CBR above 5%, and redesign the pavement on it.",
+        subject="Subgrade CBR",
+    )
+
+
+ALL = [design_traffic, lane_distribution, pcu_totals, lane_capacity, growth_floor, subgrade_cbr]
