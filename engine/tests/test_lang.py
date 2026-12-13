@@ -117,3 +117,12 @@ def test_a_second_model_is_tried_when_the_first_drops_a_number(configured):
     out = lang.translate("SLIP: clearance below 5.5 m", "hi-IN")
     assert out["accepted"] and out["model"] == "sarvam-translate:v1" and "5.5" in out["text"]
     assert [c for c in configured.calls if c.startswith("translate:")] == ["translate:mayura:v1", "translate:sarvam-translate:v1"]
+
+
+def test_tidy_closes_spaced_chainages():
+    from dharatal.lang import tidy
+
+    assert tidy("No structure at 10+760.", "10 + 760 पर कोई संरचना नहीं।") == "10+760 पर कोई संरचना नहीं।"
+    assert tidy("Ch. 4+050 to 5+200", "च. 4 +050 से 5+ 200") == "च. 4+050 से 5+200"
+    # No chainage in the English: a sum such as "2 + 3" is left as written.
+    assert tidy("Add 2 and 300.", "2 + 300 जोड़ें") == "2 + 300 जोड़ें"
