@@ -11,6 +11,8 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
+    domains:
+      - dharatal.pallabdas.me
     autoDeploy: true
     disk:
       name: dharatal-data

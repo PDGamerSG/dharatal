@@ -32,6 +32,13 @@ redeploys the web service; the Neo4j service is redeployed only by hand.
 The store and the uploaded files live on the disk of the web service; the graph can be rebuilt from them at any
 time on the Insights page or with `POST /api/graph/sync`.
 
+### Custom domain
+
+The Blueprint attaches `dharatal.pallabdas.me` to the web service (`domains` in `render.yaml`). The DNS record is a
+CNAME from `dharatal` to `dharatal.onrender.com.` at the domain's registrar; Render verifies it and issues the
+certificate. The workbench and the API share one origin, so no CORS list needs the new name. To use another name,
+change `domains` and add the matching CNAME.
+
 ### Data on a hosted server
 
 The hackathon's sample DPR must not be shared. Do not upload it to a server that others can reach. A hosted
