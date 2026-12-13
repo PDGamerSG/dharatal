@@ -14,18 +14,18 @@ reviews both, and scores the result. See `engine/dharatal/synth` for the generat
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 224 |
-| Detected | 224 |
+| Seeded errors | 232 |
+| Detected | 232 |
 | Recall | 100.0% |
-| Detected with evidence in the document that holds the error | 224 |
+| Detected with evidence in the document that holds the error | 232 |
 | Observations raised on the clean packages (false alarms) | 0 |
 
 | Seed | Files | Records | Items examined | Seeded | Detected | Observations | Review time (s) |
 |---|---|---|---|---|---|---|---|
-| 7 | 8 | 479 | 1742 | 56 | 56 | 69 | 0.72 |
-| 11 | 8 | 474 | 1711 | 56 | 56 | 69 | 0.72 |
-| 23 | 8 | 463 | 1630 | 56 | 56 | 69 | 0.68 |
-| 42 | 8 | 470 | 1682 | 56 | 56 | 69 | 0.69 |
+| 7 | 8 | 489 | 1744 | 58 | 58 | 71 | 0.67 |
+| 11 | 8 | 484 | 1713 | 58 | 58 | 71 | 0.69 |
+| 23 | 8 | 473 | 1632 | 58 | 58 | 71 | 0.73 |
+| 42 | 8 | 480 | 1684 | 58 | 58 | 71 | 0.71 |
 
 An error usually raises more than one observation. A bridge whose length is wrong in Schedule B is reported
 by the span arithmetic check and again by the comparison with the Main Report and the estimate.
@@ -68,6 +68,8 @@ These further observations are true findings, counted above under Observations.
 | S41 | Lane distribution factor of 0.5 used for a divided four-lane road | main_report | TR-02 | Yes | Lane distribution factor 0.5 is used; IRC:37 sets 0.75 for a divided 4-lane road (2 lanes each way) |
 | S48 | Crest vertical curve of 60 m, too short for the stopping sight distance | curve_report | GEO-11 | Yes | Crest curve of 60 m at 17+400 is shorter than the 280 m needed to see 180 m ahead at 100 km/h |
 | S42 | Base-case EIRR of 15.2% stated; the cost and benefit stream gives 11.4% | main_report | EC-01 | Yes | Base-case EIRR of 15.2% is stated; the DPR's own cost and benefit stream gives 11.4% |
+| S62 | Economic analysis extended to 30 operating years | main_report | EC-02, EC-01 | Yes | Economic analysis covers 30 operating years after construction |
+| S63 | Economic cost factor of 1.00 applied to civil cost | main_report | EC-03, EC-01 | Yes | Economic cost factor is above 0.90 (rounded value 1.00) |
 | S43 | Major bridge soffit 0.6 m above HFL; 1800 cumecs needs 1.2 m | main_report | HY-01 | Yes | Soffit of the major bridge at 32+168 is 600 mm above the HFL; IRC:5 requires 1,200 mm for a design discharge of 1,800 cumecs |
 | S44 | New pipe culvert of 900 mm diameter | schedule_b | STR-07 | Yes | The new pipe culvert at 11+000 has pipes of 900 mm diameter. New pipe culverts need a diameter of at least 1,200 mm. |
 | S45 | PCU total of one traffic count station overstated by 8% | main_report | TR-03 | Yes | Traffic count at TVC-1 (Ch. 8+400) totals 15,874 PCU per day; its vehicle counts give 14,698 PCU (8% more) |

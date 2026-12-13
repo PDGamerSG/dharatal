@@ -117,14 +117,16 @@ ECON_GROWTH = 0.065     # yearly growth of road user benefits
 ECON_EIRR = 15.2        # base-case EIRR the stream is built to give
 
 
-def economic_stream(capital_cr: float, target: float = ECON_EIRR) -> dict[str, Any]:
+def economic_stream(capital_cr: float, target: float = ECON_EIRR, operating_years: int = ECON_YEARS) -> dict[str, Any]:
     """Yearly economic costs and road user benefits (Rs crore) whose EIRR is ``target`` percent."""
     years, costs, shape = [], [], []
     for i, share in enumerate(ECON_BUILD):
         years.append(f"{ECON_START + i}-{(ECON_START + i + 1) % 100:02d}")
-        costs.append(capital_cr * share)
+        costs.append(round(capital_cr * share, 2))
         shape.append(0.0)
-    for t in range(1, ECON_YEARS + 1):
+    # The printed instalments must add up to the capital cost even after rounding.
+    costs[-1] = round(capital_cr - sum(costs[:-1]), 2)
+    for t in range(1, operating_years + 1):
         y = ECON_START + len(ECON_BUILD) + t - 1
         years.append(f"{y}-{(y + 1) % 100:02d}")
         costs.append(capital_cr * (0.01 + (0.06 if t % 6 == 0 else 0.0)))

@@ -1,4 +1,4 @@
-"""Economic viability (EC-01), clearance above HFL (HY-01) and pipe culvert diameter (STR-07)."""
+"""Economic analysis (EC-01 to EC-03), clearance above HFL (HY-01) and pipe culvert diameter (STR-07)."""
 
 import pytest
 
@@ -11,7 +11,7 @@ from dharatal.models import Document, Record, Source, Table
 from dharatal.pipeline import run_review
 from dharatal.synth import generate
 
-NEW_CHECKS = ("EC-01", "HY-01", "STR-07")
+NEW_CHECKS = ("EC-01", "EC-02", "EC-03", "HY-01", "STR-07")
 
 
 # ---- formulas and thresholds ----
@@ -153,6 +153,53 @@ def test_missing_sensitivity_cases_are_minor():
                          "and costs plus 15% and benefits minus 15%")
 
 
+@pytest.mark.parametrize("years", [1, 14, 15, 20, 21, 30])
+def test_analysis_period_counts_only_years_after_last_zero_benefit(years):
+    rows = [_rec("economic", f"y{i}", year=f"Y{i}", econ_benefit=0 if i in (1, 3) else 20)
+            for i in range(1, years + 4)]
+    ctx = _run(economics.analysis_period, rows)
+    assert ctx.runs[0].examined == 1
+    if 15 <= years <= 20:
+        assert not ctx.observations
+    else:
+        (obs,) = ctx.observations
+        assert obs.severity == "advisory" and "clause 2.8" in obs.requirement.ref
+        assert f"{years} operating year" in obs.title
+        assert [e.snippet for e in obs.evidence] == ["y3", f"y{years + 3}"]
+
+
+def test_analysis_period_needs_a_construction_year_and_separate_benefits():
+    for rows in ([], _stream(20)[1:], [_rec("economic", "net", net_benefit=-100)]):
+        ctx = _run(economics.analysis_period, rows)
+        assert not ctx.observations and ctx.runs[0].examined == 0 and ctx.runs[0].skipped_reason
+
+
+@pytest.mark.parametrize("cost", [79, 79.99, 80, 85, 90, 90.01, 91, 100])
+def test_cost_factor_uses_only_construction_costs(cost):
+    rows = [_rec("economic", "first", year="Y1", econ_cost=-30, econ_benefit=0),
+            _rec("economic", "second", year="Y2", econ_cost=-(cost - 30), econ_benefit=0),
+            _rec("economic", "maintenance", year="Y3", econ_cost=25, econ_benefit=40),
+            _rec("param", "civil", name="civil_cost_cr", value=100)]
+    ctx = _run(economics.economic_cost_factor, rows)
+    assert ctx.runs[0].examined == 1
+    if 80 <= cost <= 90:
+        assert not ctx.observations
+    else:
+        (obs,) = ctx.observations
+        assert obs.severity == "advisory" and "clause 5.6" in obs.requirement.ref
+        assert f"{cost / 100:.2f}" in obs.detail
+        assert [e.snippet for e in obs.evidence] == ["first", "second", "civil"]
+
+
+def test_cost_factor_needs_construction_costs_and_positive_civil_cost():
+    civil = _rec("param", "civil", name="civil_cost_cr", value=100)
+    zero = _rec("param", "zero", name="civil_cost_cr", value=0)
+    missing = _rec("economic", "missing", year="Y0", econ_benefit=0)
+    for rows in ([civil], _stream(20), _stream(20) + [zero], [missing, civil], _stream(20)[1:] + [civil]):
+        ctx = _run(economics.economic_cost_factor, rows)
+        assert not ctx.observations and ctx.runs[0].examined == 0 and ctx.runs[0].skipped_reason
+
+
 def test_low_clearance_is_flagged_and_existing_bridges_are_left_alone():
     low = _rec("hydrology", "h1", type="minor_bridge", chainage=12340.0, discharge=420.0, hfl=98.25, soffit_level=99.0)
     fine = _rec("hydrology", "h2", type="minor_bridge", chainage=15000.0, discharge=120.0, hfl=98.0, soffit_level=99.0)
@@ -202,6 +249,15 @@ def test_seeded_errors_are_found(reviews):
     assert by["EC-01"][0]["title"] == ("Base-case EIRR of 15.2% is stated; the DPR's own cost and benefit stream "
                                        "gives 11.4%")
     assert any("not economically viable" in o["title"] for o in by["EC-01"])
+    (period,) = by["EC-02"]
+    assert "30 operating years" in period["title"]
+    assert all(e["page"] and e["row"] for e in period["evidence"])
+    assert next(e["expect"] for e in truth if e["id"] == "S62") == ["EC-02", "EC-01"]
+    (factor,) = by["EC-03"]
+    assert "above 0.90" in factor["title"] and "factor of 1.00" in factor["detail"]
+    assert next(e["expect"] for e in truth if e["id"] == "S63") == ["EC-03", "EC-01"]
+    assert all(e["doc_kind"] == "main_report" and e["page"] for e in factor["evidence"])
+    assert len(factor["evidence"]) == 4
     (hfl,) = by["HY-01"]
     assert hfl["chainage"] == s43["chainage"] and "600 mm above the HFL" in hfl["title"]
     assert hfl["evidence"][0]["doc_kind"] == "main_report"
@@ -215,6 +271,13 @@ def test_consistent_package_raises_nothing_from_the_new_checks(reviews):
     _, result = reviews[False]
     assert not [o for o in result["observations"] if o["check_id"] in NEW_CHECKS]
     runs = {c["check_id"]: c for c in result["checks"]}
-    assert runs["EC-01"]["examined"] == 1
+    assert runs["EC-01"]["examined"] == runs["EC-02"]["examined"] == runs["EC-03"]["examined"] == 1
     assert runs["HY-01"]["examined"] >= 5
     assert runs["STR-07"]["examined"] >= 20
+
+
+@pytest.mark.parametrize("corrected, remaining", [("S62", "EC-03"), ("S63", "EC-02")])
+def test_economic_seeds_can_be_corrected_independently(tmp_path, corrected, remaining):
+    generate(str(tmp_path), skip={"S42", corrected})
+    result = run_review(str(tmp_path))
+    assert [o["check_id"] for o in result["observations"] if o["check_id"].startswith("EC-")] == [remaining]

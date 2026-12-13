@@ -124,8 +124,8 @@ identifier, which is what makes revision comparison and carried-over decisions w
 
 ## 2. Validation logic
 
-The 76 checks cover arithmetic (8), workbooks (5), quantity take-off (4), cross-document comparisons (6),
-land and right of way (4), code rules (20), the vertical profile (2), median openings (1), access control (1), traffic (7), economic viability (1),
+The 78 checks cover arithmetic (8), workbooks (5), quantity take-off (4), cross-document comparisons (6),
+land and right of way (4), code rules (20), the vertical profile (2), median openings (1), access control (1), traffic (7), economic viability (3),
 bridge width (1), hydrology (1), environmental clearance (1), completeness (5) and ground features (9). Each check reports
 how many items it examined and how many it flagged.
 
@@ -331,6 +331,11 @@ which the net benefits add up to zero (IRC:SP:30-2009 clause 7.6). It does the s
 sensitivity cases of the NHAI terms of reference (clause 6.1): costs plus 15%, benefits minus 15%, and both.
 A stated base-case EIRR more than 0.5 percentage points from the recomputed one is major. A recomputed EIRR
 below the 12% that clause 8.5 takes as the minimum acceptable rate is major. A missing sensitivity case is minor.
+
+| Id | Check | Method |
+|---|---|---|
+| EC-02 | Economic analysis period | Count operating years after the last zero-benefit year in the annual stream. Fewer than 15 or more than 20 years is advisory for highways (IRC:SP:30-2009 clause 2.8). |
+| EC-03 | Economic cost factor | Sum economic costs in zero-benefit construction years, excluding maintenance in operating years. Divide by the stated civil construction cost in Rs crore. A ratio outside 0.80–0.90 is advisory (IRC:SP:30-2009 clause 5.6). |
 
 ### Clearance above the flood level
 
@@ -635,9 +640,9 @@ review. Machine clients read the API with `Authorization: Bearer <token>` for an
 with BOQ, curve report and alignment. The alignment follows the open-map centre line of NH-753B (57 km), so the
 ground checks run on real geometry with real rivers and roads. The forest, sanctuary and tank polygons
 are synthetic. The clean report covers the forest diversion and wildlife review, and the schedules include
-a bridge across the tank. A second copy gets 56 known errors and an answer key. These include the
-omissions S34–S36, the land errors S37–S39, a three-day traffic count (S60) and 32,000 PCU per day
-without six-lane provision for new bridges (S61). `dharatal benchmark` reviews both and scores:
+a bridge across the tank. A second copy gets 58 known errors and an answer key. These include the
+omissions S34–S36, the land errors S37–S39, a three-day traffic count (S60), 32,000 PCU per day
+without six-lane provision for new bridges (S61), a 30-year economic analysis (S62) and an economic cost factor of 1.00 (S63). `dharatal benchmark` reviews both and scores:
 
 - **Detected**: an observation of the expected check exists for the seeded error.
 - **Evidence located**: that observation cites the document that holds the error.
@@ -648,9 +653,9 @@ without six-lane provision for new bridges (S61). `dharatal benchmark` reviews b
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 224 |
-| Detected | 224 (100%) |
-| Evidence located | 224 |
+| Seeded errors | 232 |
+| Detected | 232 (100%) |
+| Evidence located | 232 |
 | False alarms on the clean packages | 0 |
 | Review time per package (8 files, 463–479 records, 1,630–1,742 items examined) | 0.68–0.72 s |
 

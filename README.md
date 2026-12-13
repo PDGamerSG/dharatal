@@ -19,7 +19,7 @@ Every finding is an observation with its evidence (document, page, table, row, v
 
 | | |
 |---|---|
-| **Review** | 76 checks over every row of every table: arithmetic, the estimate's formulas, the pavement quantity take-off, agreement between volumes, land acquisition and right of way, the traffic chapter (count duration, design msa, PCU totals, lanes against design-year traffic, the IRC:37 floors for growth rate and subgrade CBR), the EIRR and its sensitivity cases, flood clearance and six-lane width of new bridges, sight distance over crests and the spacing of grade changes, grade separation at NH and SH crossings, median opening spacing, access of village roads, pedestrian crossings near schools and hospitals, the environmental clearance trigger, forest, protected areas and water bodies on the ground, the IRC and MoRTH rule pack, completeness, and the crossings of the alignment on the ground. Each finding cites the page, table, row or cell, and the workbench opens the page with the row outlined. Scanned pages are read by Sarvam Vision. |
+| **Review** | 78 checks over every row of every table: arithmetic, the estimate's formulas, the pavement quantity take-off, agreement between volumes, land acquisition and right of way, the traffic chapter (count duration, design msa, PCU totals, lanes against design-year traffic, the IRC:37 floors for growth rate and subgrade CBR), the EIRR and its sensitivity cases, flood clearance and six-lane width of new bridges, sight distance over crests and the spacing of grade changes, grade separation at NH and SH crossings, median opening spacing, access of village roads, pedestrian crossings near schools and hospitals, the environmental clearance trigger, forest, protected areas and water bodies on the ground, the IRC and MoRTH rule pack, completeness, and the crossings of the alignment on the ground. Each finding cites the page, table, row or cell, and the workbench opens the page with the row outlined. Scanned pages are read by Sarvam Vision. |
 | **Weight** | A crossing with no structure is priced at the DPR's own rates: what it would cost as a change of scope. |
 | **Decide** | Accept, reject (with a remark) or refer each finding, typed or dictated. The decision log is hash-chained, so a later edit shows. |
 | **Board** | Every observation in the latest submission of each project on one board: to review, referred, accepted, rejected. The most severe come first, with the cost of a missing structure on its card. Move a card to record the decision (a rejection asks for the remark); open it to see the evidence. |
@@ -33,9 +33,9 @@ Every finding is an observation with its evidence (document, page, table, row, v
 
 | Measure | Value |
 |---|---|
-| Seeded errors (4 synthetic packages, 56 each) | 224 |
-| Detected | 224 |
-| Detected with evidence in the document that holds the error | 224 |
+| Seeded errors (4 synthetic packages, 58 each) | 232 |
+| Detected | 232 |
+| Detected with evidence in the document that holds the error | 232 |
 | Observations raised on the 4 clean packages (false alarms) | 0 |
 | Review time per package (8 files, 463–479 records) | under 1 second |
 
@@ -55,7 +55,7 @@ uv venv --python 3.11
 uv pip install -e ".[dev]"
 ```
 
-Write a synthetic DPR with 56 seeded errors and review it:
+Write a synthetic DPR with 58 seeded errors and review it:
 
 ```bash
 .venv/bin/dharatal synth ../data/demo
@@ -84,7 +84,7 @@ cd ../engine && .venv/bin/dharatal serve
 
 Open http://127.0.0.1:8000 and choose **Load demo project**.
 
-The demo loads a synthetic DPR with 56 planted errors (R1) and a resubmission that corrects ten of them (R2).
+The demo loads a synthetic DPR with 58 planted errors (R1) and a resubmission that corrects ten of them (R2).
 
 | | |
 |---|---|
