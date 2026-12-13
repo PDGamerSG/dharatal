@@ -109,9 +109,32 @@ def _first_wins(roles: list[str | None]) -> list[str | None]:
     return out
 
 
+def _traffic_roles(table: Table, base: list[str | None]) -> list[str | None] | None:
+    """Roles of a classified traffic count (vehicle classes as columns), or None for any other table.
+
+    Each vehicle column keeps its own role (``veh:truck:7``), as a count may split one class over
+    several columns (two-axle and three-axle trucks).
+    """
+    lex = lexicon()
+    traffic = [lex.role_of(h, traffic=True) for h in table.header]
+    classes = [r for r in traffic if r and r.startswith("veh:")]
+    if len(classes) < 3 or not {"total_pcu", "total_vehicles"} & set(traffic):
+        return None
+    roles: list[str | None] = []
+    for col, (t, b) in enumerate(zip(traffic, base)):
+        if t and t.startswith("veh:"):
+            roles.append(f"{t}:{col}")
+        else:
+            roles.append(t or (b if b in CH_ROLES or b == "sl" else None))
+    return roles
+
+
 def table_layout(table: Table) -> Layout:
     lex = lexicon()
     base = [lex.role_of(h) for h in table.header]
+    traffic = _traffic_roles(table, base)
+    if traffic is not None:
+        return Layout(roles=_first_wins(traffic), frame="design" if any(r in CH_ROLES for r in traffic) else None)
     # A bridge's total width is still a structure width.
     context = " ".join(filter(None, [table.caption, table.section]))
     if "tcs_type" not in base and not re.search(r"cross[\s-]*section|\btcs\b", context, re.I):
@@ -167,6 +190,8 @@ def table_kind(table: Table, roles: list[str | None]) -> str | None:
     context = " ".join(filter(None, [table.caption, table.section])).lower()
     if not any(table.header):
         return "count" if _label_value_counts(table) else None
+    if any(r.startswith("veh:") for r in have):
+        return "traffic_count"
     if {"quantity", "rate", "amount"} <= have:
         return "boq"
     located = bool({"chainage", "ch_from"} & have)
@@ -365,6 +390,8 @@ def records_from_table(doc: Document, table: Table) -> tuple[str | None, list[Re
                     continue
                 text = cells[col]
                 header = table.header[col].lower()
+                if kind == "traffic_count" and role.startswith("veh:") and _BLANK.match(text):
+                    text = "0"  # a dash in a count is no vehicles of that class
                 if _BLANK.match(text):
                     if role not in ("sl", "remarks", "side", "name", "structure_part") and not role.startswith(("existing_", "design_")):
                         blanks.append(table.header[col])
@@ -423,6 +450,10 @@ def records_from_table(doc: Document, table: Table) -> tuple[str | None, list[Re
                     value = parse_number(text)
                     if value is None:
                         continue
+                elif role.startswith("veh:") or role in ("total_pcu", "total_vehicles"):
+                    value = parse_number(text)
+                    if value is None:
+                        continue
                 elif role in NUMERIC_ROLES:
                     value = parse_number(text)
                     twin = _SPAN.fullmatch(text.strip()) if role in ("width", "carriageway_width") else None
@@ -474,6 +505,16 @@ def records_from_table(doc: Document, table: Table) -> tuple[str | None, list[Re
                         if hit:
                             rec.attrs["type"] = hit
                             break
+            elif kind == "traffic_count":
+                if not any(k.startswith("veh:") or k in ("total_pcu", "total_vehicles") for k in rec.attrs):
+                    continue
+                # A numeric column that is no known vehicle class: its vehicles are in the totals,
+                # but the reader cannot add them up or give them a PCU factor.
+                unread = [table.header[c] for c, r in enumerate(roles)
+                          if r is None and c < len(cells) and parse_number(cells[c]) is not None
+                          and not re.search(r"[A-Za-z]{2}", cells[c])]
+                if unread:
+                    rec.attrs["_unread"] = unread
             elif kind == "count":
                 label = str(
                     rec.attrs.get("type_text") or rec.attrs.get("description") or rec.attrs.get("facility") or ""

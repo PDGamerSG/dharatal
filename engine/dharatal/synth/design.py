@@ -60,6 +60,38 @@ TYPE_NAMES = {
 }
 
 
+# Classified traffic count: heading, class, PCU factor of IRC:64-1990 Table 1, daily count at the busiest station.
+VEHICLE_CLASSES = [
+    ("Car / Jeep / Van", "car", 1.0, 6200),
+    ("Three Wheeler", "three_wheeler", 1.0, 900),
+    ("Two Wheeler", "two_wheeler", 0.5, 4800),
+    ("LCV", "lcv", 1.5, 700),
+    ("Bus", "bus", 3.0, 400),
+    ("Truck (2/3-Axle)", "truck", 3.0, 850),
+    ("Multi Axle Truck", "mav", 4.5, 550),
+    ("Tractor Trailer", "tractor_trailer", 4.5, 120),
+    ("Cycle", "cycle", 0.5, 300),
+    ("Bullock Cart", "bullock_cart", 8.0, 10),
+]
+COUNT_STATIONS = [("TVC-1", 8400, 0.82), ("TVC-2", 27600, 1.0), ("TVC-3", 49200, 0.91)]
+BASE_YEAR, DESIGN_YEAR = 2025, 2045
+
+
+def pcu(counts: dict[str, int]) -> float:
+    factor = {key: f for _, key, f, _ in VEHICLE_CLASSES}
+    return sum(n * factor[k] for k, n in counts.items())
+
+
+def traffic_counts(seed: int) -> list[dict[str, Any]]:
+    """Average daily traffic at each count station, by vehicle class."""
+    rng = random.Random(seed + 1000)  # its own stream: the rest of the design does not change
+    stations = []
+    for name, ch, scale in COUNT_STATIONS:
+        counts = {key: round(n * scale * rng.uniform(0.95, 1.05)) for _, key, _, n in VEHICLE_CLASSES}
+        stations.append({"name": name, "ch": ch, "counts": counts})
+    return stations
+
+
 def span_text(s: dict[str, Any]) -> str:
     if s["type"] == "pipe_culvert":
         return f"{s['n']} x {s['span']:.1f} m dia"
@@ -239,6 +271,8 @@ def build_design(seed: int = 7) -> dict[str, Any]:
         {"layer": "Granular Sub-Base (GSB)", "mm": 200},
     ]
 
+    counts = traffic_counts(seed)
+    busiest = round(max(pcu(st["counts"]) for st in counts))
     design: dict[str, Any] = {
         "name": "Synthetic DPR: four-laning on the open-map centre line of NH-753B",
         "nh": fix["ref"],
@@ -252,6 +286,10 @@ def build_design(seed: int = 7) -> dict[str, Any]:
         "msa": 30,
         # IRC:37-2018: 365 x [(1.05^20 - 1) / 0.05] x 1,325 CVPD each way x 0.75 x 2.5 = 30.0 msa
         "traffic": {"cvpd": 2650, "growth": 5.0, "vdf": 2.5, "ldf": 0.75},
+        "traffic_counts": counts,
+        # The busiest station, grown at 5% a year over the 20 years to the design year.
+        "projection": {"base_year": BASE_YEAR, "design_year": DESIGN_YEAR, "base_pcu": busiest,
+                       "design_pcu": round(busiest * 1.05 ** (DESIGN_YEAR - BASE_YEAR))},
         "cbr": 8,
         "design_life": 20,
         "structures": structures,

@@ -15,7 +15,10 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 
 from ..chainage import format_chainage as km
 from ..geo.alignment import write_kml
-from .design import FOREST_END, FOREST_START, RESERVE_OFFSET, RESERVE_START, TYPE_NAMES, boq_total, hydrology, span_text
+from .design import (
+    FOREST_END, FOREST_START, RESERVE_OFFSET, RESERVE_START, TYPE_NAMES, VEHICLE_CLASSES, boq_total, hydrology, pcu,
+    span_text,
+)
 
 NOTICE = "Synthetic document for software testing. Not a real project."
 _styles = getSampleStyleSheet()
@@ -45,11 +48,13 @@ class Pdf:
         self.flow.append(Paragraph(text, BODY))
         self.flow.append(Spacer(1, 3))
 
-    def table(self, caption: str, header: list[str], rows: list[list[Any]], widths: list[float] | None = None) -> None:
+    def table(self, caption: str, header: list[str], rows: list[list[Any]], widths: list[float] | None = None,
+              pad: float | None = None, font: float | None = None) -> None:
         self.flow.append(Paragraph(caption, CAPTION))
-        data = [[Paragraph(f"<b>{h}</b>", CELL) for h in header]]
+        cell = CELL if font is None else ParagraphStyle(f"cell{font}", parent=CELL, fontSize=font, leading=font + 2)
+        data = [[Paragraph(f"<b>{h}</b>", cell) for h in header]]
         for row in rows:
-            data.append([Paragraph(str(c), CELL) for c in row])
+            data.append([Paragraph(str(c), cell) for c in row])
         t = Table(data, repeatRows=1, colWidths=[w * mm for w in widths] if widths else None)
         t.setStyle(
             TableStyle(
@@ -60,6 +65,7 @@ class Pdf:
                     ("TOPPADDING", (0, 0), (-1, -1), 2),
                     ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
                 ]
+                + ([("LEFTPADDING", (0, 0), (-1, -1), pad), ("RIGHTPADDING", (0, 0), (-1, -1), pad)] if pad is not None else [])
             )
         )
         self.flow.append(t)
@@ -284,6 +290,23 @@ def write_main_report(v: dict[str, Any], path: str) -> None:
         f"Commercial traffic in the year of opening is {t['cvpd']:,} commercial vehicles per day in both directions, "
         f"growing at {t['growth']:.1f}% a year. The vehicle damage factor adopted is {t['vdf']} and the lane distribution "
         f"factor is {t['ldf']} for each direction."
+    )
+    rows = []
+    for st in v["traffic_counts"]:
+        daily = [st["counts"][key] for _, key, _, _ in VEHICLE_CLASSES]
+        stated = st.get("pcu_print", pcu(st["counts"]))
+        rows.append([st["name"], km(st["ch"]), *[f"{n:,}" for n in daily], f"{sum(daily):,}", f"{round(stated):,}"])
+    pdf.table(
+        "Table 3.1: Classified traffic volume count (average daily traffic, vehicles per day)",
+        ["Count Station", "Location (km)", *[h for h, _, _, _ in VEHICLE_CLASSES], "Total Vehicles", "Total PCU"],
+        rows, [12, 13] + [12.4] * len(VEHICLE_CLASSES) + [13, 12], pad=2, font=7,
+    )
+    pr = v["projection"]
+    busiest = max(v["traffic_counts"], key=lambda st: pcu(st["counts"]))
+    pdf.p(
+        f"The busiest count station, {busiest['name']} at km {km(busiest['ch'])}, carries {pr['base_pcu']:,} PCU per day "
+        f"in the base year {pr['base_year']}. With the growth rates adopted, this traffic is projected to reach "
+        f"{pr['design_pcu']:,} PCU per day by {pr['design_year']}, the design year at the end of the concession period."
     )
     pdf.h("4 Engineering Surveys and Investigations")
     pdf.p("Topographic survey and material investigation were completed for the full length.")

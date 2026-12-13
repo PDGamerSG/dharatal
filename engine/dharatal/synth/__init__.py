@@ -13,7 +13,7 @@ import json
 import os
 from typing import Any, Callable
 
-from .design import FOREST_START, RESERVE_START, TANK_BRIDGE, build_boq, build_design, economic_stream, hydrology
+from .design import FOREST_START, RESERVE_START, TANK_BRIDGE, build_boq, build_design, economic_stream, hydrology, pcu
 from .writer import FILES, write_package
 
 ALL_VIEWS = list(FILES)
@@ -300,6 +300,19 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
 
     _everywhere(views, narrow)
     add("S44", ["STR-07"], "schedule_b", "New pipe culvert of 900 mm diameter", pipe_ch)
+    settle()
+
+    # ---- traffic count and capacity (IRC:64, IRC:SP:84) ----
+    checkpoint()
+    station = views["main_report"]["traffic_counts"][0]
+    station["pcu_print"] = round(pcu(station["counts"]) * 1.08)
+    add("S45", ["TR-03"], "main_report", "PCU total of one traffic count station overstated by 8%", station["ch"], hint="PCU")
+    settle()
+
+    checkpoint()
+    m = views["main_report"]
+    m["projection"] = {**m["projection"], "design_pcu": round(m["projection"]["base_pcu"] * 3.7)}
+    add("S46", ["TR-04"], "main_report", "Design-year traffic above the six-lane warrant of the proposed four lanes", hint="six lanes")
     settle()
 
     # ---- completeness ----
