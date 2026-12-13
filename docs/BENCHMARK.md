@@ -14,18 +14,18 @@ reviews both, and scores the result. See `engine/dharatal/synth` for the generat
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 192 |
-| Detected | 192 |
+| Seeded errors | 196 |
+| Detected | 196 |
 | Recall | 100.0% |
-| Detected with evidence in the document that holds the error | 192 |
+| Detected with evidence in the document that holds the error | 196 |
 | Observations raised on the clean packages (false alarms) | 0 |
 
 | Seed | Files | Records | Items examined | Seeded | Detected | Observations | Review time (s) |
 |---|---|---|---|---|---|---|---|
-| 7 | 8 | 464 | 1640 | 48 | 48 | 61 | 0.65 |
-| 11 | 8 | 456 | 1601 | 48 | 48 | 61 | 0.63 |
-| 23 | 8 | 444 | 1512 | 48 | 48 | 61 | 0.64 |
-| 42 | 8 | 452 | 1566 | 48 | 48 | 61 | 0.65 |
+| 7 | 8 | 484 | 1682 | 49 | 49 | 62 | 0.69 |
+| 11 | 8 | 475 | 1641 | 49 | 49 | 62 | 0.68 |
+| 23 | 8 | 464 | 1554 | 49 | 49 | 62 | 0.68 |
+| 42 | 8 | 471 | 1606 | 49 | 49 | 62 | 0.66 |
 
 An error usually raises more than one observation. A bridge whose length is wrong in Schedule B is reported
 by the span arithmetic check and again by the comparison with the Main Report and the estimate.
@@ -73,6 +73,7 @@ These further observations are true findings, counted above under Observations.
 | S45 | PCU total of one traffic count station overstated by 8% | main_report | TR-03 | Yes | Traffic count at TVC-1 (Ch. 8+400) totals 15,874 PCU per day; its vehicle counts give 14,698 PCU (8% more) |
 | S46 | Design-year traffic above the six-lane warrant of the proposed four lanes | main_report | TR-04 | Yes | Design-year traffic of 65,024 PCU per day is above the 60,000 PCU per day at which a four-lane road is to be widened to six lanes |
 | S49 | State Highway crossing provided as an at-grade junction | all | GT-08 | Yes | Crossing with SH205 at 47+037 is an at-grade junction; a VUP or VOP is required |
+| S50 | Median opening 1.2 km from the previous one in open country | schedule_b | MO-01 | Yes | Median openings at 10+760 and 11+960 are 1,200 m apart; open country needs 2,000 m |
 | S23 | No Road Safety Audit in the submission | all | CP-01 | Yes | Road Safety Audit is not in the submission |
 | S24 | Span arrangement left blank for two culverts | schedule_b | CP-03 | Yes | 2 rows with blank or undecided cells in 'Table 5.3: Culverts to be constructed' of Schedule B (Development of the Project Highway).pdf |
 | S25 | Broken cross-reference text left in the report | main_report | CP-04 | Yes | 1 placeholder or broken reference left in DPR Main Report.pdf |

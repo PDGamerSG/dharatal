@@ -223,6 +223,8 @@ def table_kind(table: Table, roles: list[str | None]) -> str | None:
             return "structure"
         return "segment"
     if "chainage" in have:
+        if re.search(r"median\s+opening", context):
+            return "median"
         if {"junction_type", "cross_road"} & have or re.search(r"junction|intersection", context):
             return "junction"
         if {"structure_type", "span"} & have or lexicon().structure_type(context):
@@ -494,7 +496,7 @@ def records_from_table(doc: Document, table: Table) -> tuple[str | None, list[Re
                 if not rec.is_total and ("ch_from" not in rec.attrs or "ch_to" not in rec.attrs):
                     continue
                 rec.scope = _scope(doc.kind, table.caption, table.section, frame=frame)
-            elif kind in ("junction", "facility", "location"):
+            elif kind in ("junction", "facility", "location", "median"):
                 if "chainage" not in rec.attrs and not rec.is_total:
                     continue
                 rec.scope = _scope(doc.kind, table.caption, table.section, frame=frame)

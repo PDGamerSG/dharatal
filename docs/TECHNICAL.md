@@ -124,8 +124,8 @@ identifier, which is what makes revision comparison and carried-over decisions w
 
 ## 2. Validation logic
 
-The 68 checks cover arithmetic (8), workbooks (5), quantity take-off (4), cross-document comparisons (6),
-land and right of way (4), code rules (20), the vertical profile (1), traffic (4), economic viability (1),
+The 69 checks cover arithmetic (8), workbooks (5), quantity take-off (4), cross-document comparisons (6),
+land and right of way (4), code rules (20), the vertical profile (1), median openings (1), traffic (4), economic viability (1),
 hydrology (1), environmental clearance (1), completeness (5) and ground features (8). Each check reports
 how many items it examined and how many it flagged.
 
@@ -273,6 +273,12 @@ DPR serves with a junction (GT-03 reports crossings served by nothing). If the j
 grade separated (VUP, VOP, flyover, interchange and the like) and no underpass or overpass is listed within
 reach, the finding is major. A crossing within 500 m of either end is the project's terminal junction and is
 left out.
+
+### Median openings
+
+MO-01 reads the list of median openings in Schedule B and applies IRC:SP:84-2019 clause 2.14.1: openings in open
+country no closer than 2 km, and in a built-up area no closer than 500 m. A pair counts as built-up only when
+both openings are marked so; a closer pair is major.
 
 ### Sight distance over a crest
 
@@ -601,7 +607,7 @@ review. Machine clients read the API with `Authorization: Bearer <token>` for an
 with BOQ, curve report and alignment. The alignment follows the open-map centre line of NH-753B (57 km), so the
 ground checks run on real geometry with real rivers and roads. The forest, sanctuary and tank polygons
 are synthetic. The clean report covers the forest diversion and wildlife review, and the schedules include
-a bridge across the tank. A second copy gets 48 known errors of 48 kinds and an answer key, including the
+a bridge across the tank. A second copy gets 49 known errors of 49 kinds and an answer key, including the
 omissions S34–S36 and the land errors S37–S39. `dharatal benchmark` reviews both and scores:
 
 - **Detected**: an observation of the expected check exists for the seeded error.
@@ -613,9 +619,9 @@ omissions S34–S36 and the land errors S37–S39. `dharatal benchmark` reviews 
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 192 |
-| Detected | 192 (100%) |
-| Evidence located | 192 |
+| Seeded errors | 196 |
+| Detected | 196 (100%) |
+| Evidence located | 196 |
 | False alarms on the clean packages | 0 |
 | Review time per package (8 files, 370–392 records, 1,367–1,476 items examined) | 0.54–0.67 s |
 

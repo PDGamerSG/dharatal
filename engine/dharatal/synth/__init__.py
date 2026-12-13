@@ -329,6 +329,16 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     add("S49", ["GT-08"], "all", "State Highway crossing provided as an at-grade junction", target)
     settle()
 
+    # ---- median openings too close (IRC:SP:84 clause 2.14.1) ----
+    checkpoint()
+    b = views["schedule_b"]
+    # Move one opening back to 1.2 km after the one before it: that pair is too close, and the
+    # gap to the next one only grows, so exactly one pair breaks the rule.
+    moved = b["medians"][4]
+    moved["ch"] = b["medians"][3]["ch"] + 1200
+    add("S50", ["MO-01"], "schedule_b", "Median opening 1.2 km from the previous one in open country", moved["ch"])
+    settle()
+
     # ---- completeness ----
     checkpoint()
     b, m, c, cr = views["schedule_b"], views["main_report"], views["cost_estimate"], views["curve_report"]

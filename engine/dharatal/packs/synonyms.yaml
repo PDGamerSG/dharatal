@@ -48,6 +48,8 @@ roles:
     any: ['profile\s+curve\s+length', 'curve\s+length', 'length\s+of\s+curve']
   - role: structure_length
     any: ['total\s+length', 'length\s+of\s+(bridge|structure)']
+  - role: setting
+    any: ['^setting', 'location\s+type', 'area\s+type', 'built[\s-]*up\s*/\s*open']
   - role: length
     any: ['length']
   - role: structure_part
