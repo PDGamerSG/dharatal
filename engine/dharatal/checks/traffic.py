@@ -282,7 +282,7 @@ def lane_capacity(ctx: ReviewContext) -> None:
     growth = ""
     if base is not None and base[0]:
         evidence.append(ev("Base-year traffic", base[1], "value", f"{fmt(base[0])} PCU per day"))
-        growth = f" It is {fmt(design / base[0], 2)} times the base-year traffic of {fmt(base[0])} PCU per day."
+        growth = f" The design-year traffic is {fmt(design / base[0], 2)} times the base-year traffic of {fmt(base[0])} PCU per day."
     assumed = (" Terrain was not stated by the officer and is taken as plain and rolling."
                if ctx.particulars.get("terrain_assumed") else "")
     low2, high2 = _two_lane(terrain)

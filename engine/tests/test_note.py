@@ -26,7 +26,7 @@ def test_recommendation_follows_the_rule():
     returned = paragraphs(_result([("critical", "accepted"), ("minor", "pending_review"), ("major", "rejected")]), review, project)
     text = "\n".join(t for _, t in returned)
     assert "returned to the consultant for compliance with 1 critical observation," in text
-    assert "accepted 1, rejected 1 and referred 0; 1 await a decision" in text
+    assert "accepted 1, rejected 1 and referred 0; 1 awaits a decision" in text
     assert "DPR consultant: Acme." in text
 
     clear = paragraphs(_result([("critical", "rejected"), ("minor", "accepted")]), review, project)

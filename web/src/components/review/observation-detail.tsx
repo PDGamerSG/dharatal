@@ -71,6 +71,7 @@ function Detail({ reviewId, observation, documents, languageModel, languages, on
   const [busy, setBusy] = useState<Decision | null>(null)
   const [wording, setWording] = useState<{ text: string | null; reason: string } | null>(null)
   const [wordingBusy, setWordingBusy] = useState(false)
+  const [kept, setKept] = useState<string | null>(observation.wording ?? null)
 
   const o = observation
   const evidence = o.evidence
@@ -99,6 +100,17 @@ function Detail({ reviewId, observation, documents, languageModel, languages, on
       toast.error(cause instanceof Error ? cause.message : "The wording was not drafted")
     } finally {
       setWordingBusy(false)
+    }
+  }
+
+  async function keep(text: string) {
+    try {
+      const answer = await api.keepWording(reviewId, o.id, text)
+      setKept(answer.wording)
+      if (answer.wording) setWording(null)
+      toast.success(answer.wording ? "The letter will use this wording" : "The letter will use the title")
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "The wording was not saved")
     }
   }
 
@@ -224,10 +236,28 @@ function Detail({ reviewId, observation, documents, languageModel, languages, on
               Draft wording
             </Button>
           </div>
+          {kept && (
+            <div className="flex flex-col items-start gap-1.5" data-testid="kept-wording">
+              <p className="max-w-[72ch] text-sm/relaxed">
+                <span className="font-medium">In the letter: </span>
+                {kept}
+              </p>
+              <Button variant="ghost" size="xs" onClick={() => keep("")}>
+                Use the title instead
+              </Button>
+            </div>
+          )}
           {wording && (
-            <p className="max-w-[72ch] text-sm/relaxed">
-              {wording.text ?? `No wording was kept. ${wording.reason}`}
-            </p>
+            <div className="flex flex-col items-start gap-1.5">
+              <p className="max-w-[72ch] text-sm/relaxed">
+                {wording.text ?? `No wording was drafted. ${wording.reason}`}
+              </p>
+              {wording.text && (
+                <Button variant="outline" size="xs" onClick={() => keep(wording.text as string)}>
+                  Use in the letter
+                </Button>
+              )}
+            </div>
           )}
         </section>
       )}
@@ -256,7 +286,7 @@ function Detail({ reviewId, observation, documents, languageModel, languages, on
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-sm font-semibold">Officer's decision</h3>
-          {o.decided_at && (
+          {o.decided_at && o.status !== "pending_review" && (
             <span className="text-xs text-muted-foreground">
               {DECISION_LABEL[o.status]} by {o.officer} on {when(o.decided_at)}
             </span>

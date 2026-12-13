@@ -679,6 +679,17 @@ def wording(rid: str, oid: str) -> dict[str, Any]:
     return llm.reword(obs)
 
 
+@app.put("/api/reviews/{rid}/observations/{oid}/wording")
+def keep_wording(rid: str, oid: str, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    """Keep wording for the letter (the letter then uses it in place of the title); empty text removes it."""
+    r = _review_or_404(rid)
+    if not any(o["id"] == oid for o in r.get("result", {}).get("observations", [])):
+        raise HTTPException(404, "Observation not found")
+    text = str(payload.get("text") or "").strip()[:2000]
+    store.save_wording(r["project_id"], oid, text)
+    return {"observation_id": oid, "wording": text or None}
+
+
 def _graph_call(fn, *args: Any) -> Any:
     if not graph.configured():
         raise HTTPException(503, "The review graph is off (set NEO4J_URI).")

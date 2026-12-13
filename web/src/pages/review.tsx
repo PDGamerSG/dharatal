@@ -295,7 +295,9 @@ function Workbench({ rid }: { rid: string }) {
                       Note for approval (English and {languageName})
                     </DropdownMenuItem>
                   )}
-                  {result.observations.some((o) => o.category === "ground") && (
+                  {result.observations.some(
+                    (o) => o.category === "ground" && o.status !== "rejected" && o.evidence.some((e) => e.kind === "ground" && e.lat != null),
+                  ) && (
                     <DropdownMenuItem
                       render={<a href={api.exportUrl(rid, "site-visit.docx", health?.languages ? language : undefined)} download />}
                     >

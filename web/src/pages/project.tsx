@@ -230,6 +230,9 @@ export function ProjectPage() {
         <section className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-base font-semibold">Decision log</h2>
+            {project.decision_log.length > 50 && (
+              <span className="text-xs text-muted-foreground">Latest 50 of {project.decision_log.length.toLocaleString("en-IN")}</span>
+            )}
             {project.log_check &&
               (project.log_check.ok ? (
                 <Badge variant="settled" title={`Chain head ${project.log_check.head ?? ""}`}>

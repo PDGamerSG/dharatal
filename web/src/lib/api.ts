@@ -622,6 +622,12 @@ export const api = {
       `/reviews/${rid}/observations/${oid}/wording`,
       { method: "POST" },
     ),
+  keepWording: (rid: string, oid: string, text: string) =>
+    call<{ observation_id: string; wording: string | null }>(`/reviews/${rid}/observations/${oid}/wording`, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text }),
+    }),
   rules: () => call<RulePack>("/rules"),
   feedback: () => call<Feedback>("/feedback"),
   graphStatus: () => call<GraphStatus>("/graph/status"),

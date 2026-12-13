@@ -186,8 +186,8 @@ test("the consultant's returned register is checked against the resubmission", a
   await page.goto(`/reviews/${r2}?tab=changes`)
   const check = page.getByTestId("compliance")
   await expect(check.getByText("1 claimed complied but found again.")).toBeVisible()
-  await expect(check.getByRole("heading", { name: "1 not agreed, found again" })).toBeVisible()
-  await expect(check.getByRole("heading", { name: "1 claim borne out" })).toBeVisible()
+  await expect(check.getByRole("heading", { name: "Not agreed, found again: 1" })).toBeVisible()
+  await expect(check.getByRole("heading", { name: "Claims borne out: 1" })).toBeVisible()
 })
 
 test("a new project takes an upload and reviews it", async ({ page }) => {
