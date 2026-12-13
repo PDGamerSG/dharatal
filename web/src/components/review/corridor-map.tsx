@@ -346,9 +346,13 @@ export function CorridorMap({ result, focus }: Props) {
                           {c.length_m > 0 ? `${Math.round(c.length_m)} m, ${c.corridor_area_ha.toFixed(2)} ha` : "Near, not crossed"}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={c.mentioned_in_dpr ? "settled" : "critical"}>
-                            {c.mentioned_in_dpr ? "Addressed" : "Not addressed"}
-                          </Badge>
+                          {c.kind === "water_body" && !c.mentioned_in_dpr && c.length_m > 0 && c.length_m <= 30 ? (
+                            <Badge variant="outline">30 m or less: no structure required</Badge>
+                          ) : (
+                            <Badge variant={c.mentioned_in_dpr ? "settled" : "critical"}>
+                              {c.mentioned_in_dpr ? "Addressed" : "Not addressed"}
+                            </Badge>
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}

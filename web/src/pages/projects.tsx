@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useLoad } from "@/hooks/use-load"
 import { useTitle } from "@/hooks/use-title"
 import { api, type Project, type ReviewRow } from "@/lib/api"
-import { count, crore, SEVERITIES, SEVERITY_LABEL, when } from "@/lib/format"
+import { count, crore, nhNumber, SEVERITIES, SEVERITY_LABEL, when } from "@/lib/format"
 
 function latestDone(project: Project): ReviewRow | undefined {
   return [...project.reviews].reverse().find((review) => review.status === "done")
@@ -176,7 +176,7 @@ export function ProjectsPage() {
                         {project.name}
                       </Link>
                     </TableCell>
-                    <TableCell>{project.particulars.nh_number ? `NH-${project.particulars.nh_number}` : ""}</TableCell>
+                    <TableCell>{project.particulars.nh_number ? `NH-${nhNumber(String(project.particulars.nh_number))}` : ""}</TableCell>
                     <TableCell>{project.reviews.length}</TableCell>
                     <TableCell className="whitespace-normal">
                       <SeverityCounts summary={latest?.summary} />

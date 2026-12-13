@@ -54,7 +54,7 @@ def write_letter(
     project = result["project"]
     doc.add_heading("Observations on the Detailed Project Report", level=1)
     doc.add_paragraph(f"Project: {project.get('name', '')}")
-    doc.add_paragraph(f"National Highway: NH-{project.get('nh_number', '-')}        Review of: {review_day(result['generated_at'])}")
+    doc.add_paragraph(f"National Highway: {('NH-' + project['nh_number']) if project.get('nh_number') else '-'}        Review of: {review_day(result['generated_at'])}")
     note = doc.add_paragraph()
     run = note.add_run(
         f"{REVIEW_NOTE} The observations below were prepared with software assistance. "
@@ -74,7 +74,7 @@ def write_letter(
     doc.add_paragraph(
         f"Scope of this review: {cov['files']} files, {cov['pdf_pages_read']} of {cov['pdf_pages']} PDF pages and "
         f"{cov['sheets']} worksheets were read. {cov['checks_run']} checks examined {indian(cov['items_examined'])} items. "
-        f"{len(observations)} observations are listed."
+        f"{len(observations)} observation{' is' if len(observations) == 1 else 's are'} listed."
     )
 
     n = 0
@@ -112,7 +112,7 @@ def write_letter(
                     _indic(row[1].add_paragraph(), fields["detail"])
             meta = f"Ref {o['id']} | {o['check_id']}"
             if o.get("chainage") is not None:
-                meta += f" | Ch. {format_chainage(o['chainage'])}"
+                meta += f" | Ch. {format_chainage(round(o['chainage']))}"
             status = o.get("status", "pending_review")
             meta += " | " + ("Machine-generated, pending officer review" if status == "pending_review" else f"Officer: {status}")
             row[1].add_paragraph(meta).runs[0].italic = True

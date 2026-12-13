@@ -495,7 +495,7 @@ def count_reconciliation(ctx: ReviewContext) -> None:
         if stated == counted:
             continue
         from_text = c.get("origin") == "text"
-        label = lex.label(kind) if kind in lex.labels else str(c.get("label"))
+        label = lex.label(kind) if kind in lex.labels else str(c.get("label") or kind or "Structure").replace("_", " ").capitalize()
         evidence = [ev("Stated count", c, "count", str(stated))]
         if rows:
             evidence.append(ev(f"First of {counted} listed in {where}", rows[0]))
@@ -596,7 +596,7 @@ def _majority_param(ctx: ReviewContext, name: str) -> tuple[float, Record] | Non
 
 def foreign_identifiers(ctx: ReviewContext) -> None:
     run = ctx.start("XD-07", "No other highway's number is left in the text", "cross_document")
-    own = str(ctx.particulars.get("nh_number") or "").upper()
+    own = re.sub(r"^\s*N\.?\s*H\.?\s*[-:]?\s*", "", str(ctx.particulars.get("nh_number") or ""), flags=re.I).strip().upper()
     if not own:
         run.skipped_reason = "Project NH number not known."
         return

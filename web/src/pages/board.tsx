@@ -83,19 +83,29 @@ function Figures({ cards }: { cards: BoardCard[] }) {
   const low = exposed.reduce((sum, c) => sum + (c.cost_low ?? 0), 0)
   const high = exposed.reduce((sum, c) => sum + (c.cost_high ?? 0), 0)
   const decided = cards.length - open.length
+  // Crossings with no structure whose cost the BOQ could not price (no rate for the structure).
+  const unpriced = cards.filter((c) => c.status !== "rejected" && !c.cost_high && (c.check_id === "GT-01" || c.check_id === "GT-02")).length
+  // Never round up to 100% while a card still waits.
+  const share = cards.length ? Math.floor((decided / cards.length) * 100) : 0
   return (
     <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border lg:grid-cols-4">
       <Figure label="Awaiting decision" value={open.length.toLocaleString("en-IN")} note={`of ${count(cards.length, "observation")}`} />
       <Figure label="Critical awaiting" value={critical.length.toLocaleString("en-IN")} tone={critical.length ? "critical" : undefined} />
       <Figure
         label="Decided"
-        value={cards.length ? `${Math.round((decided / cards.length) * 100)}%` : "0%"}
+        value={`${share}%`}
         note={count(decided, "decision")}
       />
       <Figure
         label="Missing structures at stake"
-        value={high ? crore(high) : "None"}
-        note={high ? `${crore(low)} at the lower rate` : "No crossing without a structure"}
+        value={high ? crore(high) : unpriced ? "Not priced" : "None"}
+        note={
+          high
+            ? `${crore(low)} at the lower rate${unpriced ? `; ${count(unpriced, "crossing")} not priced` : ""}`
+            : unpriced
+              ? `${count(unpriced, "crossing")} without a structure; the BOQ has no rate to price them`
+              : "No crossing without a structure"
+        }
       />
     </dl>
   )

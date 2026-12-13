@@ -307,7 +307,16 @@ def create_project(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
         for k in ("nh_number", "lanes", "terrain", "start_chainage_km", "length_km", "alignment_reversed", "consultant", "dpr_date")
         if payload.get(k) not in (None, "")
     }
+    if "nh_number" in particulars:
+        particulars["nh_number"] = normal_nh(particulars["nh_number"])
+        if not particulars["nh_number"]:
+            del particulars["nh_number"]
     return store.create_project(name, particulars)
+
+
+def normal_nh(value: object) -> str:
+    """``NH-753B``, ``nh 753b`` and ``753B`` are one highway: ``753B``."""
+    return re.sub(r"^\s*N\.?\s*H\.?\s*[-:]?\s*", "", str(value), flags=re.I).strip().upper()
 
 
 @app.get("/api/projects/{pid}")
@@ -589,6 +598,13 @@ def export(rid: str, kind: str, lang_code: str = Query("en-IN", alias="lang")) -
     if "result" not in r:
         raise HTTPException(409, "Review is not complete")
     result = r["result"]
+    # The letter and the register name the project. A real upload has no project.json beside
+    # it, so take the name and highway the officer entered when the review has none.
+    owner = store.project(r["project_id"]) or {}
+    stated = dict(result.get("project") or {})
+    stated["name"] = stated.get("name") or owner.get("name") or ""
+    stated["nh_number"] = normal_nh(stated.get("nh_number") or owner.get("particulars", {}).get("nh_number") or "")
+    result = {**result, "project": stated}
     stem = f"DPR-review-R{r['revision']}"
     translations = None
     if kind == "letter.docx" and lang_code != "en-IN":

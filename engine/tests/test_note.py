@@ -48,3 +48,22 @@ def test_note_export_in_two_languages(configured, tmp_path, monkeypatch):
     hindi = client.get(f"/api/reviews/{r2}/export/note.docx?lang=hi-IN")
     text = "\n".join(p.text for p in Document(BytesIO(hindi.content)).paragraphs)
     assert "हिन्दी:" in text and "The English text governs" in text
+
+
+def test_referred_observations_do_not_return_the_dpr():
+    project = {"name": "P", "particulars": {}}
+    review = {"revision": 1, "label": "R1"}
+    text = "\n".join(t for _, t in paragraphs(_result([("critical", "referred"), ("minor", "pending_review")]), review, project))
+    assert "returned to the consultant" not in text
+    assert "Every critical or major observation that stands is referred (1)" in text
+    assert "0 critical or major observations are in that state" in text
+    assert "NH-753B" in text
+
+
+def test_unread_pages_are_not_said_to_be_read():
+    project = {"name": "P", "particulars": {}}
+    result = _result([("minor", "pending_review")])
+    result["coverage"]["pdf_pages_read"] = 38
+    text = "\n".join(t for _, t in paragraphs(result, {"revision": 1, "label": "R1"}, project))
+    assert "2 pages could not be read by machine and need a manual check" in text
+    assert "1 observation was raised" in text
