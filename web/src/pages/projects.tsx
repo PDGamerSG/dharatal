@@ -103,11 +103,11 @@ export function ProjectsPage() {
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div className="flex max-w-2xl flex-col gap-2">
-          <h1 className="text-3xl leading-tight font-bold">Does the DPR agree with itself, the codes and the ground?</h1>
+          <p className="eyebrow">Workbench</p>
+          <h1 className="text-3xl leading-tight font-semibold tracking-tight">Projects</h1>
           <p className="text-base/relaxed text-muted-foreground">
-            Dharatal reads every volume of a highway Detailed Project Report, recomputes its figures, tests its design
-            values against the rule pack, and lays its alignment over the map. Each finding points to the page it came
-            from.
+            Each project holds a highway DPR and its resubmissions. Upload the volumes, or load the synthetic demo, and
+            every submission is reviewed with all the checks. Open a project to compare submissions and record decisions.
           </p>
         </div>
         <div className="flex shrink-0 gap-2">
@@ -152,7 +152,7 @@ export function ProjectsPage() {
       {data && data.length > 0 && <Portfolio />}
 
       {data && data.length > 0 && (
-        <section className="rounded-lg border bg-sheet">
+        <section className="surface overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>

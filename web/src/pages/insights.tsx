@@ -63,7 +63,8 @@ export function InsightsPage() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1.5">
-          <h1 className="text-2xl font-bold">Insights across reviews</h1>
+          <p className="eyebrow">Review graph</p>
+          <h1 className="text-3xl font-semibold tracking-tight">Insights across reviews</h1>
           <p className="max-w-[80ch] text-sm/relaxed text-muted-foreground">
             One review says what is wrong with one DPR. The review graph in Neo4j links every finding to the documents, checks, clauses,
             structures and consultants behind it, so patterns across submissions and projects show here.

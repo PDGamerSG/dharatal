@@ -105,7 +105,8 @@ export function ServicesPage() {
     <div className="flex max-w-4xl flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1.5">
-          <h1 className="text-2xl font-bold">Services</h1>
+          <p className="eyebrow">System status</p>
+          <h1 className="text-3xl font-semibold tracking-tight">Services</h1>
           <p className="text-sm/relaxed text-muted-foreground">
             The checks need none of these. Each one adds a feature when it is
             configured on the server.
@@ -133,7 +134,7 @@ export function ServicesPage() {
       {!data && !error && <Skeleton className="h-72" />}
       {data && (
         <>
-          <div className="rounded-lg border bg-sheet" data-testid="services">
+          <div className="surface overflow-hidden" data-testid="services">
             <Table>
               <TableHeader>
                 <TableRow>

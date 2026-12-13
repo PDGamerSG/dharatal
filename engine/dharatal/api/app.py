@@ -389,11 +389,28 @@ async def upload_review(pid: str, files: list[UploadFile] = File(...), label: st
     return store.review(review["id"], with_result=False)
 
 
+DEMO_NAME = "Demo: synthetic DPR on the open-map centre line of NH-753B"
+_demo_lock = threading.Lock()
+
+
 @app.post("/api/demo")
 def demo() -> dict[str, Any]:
-    """A synthetic DPR with seeded errors, and a resubmission in which some are corrected."""
+    """A synthetic DPR with seeded errors, and a resubmission in which some are corrected.
+
+    With DHARATAL_DEMO_REUSE=1 (the open hosted site) a finished demo project is returned instead of
+    building another, so visitors who press the button do not fill the site with copies."""
+    with _demo_lock:
+        if os.environ.get("DHARATAL_DEMO_REUSE") == "1":
+            for existing in store.projects():
+                reviews = existing["reviews"]
+                if existing["name"] == DEMO_NAME and len(reviews) >= 2 and all(r["status"] == "done" for r in reviews):
+                    return store.project(existing["id"])
+        return _build_demo()
+
+
+def _build_demo() -> dict[str, Any]:
     p = store.create_project(
-        "Demo: synthetic DPR on the open-map centre line of NH-753B",
+        DEMO_NAME,
         {"nh_number": "753B", "lanes": 4, "terrain": "plain_rolling", "consultant": "Demo Consultants (synthetic)"},
     )
     first = store.create_review(p["id"], "R1: first submission (synthetic, seeded errors)")

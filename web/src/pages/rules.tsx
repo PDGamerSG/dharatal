@@ -28,7 +28,8 @@ export function RulesPage() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex max-w-3xl flex-col gap-2">
-        <h1 className="text-2xl leading-tight font-bold">Rule pack</h1>
+        <p className="eyebrow">IRC · MoRTH</p>
+        <h1 className="text-3xl leading-tight font-semibold tracking-tight">Rule pack</h1>
         <p className="text-base/relaxed text-muted-foreground">
           Design rules live in a data file, not in code. Each rule names the
           clause it relies on. A clause marked "to verify" has a value taken
@@ -56,7 +57,7 @@ export function RulesPage() {
                 {data.rules.checked_on}
               </span>
             </div>
-            <div className="rounded-lg border bg-sheet">
+            <div className="surface overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -138,7 +139,7 @@ export function RulesPage() {
               </p>
             </div>
             <div className="grid gap-4 lg:grid-cols-2">
-              <div className="rounded-lg border bg-sheet">
+              <div className="surface overflow-hidden">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -160,7 +161,7 @@ export function RulesPage() {
                   </TableBody>
                 </Table>
               </div>
-              <div className="rounded-lg border bg-sheet">
+              <div className="surface overflow-hidden">
                 <Table>
                   <TableHeader>
                     <TableRow>

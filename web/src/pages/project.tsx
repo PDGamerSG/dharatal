@@ -91,7 +91,7 @@ export function ProjectPage() {
       await api.deleteProject(pid)
       toast.success("Project deleted")
       // Replace the address: going back must not land on the deleted project.
-      navigate("/", { replace: true })
+      navigate("/projects", { replace: true })
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "The project was not deleted")
     }
@@ -102,7 +102,7 @@ export function ProjectPage() {
       <Alert variant="destructive">
         <AlertTitle>The project did not load</AlertTitle>
         <AlertDescription>
-          {error}. <Link to="/">Go to the project list</Link>
+          {error}. <Link to="/projects">Go to the project list</Link>
         </AlertDescription>
       </Alert>
     )
@@ -125,7 +125,7 @@ export function ProjectPage() {
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink render={<Link to="/" />}>Projects</BreadcrumbLink>
+              <BreadcrumbLink render={<Link to="/projects" />}>Projects</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
@@ -135,7 +135,7 @@ export function ProjectPage() {
         </Breadcrumb>
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="flex flex-col gap-2">
-            <h1 className="max-w-3xl text-2xl leading-tight font-bold">{project.name}</h1>
+            <h1 className="max-w-3xl text-3xl leading-tight font-semibold tracking-tight">{project.name}</h1>
             <div className="flex flex-wrap gap-1.5">
               {particulars
                 .filter(([key, value]) => !(key === "alignment_reversed" && !value))
@@ -178,7 +178,7 @@ export function ProjectPage() {
             Nothing is uploaded yet. Upload the first submission to start a review.
           </p>
         ) : (
-          <div className="rounded-lg border bg-sheet">
+          <div className="surface overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -250,7 +250,7 @@ export function ProjectPage() {
             Every decision carries the hash of the one before it. The exported register records the latest hash, so a later change to
             the log shows.
           </p>
-          <div className="rounded-lg border bg-sheet">
+          <div className="surface overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>

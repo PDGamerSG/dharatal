@@ -380,7 +380,8 @@ export function BoardPage() {
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="flex max-w-2xl flex-col gap-2">
-          <h1 className="text-3xl leading-tight font-bold">Board</h1>
+          <p className="eyebrow">Decisions</p>
+          <h1 className="text-3xl leading-tight font-semibold tracking-tight">Board</h1>
           <p className="text-base/relaxed text-muted-foreground">
             Every observation in the latest submission of each project, from the check that raised it to the officer's
             decision. The most severe come first. Open a card to see its evidence; move it to record the decision.
@@ -420,7 +421,7 @@ export function BoardPage() {
             <EmptyDescription>Observations appear here once a submission has been reviewed.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Link to="/" className={buttonVariants({ variant: "outline" })}>
+            <Link to="/projects" className={buttonVariants({ variant: "outline" })}>
               Go to the projects
             </Link>
           </EmptyContent>

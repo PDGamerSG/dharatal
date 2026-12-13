@@ -17,7 +17,7 @@ async function openFirstObservation(page: Page) {
 }
 
 test("the demo project loads two reviewed submissions", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/projects")
   await page.getByRole("button", { name: "Load demo project" }).first().click()
   await expect(page).toHaveURL(/\/reviews\/[a-f0-9]+/, { timeout: 60_000 })
   await expect(page.getByText(/76 observations: 5 critical, 56 major, 11 minor, 4 advisory/)).toBeVisible()
@@ -223,8 +223,24 @@ test("the consultant's returned register is checked against the resubmission", a
   await expect(check.getByRole("heading", { name: "Claims borne out: 1" })).toBeVisible()
 })
 
-test("a new project takes an upload and reviews it", async ({ page }) => {
+test("the home page shows the demo review and leads to the dashboard and the 3D map", async ({ page }) => {
   await page.goto("/")
+  await expect(page.getByRole("heading", { name: "Review a highway DPR in minutes, not months." })).toBeVisible()
+  await expect(page.getByText(/R1: first submission/).first()).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Everything an officer needs, on one site." })).toBeVisible()
+
+  await page.getByRole("main").getByRole("link", { name: "Open the live dashboard" }).click()
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(page.getByRole("heading", { name: "What this review found" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "What kind of problems" })).toBeVisible()
+
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "3D map" }).click()
+  await expect(page).toHaveURL(/\/map$/)
+  await expect(page.getByRole("heading", { name: /three dimensions/ })).toBeVisible()
+})
+
+test("a new project takes an upload and reviews it", async ({ page }) => {
+  await page.goto("/projects")
   await page.getByRole("button", { name: "New project" }).click()
   await page.getByLabel("Project name").fill("E2E upload project")
   await page.getByLabel("National Highway number").fill("753B")
@@ -305,7 +321,7 @@ test("the board moves observations across projects from review to a decision", a
 
 test("pages redirect, name the tab and lead back from a missing address", async ({ page }) => {
   await page.goto("/projects")
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/projects$/)
   await expect(page).toHaveTitle("Projects · Dharatal")
   await page.goto("/rule-pack")
   await expect(page).toHaveURL(/\/rules$/)
@@ -334,7 +350,7 @@ test("pages redirect, name the tab and lead back from a missing address", async 
     await page.goto(address)
     await expect(page).toHaveTitle(title)
     await page.getByRole("main").getByRole("link", { name: "Go to the project list" }).click()
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/projects$/)
   }
 
   const miss = await page.request.get("/api/no-such-call")
@@ -344,12 +360,12 @@ test("pages redirect, name the tab and lead back from a missing address", async 
 
 test("a deleted project is not reached again with the back button", async ({ page }) => {
   const project = await (await page.request.post("/api/projects", { data: { name: "E2E project to delete" } })).json()
-  await page.goto("/")
+  await page.goto("/projects")
   await page.getByRole("link", { name: "E2E project to delete" }).click()
   await expect(page).toHaveURL(new RegExp(`/projects/${project.id}$`))
   await page.getByRole("button", { name: "Delete project" }).click()
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete project" }).click()
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/projects$/)
   await expect(page.getByRole("link", { name: "E2E project to delete" })).toHaveCount(0)
   await page.goBack()
   await expect(page).not.toHaveURL(new RegExp(`/projects/${project.id}`))

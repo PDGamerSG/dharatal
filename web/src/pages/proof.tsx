@@ -59,7 +59,8 @@ export function ProofPage() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex max-w-3xl flex-col gap-2">
-        <h1 className="text-2xl leading-tight font-bold">Proof</h1>
+        <p className="eyebrow">Benchmark</p>
+        <h1 className="text-3xl leading-tight font-semibold tracking-tight">Proof</h1>
         <p className="text-base/relaxed text-muted-foreground">
           The engine writes synthetic DPRs, plants known errors in a copy of each, and reviews both. A check passes when it
           finds its planted error with evidence in the right document and raises nothing on the clean copy. This page runs
@@ -116,7 +117,7 @@ export function ProofPage() {
                 ))}
               </ToggleGroup>
             </div>
-            <div className="rounded-lg border bg-sheet">
+            <div className="surface overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
