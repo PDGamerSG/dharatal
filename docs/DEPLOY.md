@@ -17,7 +17,7 @@ Both run in Singapore, the Render region nearest to India.
 1. In the Render Dashboard choose **New > Blueprint** and pick this repository.
 2. Enter the two values the Blueprint asks for:
    - `SARVAM_API_KEY`: the Sarvam AI key for translation, read-out, dictation and wording. Leave it empty to run without them.
-   - `DHARATAL_PASSWORD`: the password for the workbench. Any user name is accepted with it. Leave it empty only for a demonstration without uploads.
+   - `DHARATAL_PASSWORD` is not in the Blueprint: the hosted demonstration is open so that anyone can try it. Add it under Environment to ask for a password (any user name is accepted with it).
 3. Apply. Render generates the Neo4j password (`GRAPH_PASSWORD`) and passes it, with the private host name of
    the Neo4j service, to the web service.
 

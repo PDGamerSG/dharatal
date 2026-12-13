@@ -1,6 +1,6 @@
 # Render Blueprint: the Dharatal workbench and its Neo4j review graph.
 # New > Blueprint in the Render Dashboard, pick this repository, then enter SARVAM_API_KEY
-# and DHARATAL_PASSWORD when asked. See docs/DEPLOY.md.
+# when asked. The site is open; add DHARATAL_PASSWORD in the dashboard to ask for a password. See docs/DEPLOY.md.
 
 services:
   - type: web
@@ -25,8 +25,6 @@ services:
         value: "1"
       - key: DHARATAL_PROOF_ON_START
         value: "1"
-      - key: DHARATAL_PASSWORD
-        sync: false
       - key: SARVAM_API_KEY
         sync: false
       - key: DHARATAL_OCR

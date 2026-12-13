@@ -1,7 +1,7 @@
 # Dharatal
 
 **Evidence-linked review of National Highway Detailed Project Reports.**
-Built for the NHAI Innovation Hackathon 8.0. Live at https://dharatal.pallabdas.me (password protected).
+Built for the NHAI Innovation Hackathon 8.0. Live at https://dharatal.pallabdas.me, open to anyone without a sign-in.
 
 Dharatal (धरातल, "ground level") reads a DPR submission and tests every claim three ways:
 
