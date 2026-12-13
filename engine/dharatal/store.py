@@ -34,6 +34,10 @@ CREATE TABLE IF NOT EXISTS replies (
     position TEXT, reply TEXT, received_at TEXT NOT NULL,
     PRIMARY KEY (project_id, review_id, observation_id)
 );
+CREATE TABLE IF NOT EXISTS wordings (
+    project_id TEXT NOT NULL, observation_id TEXT NOT NULL, text TEXT NOT NULL, saved_at TEXT NOT NULL,
+    PRIMARY KEY (project_id, observation_id)
+);
 CREATE TABLE IF NOT EXISTS translations (
     key TEXT PRIMARY KEY, lang TEXT NOT NULL, source TEXT NOT NULL, text TEXT NOT NULL, created_at TEXT NOT NULL
 );
@@ -99,7 +103,7 @@ class Store:
         return [self.project(r["id"]) for r in self._all("SELECT id FROM projects ORDER BY created_at DESC")]
 
     def delete_project(self, pid: str) -> None:
-        for table in ("decision_log", "decisions", "replies", "reviews"):
+        for table in ("decision_log", "decisions", "replies", "wordings", "reviews"):
             self._run(f"DELETE FROM {table} WHERE project_id=?", (pid,))
         self._run("DELETE FROM projects WHERE id=?", (pid,))
 
@@ -135,7 +139,10 @@ class Store:
             result = json.loads(raw)
             decisions = self.decisions(r["project_id"])
             replies = self.latest_replies(r["project_id"], r["revision"])
+            wordings = self.wordings(r["project_id"])
             for o in result["observations"]:
+                if o["id"] in wordings:
+                    o["wording"] = wordings[o["id"]]
                 d = decisions.get(o["id"])
                 if d:
                     o["status"], o["remark"], o["officer"], o["decided_at"] = d["status"], d["remark"], d["officer"], d["decided_at"]
@@ -177,6 +184,21 @@ class Store:
             )
             self._db.commit()
         return {"observation_id": observation_id, "status": status, "remark": remark, "officer": officer, "decided_at": at}
+
+    # ---- wording kept for the letter ----
+    def save_wording(self, pid: str, observation_id: str, text: str | None) -> None:
+        """Keep ``text`` as the observation's wording in the letter; empty text removes it."""
+        if text and text.strip():
+            self._run(
+                "INSERT INTO wordings VALUES (?,?,?,?) ON CONFLICT(project_id, observation_id) "
+                "DO UPDATE SET text=excluded.text, saved_at=excluded.saved_at",
+                (pid, observation_id, text.strip(), now()),
+            )
+        else:
+            self._run("DELETE FROM wordings WHERE project_id=? AND observation_id=?", (pid, observation_id))
+
+    def wordings(self, pid: str) -> dict[str, str]:
+        return {r["observation_id"]: r["text"] for r in self._all("SELECT observation_id, text FROM wordings WHERE project_id=?", (pid,))}
 
     def decisions(self, pid: str) -> dict[str, dict[str, Any]]:
         return {r["observation_id"]: dict(r) for r in self._all("SELECT * FROM decisions WHERE project_id=?", (pid,))}

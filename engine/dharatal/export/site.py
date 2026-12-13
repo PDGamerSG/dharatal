@@ -49,6 +49,18 @@ def site_rows(result: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
+def _places(n: int) -> str:
+    if n == 0:
+        return "No place needs verification on site."
+    return f"{n} {'place' if n == 1 else 'places'} to verify" + (", in order of chainage." if n > 1 else ".")
+
+
+def _cost(cost: dict[str, Any]) -> str:
+    low, high = cost["low"] / 1e7, cost["high"] / 1e7
+    span = f"₹ {low:,.2f} crore" if round(low, 2) == round(high, 2) else f"₹ {low:,.2f} to {high:,.2f} crore"
+    return f"If missed, the structure costs {span} at the DPR's rates."
+
+
 def write_site_sheet(result: dict[str, Any], project: dict[str, Any], path: str,
                      translate: Callable[[str], str | None] | None = None, language: str | None = None) -> int:
     rows = site_rows(result)
@@ -60,7 +72,7 @@ def write_site_sheet(result: dict[str, Any], project: dict[str, Any], path: str,
         setattr(section, side, Mm(12))
     doc.styles["Normal"].font.size = Pt(9)
     doc.add_heading("Site verification sheet", level=1)
-    doc.add_paragraph(f"Project: {project['name']}. Review of {review_day(result['generated_at'])}. {len(rows)} places to verify, in order of chainage.")
+    doc.add_paragraph(f"Project: {project['name']}. Review of {review_day(result['generated_at'])}. {_places(len(rows))}")
     intro = ("These locations need verification of a crossing, a mapped boundary or a clearance disclosure. "
              "Go to the coordinates, check what is on the ground, and fill in the last two columns.")
     doc.add_paragraph(intro)
@@ -89,7 +101,7 @@ def write_site_sheet(result: dict[str, Any], project: dict[str, Any], path: str,
             if t:
                 _indic(cells[4].add_paragraph(), t)
         if r["cost"]:
-            cells[4].add_paragraph(f"If missed, the structure costs ₹ {r['cost']['low'] / 1e7:,.2f} to {r['cost']['high'] / 1e7:,.2f} crore at the DPR's rates.")
+            cells[4].add_paragraph(_cost(r["cost"]))
         cells[5].text = ""
         cells[6].text = ""
     note = doc.add_paragraph()

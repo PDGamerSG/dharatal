@@ -49,20 +49,23 @@ def paragraphs(result: dict[str, Any], review: dict[str, Any], project: dict[str
          f"{cov['files']} files were read: {cov['pdf_pages_read']} of {cov['pdf_pages']} PDF pages and {cov['sheets']} worksheets. "
          f"{cov['checks_run']} checks examined {indian(cov['items_examined'])} items: arithmetic, the estimate's formulas, the quantity "
          f"take-off, agreement between volumes, the design codes, completeness, and the crossings of the alignment on the ground."
-         + (f" {cov['pdf_pages'] - cov['pdf_pages_read']} pages could not be read by machine and need a manual check." if cov['pdf_pages'] > cov['pdf_pages_read'] else "")),
+         + (f" {_plural(cov['pdf_pages'] - cov['pdf_pages_read'], 'page')} could not be read by machine and {'needs' if cov['pdf_pages'] - cov['pdf_pages_read'] == 1 else 'need'} a manual check." if cov['pdf_pages'] > cov['pdf_pages_read'] else "")),
         ("heading", "2. Observations"),
         ("para",
          f"{_plural(len(obs), 'observation')} {'was' if len(obs) == 1 else 'were'} raised. The reviewing officer accepted {decided['accepted']}, rejected "
-         f"{decided['rejected']} and referred {decided['referred']}; {decided['pending_review']} await a decision. "
+         f"{decided['rejected']} and referred {decided['referred']}; {decided['pending_review']} {'awaits' if decided['pending_review'] == 1 else 'await'} a decision. "
          f"Excluding rejected ones: " + ", ".join(f"{sev[s]} {SEVERITY_WORD[s]}" for s in SEVERITIES) + "."),
     ]
-    serious = [o for o in live if o["severity"] == "critical"][:8]
+    all_serious = [o for o in live if o["severity"] == "critical"]
+    serious = all_serious[:8]
     if serious:
         out.append(("para", "Critical observations:"))
         for o in serious:
             where = f" (Ch. {format_chainage(round(o['chainage']))})" if o.get("chainage") is not None else ""
             state = {"accepted": "accepted", "referred": "referred"}.get(o.get("status", ""), "pending")
-            out.append(("item", f"{o['title']}{where} [{o['check_id']}, {state}]"))
+            out.append(("item", f"{o['title'].rstrip('.')}{where} [{o['check_id']}, {state}]"))
+        if len(all_serious) > len(serious):
+            out.append(("para", f"...and {len(all_serious) - len(serious)} more in the register."))
     if change:
         out += [
             ("heading", f"3. Compliance since R{change['from']['revision']}"),

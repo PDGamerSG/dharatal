@@ -47,6 +47,24 @@ def test_demo_review_decisions_and_exports(client):
     assert png.status_code == 200 and png.content[:4] == b"\x89PNG"
     assert client.get(f"/api/reviews/{first['id']}/pages/{doc['id']}/999.png").status_code == 404
 
+    # Wording kept for the letter is merged into the observation and used in the letter in place of the title.
+    wid = observations[1]["id"]
+    kept = client.put(f"/api/reviews/{first['id']}/observations/{wid}/wording", json={"text": "  Kept wording for the letter.  "})
+    assert kept.status_code == 200 and kept.json()["wording"] == "Kept wording for the letter."
+    merged = next(o for o in client.get(f"/api/reviews/{first['id']}").json()["result"]["observations"] if o["id"] == wid)
+    assert merged["wording"] == "Kept wording for the letter."
+    import io
+
+    from docx import Document
+
+    letter = Document(io.BytesIO(client.get(f"/api/reviews/{first['id']}/export/letter.docx").content))
+    text = "\n".join(c.text for t in letter.tables for row in t.rows for c in row.cells)
+    assert "Kept wording for the letter." in text
+    client.put(f"/api/reviews/{first['id']}/observations/{wid}/wording", json={"text": ""})
+    cleared = next(o for o in client.get(f"/api/reviews/{first['id']}").json()["result"]["observations"] if o["id"] == wid)
+    assert not cleared.get("wording")
+    assert client.put(f"/api/reviews/{first['id']}/observations/nope/wording", json={"text": "x"}).status_code == 404
+
     for kind in ("register.xlsx", "letter.docx", "result.json"):
         r = client.get(f"/api/reviews/{first['id']}/export/{kind}")
         assert r.status_code == 200 and len(r.content) > 2000

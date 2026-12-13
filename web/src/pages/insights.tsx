@@ -49,7 +49,7 @@ export function InsightsPage() {
     setSyncing(true)
     try {
       const out = await api.graphSync()
-      toast.success(`Graph rebuilt from ${out.reviews} reviews`)
+      toast.success(`Graph rebuilt from ${count(out.reviews, "review")}`)
       await Promise.all([status.reload(), insights.reload()])
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "The graph was not rebuilt")

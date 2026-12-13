@@ -130,7 +130,7 @@ export function Coverage({ result }: { result: ReviewResult }) {
 
       <Section
         title="What was read"
-        lead={`${c.pdf_pages_read} of ${c.pdf_pages} PDF pages and ${c.sheets} sheets were read in ${c.files} files. ${c.tables_understood} of ${c.tables} tables were understood and gave ${c.records.toLocaleString("en-IN")} records. ${c.pdf_pages_ocr ? `${count(c.pdf_pages_ocr, "scanned page")} ${c.pdf_pages_ocr === 1 ? "was" : "were"} read by OCR (Sarvam Vision). ` : ""}${unread > 0 ? `${count(unread, "page")} had no readable text and ${unread === 1 ? "needs" : "need"} a manual look.` : "No page was left unread."}`}
+        lead={`${c.pdf_pages_read} of ${count(c.pdf_pages, "PDF page")} and ${count(c.sheets, "sheet")} were read in ${count(c.files, "file")}. ${c.tables_understood} of ${count(c.tables, "table")} ${c.tables_understood === 1 ? "was" : "were"} understood and gave ${c.records.toLocaleString("en-IN")} records. ${c.pdf_pages_ocr ? `${count(c.pdf_pages_ocr, "scanned page")} ${c.pdf_pages_ocr === 1 ? "was" : "were"} read by OCR (Sarvam Vision). ` : ""}${unread > 0 ? `${count(unread, "page")} had no readable text and ${unread === 1 ? "needs" : "need"} a manual look.` : "No page was left unread."}`}
       >
         <div className="rounded-lg border bg-sheet">
           <Table>

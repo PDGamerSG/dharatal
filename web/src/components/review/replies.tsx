@@ -14,7 +14,7 @@ import {
   type ConsultantReply,
   type ReplyPosition,
 } from "@/lib/api"
-import { chainage } from "@/lib/format"
+import { chainage, count } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 export const POSITION_LABEL: Record<ReplyPosition, string> = {
@@ -40,7 +40,7 @@ export function UploadReplies({
     try {
       const out = await api.uploadReplies(reviewId, file)
       toast.success(
-        `${out.imported} replies imported${out.unknown ? `, ${out.unknown} rows did not match an observation` : ""}`
+        `${count(out.imported, "reply", "replies")} imported${out.unknown ? `, ${count(out.unknown, "row")} did not match an observation` : ""}`
       )
       onDone()
     } catch (cause) {
@@ -134,7 +134,7 @@ const OUTCOME: Record<
     lead: "Raised earlier, not answered, and still in the DPR.",
   },
   verified: {
-    label: "Claim borne out",
+    label: "Claims borne out",
     lead: "Replied complied and not found again.",
     tone: "settled",
   },
@@ -178,7 +178,7 @@ export function ComplianceCheck({
   return (
     <div className="flex flex-col gap-4" data-testid="compliance">
       <p className="text-sm">
-        {data.replies} replies to R{data.from.revision}.{" "}
+        {count(data.replies, "reply", "replies")} to R{data.from.revision}.{" "}
         {data.counts.not_borne_out ? (
           <span className="font-semibold text-critical">
             {data.counts.not_borne_out} claimed complied but found again.
@@ -199,7 +199,7 @@ export function ComplianceCheck({
                   OUTCOME[k].tone === "settled" && "text-settled"
                 )}
               >
-                {rows.length} {OUTCOME[k].label.toLowerCase()}
+                {OUTCOME[k].label}: {rows.length}
               </h4>
               <p className="text-xs text-muted-foreground">{OUTCOME[k].lead}</p>
               <ul className="divide-y rounded-lg border bg-sheet">
@@ -222,6 +222,9 @@ export function ComplianceCheck({
                   </li>
                 ))}
               </ul>
+              {rows.length > 30 && (
+                <p className="text-xs text-muted-foreground">…and {rows.length - 30} more in the register.</p>
+              )}
             </section>
           )
         })}

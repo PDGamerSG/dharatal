@@ -343,7 +343,7 @@ def pedestrian_crossings(ctx: ReviewContext) -> None:
             detail=(f"Open map data shows {name}, a {what}, {fmt(round(offset))} m from the centre line at {km(round(at))}. "
                     + (f"The nearest underpass or overpass in the DPR is {fmt(round(dist))} m away, at {km(D(near))}. " if near is not None
                        else "The DPR lists no underpass or overpass. ")
-                    + "Pupils and patients cross here on foot."),
+                    + {"school": "Pupils", "college": "Students", "hospital": "Patients"}.get(what, "People") + " cross here on foot."),
             evidence=[Evidence(label=f"{what.capitalize()} on the map", value=f"{name} at {km(round(at))} ({f.coords[0][1]:.5f}, {f.coords[0][0]:.5f})",
                                kind="ground", lat=f.coords[0][1], lon=f.coords[0][0], url=f.url)]
                      + ([ev(f"Nearest crossing structure ({fmt(round(dist))} m away)", near)] if near is not None else []),
