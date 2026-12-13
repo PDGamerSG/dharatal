@@ -31,7 +31,7 @@ The engine has 83 checks, including nine against the ground.
 7. **Coverage statement.** Every check reports how many items it examined, not only what it flagged. Pages without a text layer are listed for manual review. This answers the notice's point that review today is sample-based: the tool states exactly what it did and did not examine.
 8. **Review workbench.** Observation list with filters, evidence viewer that shows the source page with the row highlighted, corridor view by chainage, officer decisions with mandatory remark on rejection, decision log.
 9. **Revision comparison.** On resubmission: which observations are resolved, which persist, which are new. Officer decisions carry forward.
-10. **Exports.** Observation register (Excel), observation letter with a column for the consultant's reply (Word), full result (JSON).
+10. **Exports.** Observation register (Excel), observation letter with a column for the consultant's reply (Word), observations on the map (KML), full result (JSON).
 11. **Optional language-model wording.** Rewrites one finding as letter prose. The wording is discarded if it contains any number that is not in the finding. Off by default; works with a model hosted inside the Authority's network.
 12. **Seeded-error benchmark.** A generator writes a consistent synthetic DPR and a copy with 62 known errors. Across four seeds, all 248 are detected with evidence in the right document and the clean packages raise no findings.
 13. **Quantity take-off (4).** Pavement layer quantities against the pavement design, against each other, against the prime coat and against the road's length and lanes, per abstract.
@@ -45,6 +45,11 @@ The engine has 83 checks, including nine against the ground.
 21. **Tamper-evident decision log.** Hash chain over every decision, verified on the project page.
 22. **Deployment.** Docker image, Render Blueprint with a private Neo4j service, Compose file, password sign-in, a services page that tests each connection, and end-to-end tests in CI.
 23. **Land and right of way (4).** Compare formation width with the proposed ROW, find missing or overlapping stretches, check acquisition areas and totals, and flag four-lane widths below the manual's minimum for review. With the three clearance checks the total is 58. The traffic checks (count duration, design msa, lane distribution, PCU totals, lanes against design-year traffic, the IRC:37 floors for growth rate and subgrade CBR), EIRR, flood clearance, six-lane width of new bridges, pipe diameter, crest sight distance, spacing of grade changes, grade separation at NH and SH crossings, median opening spacing and length, access of village roads, pedestrian crossings near schools and hospitals and the environmental clearance trigger, and four more rule-pack rules (superelevation on flat curves, paved shoulder width, WMM and GSB thickness), make it 83.
+24. **Proof page.** The seeded-error benchmark runs on the server; every check is listed with its clause and its score on planted errors.
+25. **Issued letter.** A numbered letter with addressee, subject and signature block; its SHA-256 goes into the hash-chained log.
+26. **Effect on the estimate.** Arithmetic errors in the BOQ carry the rupees by which they move the estimate; the header and the note add them up.
+27. **KML export and keyboard triage.** Observations on the map for Google Earth; j/k/a/f/r/u keys on the observation list.
+28. **Custom domain.** The workbench is served at dharatal.pallabdas.me from the Render Blueprint.
 
 ### Next, in order
 

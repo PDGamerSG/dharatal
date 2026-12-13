@@ -25,7 +25,7 @@ Every finding is an observation with its evidence (document, page, table, row, v
 | **Board** | Every observation in the latest submission of each project on one board: to review, referred, accepted, rejected. The most severe come first, with the cost of a missing structure on its card. Move a card to record the decision (a rejection asks for the remark); open it to see the evidence. |
 | **Proof** | The Proof page runs the seeded-error benchmark on the server and lists every check with the clause it relies on and how many of its planted errors it found, with the findings it raised on clean packages (none). |
 | **Resubmission** | Resolved, still open and new findings; the consultant's replies read back from the returned register, and every "complied" that the checks still find. |
-| **Issue** | Observation register (Excel), letter to the consultant, note for approval and site verification sheet (Word), each optionally bilingual. |
+| **Issue** | Observation register (Excel), letter to the consultant (issued with a number and entered in the log), note for approval and site verification sheet (Word), each optionally bilingual, and the observations on the map as KML for Google Earth. |
 | **Languages** | Every finding in Hindi or nine other Indian languages, read aloud, with numbers guarded (Sarvam AI). |
 | **Across projects** | A Neo4j review graph: findings carried over without correction, checks that fail across projects and consultants, structures traced through every list, and questions in plain words (Ask). |
 | **Trust** | Officer agreement per check from the decision log; a seeded-error benchmark; a coverage statement of what was and was not read. |
