@@ -293,6 +293,12 @@ function Workbench({ rid }: { rid: string }) {
                       Bilingual letter (English and {languageName})
                     </DropdownMenuItem>
                   )}
+                  <DropdownMenuItem
+                    render={<a href={api.issueUrl(rid, officer)} download />}
+                    title="A numbered letter with addressee, subject and signature block; its issue is entered in the hash-chained log"
+                  >
+                    Issue the letter (numbered, entered in the log)
+                  </DropdownMenuItem>
                   <DropdownMenuItem render={<a href={api.exportUrl(rid, "note.docx")} download />}>
                     Note for approval (Word)
                   </DropdownMenuItem>

@@ -575,6 +575,12 @@ exported observation register records the number of entries and the latest hash,
 also fixes the end of the log: removing the last entries changes the head. Entries written before the chain
 existed are kept and reported as not chained.
 
+**Issuing the letter.** "Issue the letter" in the export menu writes the letter as sent: a number
+(`DPR/<NH>/R<revision>/<serial>`), the date, the consultant as addressee, a subject, a covering paragraph and a
+signature block for the Project Director, with the head of the decision log at issue printed in the footer. The
+issue is entered in the same hash-chained log with the letter's number and the SHA-256 of the file, so a copy that
+differs from the one sent can be shown to differ. The project page lists it as "Letter issued".
+
 ### Scanned pages (Sarvam Vision)
 
 A page without a text layer is a scan. Without OCR the review lists it for manual reading (CP-05). With

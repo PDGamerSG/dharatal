@@ -267,7 +267,7 @@ export function ProjectPage() {
                     <TableCell className="text-muted-foreground">{when(entry.decided_at)}</TableCell>
                     <TableCell>{entry.officer}</TableCell>
                     <TableCell>
-                      <DecisionBadge status={entry.status} />
+                      {entry.status === "issued" ? <Badge variant="settled">Letter issued</Badge> : <DecisionBadge status={entry.status} />}
                     </TableCell>
                     <TableCell className="text-muted-foreground">{entry.observation_id}</TableCell>
                     <TableCell className="max-w-md whitespace-normal">{entry.remark}</TableCell>
