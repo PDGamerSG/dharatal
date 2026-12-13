@@ -621,6 +621,25 @@ map, the structure the DPR lists nearby, what to check, the cost if the structur
 what was seen and the photographs. With a second language each instruction is followed by its translation, kept
 only where every number is unchanged.
 
+### Map export (KML)
+
+The export menu writes the review as KML for Google Earth or any GIS: the submitted alignment, each observation
+that stands (rejected ones are left out) in a folder per severity, and each crossing with no structure. An
+observation is placed at its map evidence, or else at its chainage on the alignment. Each placemark carries the
+detail, the clause relied on and the suggested action.
+
+### Keyboard
+
+On the observation list, `j` and `k` move to the next and previous observation, `a` accepts it and `f` refers it
+(both move on), `r` opens the remark (a rejection needs one), `u` undoes the decision and `?` lists the keys. Keys do
+nothing while the officer types or while a dialog or menu is open.
+
+### Wording for the letter
+
+When the language model is on, the officer can draft plainer wording for an observation and keep it. Kept wording is
+stored per project and observation (`PUT /api/reviews/{rid}/observations/{oid}/wording`) and the letter prints it in
+place of the title; an empty text goes back to the title.
+
 ### Integration with other systems
 
 An authority's systems can follow the reviews without polling (`hooks.py`). With `DHARATAL_WEBHOOK_URL` set,
@@ -705,6 +724,15 @@ from the sample is in the repository.
 The observations that remain were each read against the source and are the kind an officer acts on:
 differences between a schedule and the estimate, counts that do not match lists, formula errors, hidden
 sheets and typed amounts. Their precision has to come from officer decisions, as described below.
+
+### The Proof page
+
+`GET /api/proof` runs the same benchmark on the server (seeds 7, 11, 23 and 42) and lists every check the
+pipeline runs with the clause it relies on (from the rule pack, or from the observations it raised) and how many
+of its planted errors it found. The first call starts the run in the background and answers 202 until it is
+done, in about half a minute; the result is kept on the data disk under a fingerprint of the checks, rule pack
+and generator, so it is computed again only when one of them changes. On Render the run starts with the server
+(`DHARATAL_PROOF_ON_START=1`). The workbench shows it on the Proof page.
 
 ### What this does and does not show
 

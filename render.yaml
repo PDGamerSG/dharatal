@@ -23,6 +23,8 @@ services:
         value: /var/data
       - key: DHARATAL_DEMO_ON_START
         value: "1"
+      - key: DHARATAL_PROOF_ON_START
+        value: "1"
       - key: DHARATAL_PASSWORD
         sync: false
       - key: SARVAM_API_KEY

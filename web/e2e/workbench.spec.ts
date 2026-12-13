@@ -98,6 +98,18 @@ test("the rule pack shows when each rule came into force", async ({ page }) => {
   await expect(page.getByText("In force from 2019").first()).toBeVisible()
 })
 
+test("the proof page runs the benchmark and lists every check with its clause", async ({ page }) => {
+  test.setTimeout(150_000)
+  await page.goto("/proof")
+  const figures = page.getByTestId("proof-figures")
+  await expect(figures).toBeVisible({ timeout: 120_000 })
+  await expect(figures).toContainText(/(\d+) of \1/)
+  await expect(figures).toContainText("findings on the 4 clean packages")
+  expect(await page.getByTestId("proof-check").count()).toBeGreaterThan(80)
+  await page.getByRole("group", { name: "Category" }).getByRole("button", { name: "Ground" }).click()
+  await expect(page.getByTestId("proof-check")).toHaveCount(9)
+})
+
 test("filters narrow the list by severity", async ({ page }) => {
   await page.goto(`/reviews/${r1}`)
   const boxes = page.getByRole("checkbox", { name: /^Select observation:/ })
