@@ -308,6 +308,25 @@ ones of 900 mm or more may be extended. STR-07 is a rule-pack rule. It reads the
 column ("1 x 0.9 m dia") of every proposed pipe culvert, skips existing ones, and reports one major finding
 per culvert however many documents list it.
 
+### Traffic count, capacity and environmental clearance
+
+TR-03 reads a table with at least three vehicle-class columns and a total as a classified traffic count. For
+each station, total vehicles must equal the sum of the classes, and total PCU must be within 1% of each count
+times its IRC:64-1990 Table 1 factor (cars 1.0, two-wheelers 0.5, LCVs 1.5, buses and trucks 3.0, multi-axle
+vehicles 4.5). A numeric column that is not a known vehicle class stops the check rather than guessing.
+
+TR-04 reads the base-year and design-year PCU per day. A two-lane road above its design service volume is
+major: 10,000 / 8,500 / 6,000 PCU per day for plain / rolling / hilly terrain (IRC:SP:73-2018 Table 2.8). A
+four-lane road above the traffic at which it is to be widened to six lanes (60,000 PCU per day in plain and
+rolling terrain, 30,000 in mountainous; IRC:SP:84-2019 Table 2.9 and clause 2.19) is major. A four-lane road
+whose design-year traffic a two-lane road could carry is advisory.
+
+EN-01 applies the EIA Notification 2006, item 7(f), as amended by S.O. 2559(E): expansion of a National
+Highway over 100 km with more than 40 m of additional right of way on the existing alignment, or 60 m on a
+bypass or realignment, needs prior environmental clearance. The length is the whole corridor's when the DPR
+says the package is part of one. If the trigger is met and no readable page mentions environmental clearance,
+EC, MoEF, the EIA Notification or PARIVESH, the finding is major.
+
 ### Completeness
 
 | Id | Check |

@@ -157,7 +157,7 @@ def _where(ctx: ReviewContext, rec) -> str:
     station = rec.get("station")
     at = rec.get("chainage")
     if station and at is not None:
-        return f"{station} (km {km(at)})"
+        return f"{station} (Ch. {km(at)})"
     if station or at is not None:
         return str(station) if station else f"km {km(at)}"
     return f"row {rec.row} of the count"
