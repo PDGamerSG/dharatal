@@ -141,6 +141,17 @@ def same_numbers(source: str, translated: str) -> tuple[bool, str]:
 
 # ---- translation ----
 
+_CHAINAGE = re.compile(r"\d+\+\d{3}")
+_SPACED_CHAINAGE = re.compile(r"(\d)\s+\+\s*(\d{3})(?!\d)|(\d)\s*\+\s+(\d{3})(?!\d)")
+
+
+def tidy(source: str, translated: str) -> str:
+    """Put back a chainage the service spaced out ("10 + 760" for "10+760"), when the English had chainages."""
+    if not _CHAINAGE.search(source):
+        return translated
+    return _SPACED_CHAINAGE.sub(lambda m: f"{m.group(1) or m.group(3)}+{m.group(2) or m.group(4)}", translated)
+
+
 def _chunks(text: str, size: int = CHUNK) -> list[str]:
     if len(text) <= size:
         return [text]
@@ -195,10 +206,10 @@ def translate(text: str, lang: str, cache: Cache | None = None) -> dict[str, Any
     key = cache_key(text, lang)
     translated = cache.get_translation(key) if cache else None
     if translated is not None:
-        return {"text": translated, "accepted": True, "reason": "From the cache of accepted translations.", "cached": True}
+        return {"text": tidy(text, translated), "accepted": True, "reason": "From the cache of accepted translations.", "cached": True}
     first: tuple[str, str] | None = None
     for model in MODELS:
-        out = _translate_raw(text, lang, model)
+        out = tidy(text, _translate_raw(text, lang, model))
         ok, reason = same_numbers(text, out)
         if ok:
             if cache:
