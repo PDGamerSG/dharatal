@@ -35,7 +35,7 @@ def test_seeded_traffic_errors_are_found(tmp_path):
     assert "0.5 is used; IRC:37 sets 0.75" in by["TR-02"][0]["title"]
     pcu = by["TR-03"]
     assert len(pcu) == 1 and pcu[0]["severity"] == "major" and pcu[0]["chainage"] == 8400
-    assert pcu[0]["title"].startswith("Traffic count at TVC-1 (km 8+400) totals ") and "PCU (8% more)" in pcu[0]["title"]
+    assert pcu[0]["title"].startswith("Traffic count at TVC-1 (Ch. 8+400) totals ") and "PCU (8% more)" in pcu[0]["title"]
     lanes = by["TR-04"]
     assert len(lanes) == 1 and lanes[0]["severity"] == "major"
     assert "above the 60,000 PCU per day at which a four-lane road is to be widened to six lanes" in lanes[0]["title"]
@@ -92,7 +92,7 @@ def test_mini_bus_carries_both_ends_of_its_factor():
     assert not _count([row + ["6,225"]]).observations
     (obs,) = _count([row + ["6,500"]]).observations
     assert obs.check_id == "TR-03" and obs.severity == "major"
-    assert obs.title == "Traffic count at Km 12 (km 12+000) totals 6,500 PCU per day; its vehicle counts give 6,225 PCU (4.4% more)"
+    assert obs.title == "Traffic count at Km 12 (Ch. 12+000) totals 6,500 PCU per day; its vehicle counts give 6,225 PCU (4.4% more)"
     assert "100 mini buses x 3" in obs.detail and obs.requirement.ref.startswith("IRC:64-1990")
 
 
@@ -100,7 +100,7 @@ def test_vehicle_total_must_equal_the_classes():
     row = ["1", "Km 12", "12+000", "1,000", "200", "3,000", "100", "300", "400", "100", "50", "100", "5,350", "6,075"]
     (obs,) = _count([row]).observations
     assert obs.severity == "major"
-    assert obs.title == "Traffic count at Km 12 (km 12+000) totals 5,350 vehicles per day; its classes add up to 5,250"
+    assert obs.title == "Traffic count at Km 12 (Ch. 12+000) totals 5,350 vehicles per day; its classes add up to 5,250"
     assert "9 vehicle-class columns" in obs.detail
 
 
