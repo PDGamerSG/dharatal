@@ -168,8 +168,8 @@ export function ServicesPage() {
               </Badge>
             )}
             <Badge variant="outline">
-              Storage: {count(data.storage.projects, "project")}, {data.storage.free_gb}{" "}
-              of {data.storage.total_gb} GB free
+              Storage: {count(data.storage.projects, "project")},{" "}
+              {data.storage.free_gb} of {data.storage.total_gb} GB free
             </Badge>
           </div>
         </>

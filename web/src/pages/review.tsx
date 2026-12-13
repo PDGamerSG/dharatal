@@ -11,7 +11,10 @@ import { CorridorStrip } from "@/components/review/corridor-strip"
 import { useLanguages } from "@/components/review/language-panel"
 import { KeyboardHelp, useTriageKeys } from "@/components/review/keyboard"
 import { ObservationDetail } from "@/components/review/observation-detail"
-import { ObservationFilters, ObservationList } from "@/components/review/observation-list"
+import {
+  ObservationFilters,
+  ObservationList,
+} from "@/components/review/observation-list"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -30,22 +33,48 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useLoad } from "@/hooks/use-load"
 import { useTitle } from "@/hooks/use-title"
 import { api, type Decision } from "@/lib/api"
-import { count, crore, km, nhNumber, rupees, SEVERITIES, SEVERITY_LABEL } from "@/lib/format"
+import {
+  count,
+  crore,
+  km,
+  nhNumber,
+  rupees,
+  SEVERITIES,
+  SEVERITY_LABEL,
+} from "@/lib/format"
 import { applyFilters, sortObservations } from "@/lib/review"
 import { useWorkbench } from "@/lib/store"
 
 // The coverage tab carries the chart library; load it when the tab opens.
-const Coverage = lazy(() => import("@/components/review/coverage").then((m) => ({ default: m.Coverage })))
+const Coverage = lazy(() =>
+  import("@/components/review/coverage").then((m) => ({ default: m.Coverage }))
+)
 // The links tab carries the graph renderer.
-const Links = lazy(() => import("@/components/review/links").then((m) => ({ default: m.Links })))
+const Links = lazy(() =>
+  import("@/components/review/links").then((m) => ({ default: m.Links }))
+)
 
-const TABS = ["observations", "map", "coverage", "changes", "links", "ask"] as const
+const TABS = [
+  "observations",
+  "map",
+  "coverage",
+  "changes",
+  "links",
+  "ask",
+] as const
 type Tab = (typeof TABS)[number]
 
 const DECIDED: Record<Decision, string> = {
@@ -64,16 +93,30 @@ export function ReviewPage() {
 function Workbench({ rid }: { rid: string }) {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const tab = (TABS as readonly string[]).includes(params.get("tab") ?? "") ? (params.get("tab") as Tab) : "observations"
+  const tab = (TABS as readonly string[]).includes(params.get("tab") ?? "")
+    ? (params.get("tab") as Tab)
+    : "observations"
 
-  const { data: review, error, loading, setData, reload } = useLoad(() => api.review(rid), `review:${rid}`)
+  const {
+    data: review,
+    error,
+    loading,
+    setData,
+    reload,
+  } = useLoad(() => api.review(rid), `review:${rid}`)
   const projectId = review?.project_id
   const { data: project } = useLoad(
     () => (projectId ? api.project(projectId) : Promise.resolve(null)),
-    `project-of:${projectId ?? ""}`,
+    `project-of:${projectId ?? ""}`
   )
   const { data: health } = useLoad(api.health, "health")
-  useTitle(review ? `R${review.revision} · ${project?.name ?? review.result?.project.name ?? "Review"}` : error ? "Review not found" : "Review")
+  useTitle(
+    review
+      ? `R${review.revision} · ${project?.name ?? review.result?.project.name ?? "Review"}`
+      : error
+        ? "Review not found"
+        : "Review"
+  )
 
   // A review still running is opened from its project or a shared link: follow it until it finishes.
   const pending = review?.status === "running" || review?.status === "uploaded"
@@ -83,7 +126,10 @@ function Workbench({ rid }: { rid: string }) {
       try {
         const row = await api.status(rid)
         if (row.status === "done" || row.status === "failed") void reload()
-        else setData((was) => (was ? { ...was, progress: row.progress, message: row.message } : was))
+        else
+          setData((was) =>
+            was ? { ...was, progress: row.progress, message: row.message } : was
+          )
       } catch {
         // keep the last state; the next tick tries again
       }
@@ -91,11 +137,24 @@ function Workbench({ rid }: { rid: string }) {
     return () => window.clearInterval(timer)
   }, [pending, rid, reload, setData])
 
-  const { filters, setFilters, clearFilters, selected, select, officer, language } = useWorkbench()
+  const {
+    filters,
+    setFilters,
+    clearFilters,
+    selected,
+    select,
+    officer,
+    language,
+  } = useWorkbench()
   const { choices: languageChoices } = useLanguages()
-  const languageName = languageChoices.find((l) => l.code === language)?.name ?? language
+  const languageName =
+    languageChoices.find((l) => l.code === language)?.name ?? language
   const [checked, setChecked] = useState<Set<string>>(new Set())
-  const [focus, setFocus] = useState<{ lon: number; lat: number; at: number } | null>(null)
+  const [focus, setFocus] = useState<{
+    lon: number
+    lat: number
+    at: number
+  } | null>(null)
   const [other, setOther] = useState<string | null>(null)
 
   // The address carries the open observation (?o=), so a link to one can be shared.
@@ -117,12 +176,15 @@ function Workbench({ rid }: { rid: string }) {
         else copy.delete("o")
         return copy
       },
-      { replace: true },
+      { replace: true }
     )
   }, [selected, setParams])
 
   const result = review?.result
-  const all = useMemo(() => sortObservations(result?.observations ?? []), [result])
+  const all = useMemo(
+    () => sortObservations(result?.observations ?? []),
+    [result]
+  )
   const shown = useMemo(() => applyFilters(all, filters), [all, filters])
   const visible = useMemo(() => new Set(shown.map((o) => o.id)), [shown])
   const current = all.find((o) => o.id === selected) ?? null
@@ -139,13 +201,22 @@ function Workbench({ rid }: { rid: string }) {
         else copy.set("tab", next)
         return copy
       },
-      { replace: true },
+      { replace: true }
     )
   }
 
-  async function decide(ids: string[], status: Decision, remark: string): Promise<boolean> {
+  async function decide(
+    ids: string[],
+    status: Decision,
+    remark: string
+  ): Promise<boolean> {
     try {
-      const answer = await api.decide(rid, { observation_ids: ids, status, remark, officer: officer.trim() })
+      const answer = await api.decide(rid, {
+        observation_ids: ids,
+        status,
+        remark,
+        officer: officer.trim(),
+      })
       const byId = new Map(answer.decisions.map((d) => [d.observation_id, d]))
       setData((row) => {
         if (!row?.result) return row
@@ -155,20 +226,40 @@ function Workbench({ rid }: { rid: string }) {
             ...row.result,
             observations: row.result.observations.map((o) => {
               const d = byId.get(o.id)
-              return d ? { ...o, status: d.status, remark: d.remark, officer: d.officer, decided_at: d.decided_at } : o
+              return d
+                ? {
+                    ...o,
+                    status: d.status,
+                    remark: d.remark,
+                    officer: d.officer,
+                    decided_at: d.decided_at,
+                  }
+                : o
             }),
           },
         }
       })
-      toast.success(ids.length === 1 ? DECIDED[status] : `${DECIDED[status]}: ${ids.length} observations`)
+      toast.success(
+        ids.length === 1
+          ? DECIDED[status]
+          : `${DECIDED[status]}: ${ids.length} observations`
+      )
       return true
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : "The decision was not saved")
+      toast.error(
+        cause instanceof Error ? cause.message : "The decision was not saved"
+      )
       return false
     }
   }
 
-  const keys = useTriageKeys({ active: tab === "observations" && !!result, shown, selected, select, decide })
+  const keys = useTriageKeys({
+    active: tab === "observations" && !!result,
+    shown,
+    selected,
+    select,
+    decide,
+  })
 
   if (error) {
     return (
@@ -192,17 +283,28 @@ function Workbench({ rid }: { rid: string }) {
   if (!result) {
     return (
       <Alert>
-        <AlertTitle>{review.status === "failed" ? "This review failed" : "This review is still running"}</AlertTitle>
+        <AlertTitle>
+          {review.status === "failed"
+            ? "This review failed"
+            : "This review is still running"}
+        </AlertTitle>
         <AlertDescription>
-          {review.status === "failed" ? review.message : `${review.message || "Waiting"} (${Math.round(review.progress * 100)}%). This page opens the review when it finishes.`}{" "}
-          <Link to={`/projects/${review.project_id}`}>Go back to the project</Link>
+          {review.status === "failed"
+            ? review.message
+            : `${review.message || "Waiting"} (${Math.round(review.progress * 100)}%). This page opens the review when it finishes.`}{" "}
+          <Link to={`/projects/${review.project_id}`}>
+            Go back to the project
+          </Link>
         </AlertDescription>
       </Alert>
     )
   }
 
-  const start = result.alignment?.start_chainage ?? result.project.start_chainage_m ?? 0
-  const end = result.alignment ? start + result.alignment.length_m : (result.project.end_chainage_m ?? start + 1000)
+  const start =
+    result.alignment?.start_chainage ?? result.project.start_chainage_m ?? 0
+  const end = result.alignment
+    ? start + result.alignment.length_m
+    : (result.project.end_chainage_m ?? start + 1000)
   const summary = result.summary
   const decided = all.filter((o) => o.status !== "pending_review").length
   // What the missing structures put at stake, from the findings that stand (the board counts the same way).
@@ -226,11 +328,17 @@ function Workbench({ rid }: { rid: string }) {
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink render={<Link to="/projects" />}>Projects</BreadcrumbLink>
+              <BreadcrumbLink render={<Link to="/projects" />}>
+                Projects
+              </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbLink render={<Link to={`/projects/${review.project_id}`} />}>Project</BreadcrumbLink>
+              <BreadcrumbLink
+                render={<Link to={`/projects/${review.project_id}`} />}
+              >
+                Project
+              </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
@@ -239,13 +347,26 @@ function Workbench({ rid }: { rid: string }) {
           </BreadcrumbList>
         </Breadcrumb>
 
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        {/* Beside the sidebar there is room for the title and its actions on one row only on wide screens. */}
+        <div className="flex flex-col gap-4 2xl:flex-row 2xl:items-start 2xl:justify-between">
           <div className="flex min-w-0 flex-col gap-2">
-            <h1 className="max-w-4xl text-3xl leading-tight font-semibold tracking-tight text-balance">{project?.name ?? result.project.name ?? "DPR review"}</h1>
+            <h1 className="max-w-4xl text-3xl leading-tight font-semibold tracking-tight text-balance">
+              {project?.name ?? result.project.name ?? "DPR review"}
+            </h1>
             <div className="flex flex-wrap items-center gap-1.5">
-              {result.project.nh_number && <Badge variant="stone">NH-{nhNumber(result.project.nh_number)}</Badge>}
-              {result.alignment && <Badge variant="secondary">{km(result.alignment.length_m)} on the alignment</Badge>}
-              {result.project.lanes && <Badge variant="secondary">{result.project.lanes}-lane</Badge>}
+              {result.project.nh_number && (
+                <Badge variant="stone">
+                  NH-{nhNumber(result.project.nh_number)}
+                </Badge>
+              )}
+              {result.alignment && (
+                <Badge variant="secondary">
+                  {km(result.alignment.length_m)} on the alignment
+                </Badge>
+              )}
+              {result.project.lanes && (
+                <Badge variant="secondary">{result.project.lanes}-lane</Badge>
+              )}
               {result.project.dpr_date && (
                 <Badge
                   variant="outline"
@@ -254,12 +375,18 @@ function Workbench({ rid }: { rid: string }) {
                   Rules in force on {result.project.dpr_date}
                 </Badge>
               )}
-              {result.project.synthetic && <Badge variant="outline">Synthetic data</Badge>}
+              {result.project.synthetic && (
+                <Badge variant="outline">Synthetic data</Badge>
+              )}
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             {revisions.length > 1 && (
-              <Select items={revisions} value={review.id} onValueChange={(value) => navigate(`/reviews/${value}`)}>
+              <Select
+                items={revisions}
+                value={review.id}
+                onValueChange={(value) => navigate(`/reviews/${value}`)}
+              >
                 <SelectTrigger aria-label="Submission" className="max-w-72">
                   <SelectValue />
                 </SelectTrigger>
@@ -280,16 +407,34 @@ function Workbench({ rid }: { rid: string }) {
                 <DownloadIcon data-icon="inline-start" />
                 Export
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64">
+              <DropdownMenuContent
+                align="end"
+                className="w-80 max-w-[calc(100vw-2rem)]"
+              >
                 <DropdownMenuGroup>
-                  <DropdownMenuItem render={<a href={api.exportUrl(rid, "register.xlsx")} download />}>
+                  <DropdownMenuItem
+                    render={
+                      <a href={api.exportUrl(rid, "register.xlsx")} download />
+                    }
+                  >
                     Observation register (Excel)
                   </DropdownMenuItem>
-                  <DropdownMenuItem render={<a href={api.exportUrl(rid, "letter.docx")} download />}>
+                  <DropdownMenuItem
+                    render={
+                      <a href={api.exportUrl(rid, "letter.docx")} download />
+                    }
+                  >
                     Letter to the consultant (Word)
                   </DropdownMenuItem>
                   {health?.languages && language !== "en-IN" && (
-                    <DropdownMenuItem render={<a href={api.exportUrl(rid, "letter.docx", language)} download />}>
+                    <DropdownMenuItem
+                      render={
+                        <a
+                          href={api.exportUrl(rid, "letter.docx", language)}
+                          download
+                        />
+                      }
+                    >
                       Bilingual letter (English and {languageName})
                     </DropdownMenuItem>
                   )}
@@ -299,30 +444,65 @@ function Workbench({ rid }: { rid: string }) {
                   >
                     Issue the letter (numbered, entered in the log)
                   </DropdownMenuItem>
-                  <DropdownMenuItem render={<a href={api.exportUrl(rid, "note.docx")} download />}>
+                  <DropdownMenuItem
+                    render={
+                      <a href={api.exportUrl(rid, "note.docx")} download />
+                    }
+                  >
                     Note for approval (Word)
                   </DropdownMenuItem>
                   {health?.languages && language !== "en-IN" && (
-                    <DropdownMenuItem render={<a href={api.exportUrl(rid, "note.docx", language)} download />}>
+                    <DropdownMenuItem
+                      render={
+                        <a
+                          href={api.exportUrl(rid, "note.docx", language)}
+                          download
+                        />
+                      }
+                    >
                       Note for approval (English and {languageName})
                     </DropdownMenuItem>
                   )}
                   {result.observations.some(
-                    (o) => o.category === "ground" && o.status !== "rejected" && o.evidence.some((e) => e.kind === "ground" && e.lat != null),
+                    (o) =>
+                      o.category === "ground" &&
+                      o.status !== "rejected" &&
+                      o.evidence.some(
+                        (e) => e.kind === "ground" && e.lat != null
+                      )
                   ) && (
                     <DropdownMenuItem
-                      render={<a href={api.exportUrl(rid, "site-visit.docx", health?.languages ? language : undefined)} download />}
+                      render={
+                        <a
+                          href={api.exportUrl(
+                            rid,
+                            "site-visit.docx",
+                            health?.languages ? language : undefined
+                          )}
+                          download
+                        />
+                      }
                     >
                       Site verification sheet
-                      {health?.languages && language !== "en-IN" ? ` (English and ${languageName})` : ""}
+                      {health?.languages && language !== "en-IN"
+                        ? ` (English and ${languageName})`
+                        : ""}
                     </DropdownMenuItem>
                   )}
                   {result.alignment && (
-                    <DropdownMenuItem render={<a href={api.exportUrl(rid, "findings.kml")} download />}>
+                    <DropdownMenuItem
+                      render={
+                        <a href={api.exportUrl(rid, "findings.kml")} download />
+                      }
+                    >
                       Observations on the map (KML, for Google Earth)
                     </DropdownMenuItem>
                   )}
-                  <DropdownMenuItem render={<a href={api.exportUrl(rid, "result.json")} download />}>
+                  <DropdownMenuItem
+                    render={
+                      <a href={api.exportUrl(rid, "result.json")} download />
+                    }
+                  >
                     Full result (JSON)
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
@@ -335,18 +515,29 @@ function Workbench({ rid }: { rid: string }) {
           <span className="text-foreground">
             {summary.total === 0
               ? "No observation. "
-              : `${count(summary.total, "observation")}: ${SEVERITIES.filter((s) => summary.by_severity[s])
-                  .map((s) => `${summary.by_severity[s]} ${SEVERITY_LABEL[s].toLowerCase()}`)
+              : `${count(summary.total, "observation")}: ${SEVERITIES.filter(
+                  (s) => summary.by_severity[s]
+                )
+                  .map(
+                    (s) =>
+                      `${summary.by_severity[s]} ${SEVERITY_LABEL[s].toLowerCase()}`
+                  )
                   .join(", ")}. `}
           </span>
-          {count(result.coverage.checks_run, "check")} examined {result.coverage.items_examined.toLocaleString("en-IN")} items in{" "}
-          {count(result.coverage.files, "file")} in {result.duration_s.toFixed(1)} s.
-          {summary.total > 0 && ` Officer decisions recorded: ${decided} of ${summary.total}.`}
+          {count(result.coverage.checks_run, "check")} examined{" "}
+          {result.coverage.items_examined.toLocaleString("en-IN")} items in{" "}
+          {count(result.coverage.files, "file")} in{" "}
+          {result.duration_s.toFixed(1)} s.
+          {summary.total > 0 &&
+            ` Officer decisions recorded: ${decided} of ${summary.total}.`}
           {exposure && (
             <span className="text-foreground">
               {" "}
-              {count(exposure.crossings, "crossing")} without a structure would cost{" "}
-              {exposure.low === exposure.high ? crore(exposure.high) : `${crore(exposure.low)} to ${crore(exposure.high)}`}{" "}
+              {count(exposure.crossings, "crossing")} without a structure would
+              cost{" "}
+              {exposure.low === exposure.high
+                ? crore(exposure.high)
+                : `${crore(exposure.low)} to ${crore(exposure.high)}`}{" "}
               at the DPR's own rates if added during construction
               {summary.estimate?.amount
                 ? `, up to ${((exposure.high / summary.estimate.amount) * 100).toFixed(1)}% of the estimate of ${crore(summary.estimate.amount)}`
@@ -357,7 +548,8 @@ function Workbench({ rid }: { rid: string }) {
           {moved.length > 0 && Math.round(net) !== 0 && (
             <span className="text-foreground" data-testid="estimate-error">
               {" "}
-              {count(moved.length, "arithmetic error")} {net > 0 ? "overstate" : "understate"}
+              {count(moved.length, "arithmetic error")}{" "}
+              {net > 0 ? "overstate" : "understate"}
               {moved.length === 1 ? "s" : ""} the estimate by {rupees(net)}.
             </span>
           )}
@@ -383,8 +575,12 @@ function Workbench({ rid }: { rid: string }) {
         }}
       />
 
-      <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="gap-4">
-        <TabsList className="max-w-full justify-start overflow-x-auto [scrollbar-width:none]">
+      <Tabs
+        value={tab}
+        onValueChange={(value) => setTab(value as Tab)}
+        className="gap-4"
+      >
+        <TabsList className="max-w-full [scrollbar-width:none] justify-start overflow-x-auto">
           <TabsTrigger value="observations">Observations</TabsTrigger>
           <TabsTrigger value="map">Corridor map</TabsTrigger>
           <TabsTrigger value="coverage">Coverage</TabsTrigger>
@@ -404,11 +600,14 @@ function Workbench({ rid }: { rid: string }) {
               </div>
               {pickedChecked.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-accent px-2.5 py-2 text-sm">
-                  <span className="mr-auto">{pickedChecked.length} selected</span>
+                  <span className="mr-auto">
+                    {pickedChecked.length} selected
+                  </span>
                   <Button
                     size="sm"
                     onClick={async () => {
-                      if (await decide(pickedChecked, "accepted", "")) setChecked(new Set())
+                      if (await decide(pickedChecked, "accepted", ""))
+                        setChecked(new Set())
                     }}
                   >
                     Accept selected
@@ -417,17 +616,27 @@ function Workbench({ rid }: { rid: string }) {
                     size="sm"
                     variant="outline"
                     onClick={async () => {
-                      if (await decide(pickedChecked, "referred", "")) setChecked(new Set())
+                      if (await decide(pickedChecked, "referred", ""))
+                        setChecked(new Set())
                     }}
                   >
                     Refer selected
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setChecked(new Set())}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setChecked(new Set())}
+                  >
                     Clear
                   </Button>
                 </div>
               )}
-              <ObservationList all={all} shown={shown} checked={checked} onChecked={setChecked} />
+              <ObservationList
+                all={all}
+                shown={shown}
+                checked={checked}
+                onChecked={setChecked}
+              />
             </div>
             <ObservationDetail
               reviewId={rid}
@@ -455,7 +664,12 @@ function Workbench({ rid }: { rid: string }) {
         </TabsContent>
 
         <TabsContent value="changes">
-          <Changes review={review} earlier={earlier} other={compareWith} onOther={setOther} />
+          <Changes
+            review={review}
+            earlier={earlier}
+            other={compareWith}
+            onOther={setOther}
+          />
         </TabsContent>
 
         {health?.graph && (

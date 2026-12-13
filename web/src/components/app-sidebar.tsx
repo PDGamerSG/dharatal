@@ -139,7 +139,7 @@ function ReviewSwitcher() {
         }
       />
       <DropdownMenuContent
-        className="w-(--anchor-width) min-w-72"
+        className="w-80 max-w-[calc(100vw-2rem)]"
         align="start"
       >
         <DropdownMenuGroup>
@@ -154,7 +154,7 @@ function ReviewSwitcher() {
                 {reviewLabel(c)}
               </span>
               <span className="grid min-w-0 flex-1">
-                <span className="truncate">{c.project.name}</span>
+                <span className="line-clamp-2 leading-snug">{c.project.name}</span>
                 <span className="truncate text-xs text-muted-foreground">
                   {c.review.label} · {c.review.summary?.total ?? 0} observations
                 </span>
@@ -255,8 +255,8 @@ export function AppSidebar({ onSearch }: { onSearch: () => void }) {
               tooltip="Dharatal home"
               render={<Link to="/" />}
             >
-              <KmStone className="size-8 shrink-0" />
-              <span className="flex items-baseline gap-2">
+              <KmStone className="size-8! shrink-0 group-data-[collapsible=icon]:size-4!" />
+              <span className="flex items-baseline gap-2 group-data-[collapsible=icon]:hidden">
                 <span className="text-base font-semibold tracking-tight">
                   Dharatal
                 </span>

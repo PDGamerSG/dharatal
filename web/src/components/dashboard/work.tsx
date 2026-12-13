@@ -140,7 +140,7 @@ export function WorkQueue({ project, review, result, later }: { project: Project
                 <li key={o.id}>
                   <Link to={`/reviews/${review.id}?o=${o.id}`} className="flex items-center gap-3 px-3 py-2 text-sm hover:bg-muted/60">
                     <SeverityBadge severity={o.severity} />
-                    <span className="min-w-0 flex-1 truncate">{o.title}</span>
+                    <span className="line-clamp-2 min-w-0 flex-1 sm:line-clamp-1">{o.title}</span>
                     <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{o.chainage !== null ? chainage(o.chainage) : o.check_id}</span>
                   </Link>
                 </li>

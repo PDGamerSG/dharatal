@@ -4,7 +4,12 @@ import { toast } from "sonner"
 import NumberFlow from "@number-flow/react"
 import {
   ArrowRightIcon,
+  BanIcon,
+  BuildingIcon,
   CalculatorIcon,
+  ClipboardCheckIcon,
+  HardHatIcon,
+  UserCheckIcon,
   CheckCheckIcon,
   FileSearchIcon,
   FilesIcon,
@@ -19,6 +24,7 @@ import {
 } from "lucide-react"
 
 import { ReviewPreview } from "@/components/home/preview"
+import { Story } from "@/components/home/story"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { useLoad } from "@/hooks/use-load"
@@ -28,9 +34,15 @@ import { crore } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 /** The newest project's first finished review (the submission as it came in), with its full result. */
-async function loadShowcase(): Promise<{ project: Project; review: ReviewRow } | null> {
+async function loadShowcase(): Promise<{
+  project: Project
+  review: ReviewRow
+} | null> {
   const projects = await api.projects()
-  for (const project of [...projects].sort((a, b) => b.created_at.localeCompare(a.created_at))) {
+  const demo = (p: Project) => Number(p.name.startsWith("Demo:"))
+  for (const project of [...projects].sort(
+    (a, b) => demo(b) - demo(a) || b.created_at.localeCompare(a.created_at)
+  )) {
     const done = project.reviews.find((r) => r.status === "done")
     if (done) return { project, review: await api.review(done.id) }
   }
@@ -45,9 +57,17 @@ function DemoButton({ className }: { className?: string }) {
     try {
       const project = await api.demo()
       toast.success("Demo project loaded")
-      navigate(project.reviews[0] ? `/reviews/${project.reviews[0].id}` : `/projects/${project.id}`)
+      navigate(
+        project.reviews[0]
+          ? `/reviews/${project.reviews[0].id}`
+          : `/projects/${project.id}`
+      )
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : "The demo project was not loaded")
+      toast.error(
+        cause instanceof Error
+          ? cause.message
+          : "The demo project was not loaded"
+      )
       setBusy(false)
     }
   }
@@ -92,14 +112,65 @@ const CHECKS = [
   },
 ]
 
-const STEPS = [
-  { title: "Read the volumes", text: "PDF, scanned pages, Excel and drawings are read; tables are recognised and every value keeps its page and cell." },
-  { title: "Rebuild the figures", text: "Quantities, rates and totals are recomputed, and every structure is traced across documents." },
-  { title: "Test the rule pack", text: "Design values are tested against IRC and MoRTH clauses for the terrain and lane count." },
-  { title: "Lay it over the ground", text: "The alignment is checked against open-map rivers, railways, roads, forests and settlements." },
-  { title: "Decide and issue", text: "The officer accepts, rejects or refers each finding; the letter and the register follow." },
+const MISSION = [
+  {
+    goal: "Catch errors before sanction",
+    today:
+      "Mismatches, wrong totals and missing structures surface late: at tender, or on site as a change of scope.",
+    dharatal:
+      "Every volume is checked on the day it arrives, and each finding says what it would cost if left in.",
+  },
+  {
+    goal: "Make every observation defensible",
+    today:
+      "Comments go back without a page, a cell or a clause, and the reply argues the comment instead of fixing the design.",
+    dharatal:
+      "Each observation cites the document, page, table or cell, and the IRC or MoRTH clause it is tested against.",
+  },
+  {
+    goal: "Shorten the review cycle",
+    today:
+      "Each resubmission is read again from the start to see what the consultant really changed.",
+    dharatal:
+      'Resubmissions are compared finding by finding, and every "complied" that is not borne out is flagged.',
+  },
+  {
+    goal: "Keep the officer in charge",
+    today:
+      "Automation that decides on its own cannot sign a letter or answer for it.",
+    dharatal:
+      "Nothing goes out until an officer accepts it, and every decision is signed and chained in a log.",
+  },
 ]
 
+const AUDIENCE = [
+  {
+    icon: UserCheckIcon,
+    who: "PIU officer",
+    gets: "A ranked list of what to decide, each with its evidence, and the letter written from the decisions.",
+  },
+  {
+    icon: BuildingIcon,
+    who: "Regional Officer",
+    gets: "One board across projects: what is open, what is critical, and what a missing structure would cost.",
+  },
+  {
+    icon: ClipboardCheckIcon,
+    who: "HQ technical",
+    gets: "Checks that fail across projects and consultants, from the review graph, and a benchmark of every check.",
+  },
+  {
+    icon: HardHatIcon,
+    who: "DPR consultant",
+    gets: "Observations that point to the page and the clause, so the reply fixes the design the first time.",
+  },
+]
+
+const NOT = [
+  "It does not approve a DPR or replace the officer's judgement: it prepares the decision.",
+  "It does not replace a site visit: it tells the officer which stretches to visit and why.",
+  "The demo data is synthetic. Real submissions stay on the authority's own server.",
+]
 
 export function HomePage() {
   useTitle("")
@@ -113,15 +184,37 @@ export function HomePage() {
   const empty = showcase.data === null && !showcase.loading && !showcase.error
 
   const stats = [
-    { value: result?.checks.length ?? p?.checks.length ?? 0, label: "checks on every DPR", suffix: "" },
-    { value: p ? Math.round(p.recall * 100) : 0, label: p ? `of ${p.seeded_errors} seeded errors found` : "of seeded errors found", suffix: "%" },
-    { value: p?.false_alarms_on_clean ?? 0, label: "false alarms on clean packages", suffix: "" },
     {
-      value: p?.review_seconds ? Number(p.review_seconds[1].toFixed(1)) : result ? Number(result.duration_s.toFixed(1)) : 0,
+      value: result?.checks.length ?? p?.checks.length ?? 0,
+      label: "checks on every DPR",
+      suffix: "",
+    },
+    {
+      value: p ? Math.round(p.recall * 100) : 0,
+      label: p
+        ? `of ${p.seeded_errors} seeded errors found`
+        : "of seeded errors found",
+      suffix: "%",
+    },
+    {
+      value: p?.false_alarms_on_clean ?? 0,
+      label: "false alarms on clean packages",
+      suffix: "",
+    },
+    {
+      value: p?.review_seconds
+        ? Number(p.review_seconds[1].toFixed(1))
+        : result
+          ? Number(result.duration_s.toFixed(1))
+          : 0,
       label: "seconds to review a package",
       suffix: " s",
     },
-    { value: languages.data?.languages.length ?? 0, label: "Indian languages", suffix: "" },
+    {
+      value: languages.data?.languages.length ?? 0,
+      label: "Indian languages",
+      suffix: "",
+    },
   ]
 
   return (
@@ -135,7 +228,9 @@ export function HomePage() {
               to="/proof"
               className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground shadow-xs transition-colors hover:text-foreground"
             >
-              <span className="rounded-full bg-stone px-1.5 py-0.5 font-mono text-[10px] font-semibold text-stone-foreground">NHAI 8.0</span>
+              <span className="rounded-full bg-stone px-1.5 py-0.5 font-mono text-[10px] font-semibold text-stone-foreground">
+                NHAI 8.0
+              </span>
               Innovation Hackathon · automated DPR review
               <ArrowRightIcon className="size-3" />
             </Link>
@@ -143,25 +238,37 @@ export function HomePage() {
               Review a highway DPR in minutes, not months.
             </h1>
             <p className="max-w-[56ch] text-lg leading-relaxed text-muted-foreground">
-              Dharatal reads every volume of a Detailed Project Report, rebuilds its figures, tests each design value against IRC and MoRTH
-              clauses and lays the alignment over the real ground. Every finding points to the page it came from, and the officer decides.
+              Dharatal reads every volume of a Detailed Project Report, rebuilds
+              its figures, tests each design value against IRC and MoRTH clauses
+              and lays the alignment over the real ground. Every finding points
+              to the page it came from, and the officer decides.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               {empty ? (
                 <DemoButton />
               ) : (
-                <Link to="/dashboard" className={buttonVariants({ size: "lg" })}>
+                <Link
+                  to="/dashboard"
+                  className={buttonVariants({ size: "lg" })}
+                >
                   Open the live dashboard
                   <ArrowRightIcon data-icon="inline-end" />
                 </Link>
               )}
-              <Link to="/map" className={buttonVariants({ size: "lg", variant: "outline" })}>
+              <Link
+                to="/map"
+                className={buttonVariants({ size: "lg", variant: "outline" })}
+              >
                 <MapIcon data-icon="inline-start" />
                 See it in 3D
               </Link>
             </div>
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              {["Evidence on every finding", "Officer stays in charge", "Hash-chained decision log"].map((item) => (
+              {[
+                "Evidence on every finding",
+                "Officer stays in charge",
+                "Hash-chained decision log",
+              ].map((item) => (
                 <li key={item} className="flex items-center gap-1.5">
                   <CheckCheckIcon className="size-4 text-settled" />
                   {item}
@@ -175,7 +282,10 @@ export function HomePage() {
               <div className="surface flex flex-col items-start gap-3 p-6">
                 <SparklesIcon className="size-5 text-primary" />
                 <p className="font-semibold tracking-tight">No review yet</p>
-                <p className="text-sm text-muted-foreground">Load the synthetic demo DPR to see a full review in about a minute.</p>
+                <p className="text-sm text-muted-foreground">
+                  Load the synthetic demo DPR to see a full review in about a
+                  minute.
+                </p>
                 <DemoButton />
               </div>
             ) : (
@@ -199,86 +309,190 @@ export function HomePage() {
         </dl>
       </section>
 
-      {/* The problem */}
-      <section className="mx-auto grid w-full max-w-[1280px] gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.2fr] lg:py-28">
-        <div className="flex flex-col gap-4">
-          <p className="eyebrow">The problem</p>
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">A DPR runs to thousands of pages. Errors hide between the volumes.</h2>
+      {/* What we are trying to do */}
+      <section
+        id="mission"
+        className="mx-auto flex w-full max-w-[1280px] scroll-mt-16 flex-col gap-12 px-4 py-20 sm:px-6 lg:py-28"
+      >
+        <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-end">
+          <div className="flex flex-col gap-4">
+            <p className="eyebrow">What we are trying to do</p>
+            <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              A DPR fixes the cost of a highway for years. It should be right
+              before anyone signs it.
+            </h2>
+          </div>
+          <p className="text-lg leading-relaxed text-muted-foreground">
+            One design is spread across a main report, schedules, drawings,
+            quantities and an estimate, often thousands of pages. A bridge named
+            in one volume is missing from another, a total is carried wrong, a
+            curve is sharper than the code allows, a river is crossed with no
+            culvert. Dharatal is built to find these on day one, show exactly
+            where they are, and leave the decision with the officer.
+          </p>
         </div>
-        <div className="flex flex-col gap-5 text-lg leading-relaxed text-muted-foreground">
-          <p>
-            A highway Detailed Project Report spreads one design across a main report, drawings, schedules, quantities and an estimate.
-            A bridge named in one volume is missing from another; a total is carried forward wrong; a curve is sharper than the code allows;
-            a river is crossed with no culvert at all.
-          </p>
-          <p>
-            These are found today by hand, late, or in construction, when every change costs more. Dharatal checks them all on day one and
-            shows the officer exactly where to look.
-          </p>
+        <div className="grid gap-4 md:grid-cols-2">
+          {MISSION.map((m, i) => (
+            <div key={m.goal} className="surface flex flex-col gap-4 p-6">
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-xs text-muted-foreground">
+                  0{i + 1}
+                </span>
+                <h3 className="text-lg font-semibold tracking-tight">
+                  {m.goal}
+                </h3>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5 rounded-lg bg-muted/60 p-3">
+                  <span className="eyebrow">Today</span>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {m.today}
+                  </p>
+                </div>
+                <div className="flex flex-col gap-1.5 rounded-lg border border-primary/25 bg-accent/50 p-3">
+                  <span className="eyebrow text-primary">With Dharatal</span>
+                  <p className="text-sm leading-relaxed">{m.dharatal}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Follow one DPR */}
+      <section id="how" className="scroll-mt-16 border-y bg-sheet">
+        <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-12 px-4 py-20 sm:px-6 lg:py-28">
+          <div className="flex max-w-2xl flex-col gap-4">
+            <p className="eyebrow">How it works</p>
+            <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              Follow one DPR through Dharatal.
+            </h2>
+            <p className="text-lg leading-relaxed text-muted-foreground">
+              Six steps from a stack of volumes to a signed letter. The findings
+              below come from the live demo review.
+            </p>
+          </div>
+          <Story result={result} />
+        </div>
+      </section>
+
+      {/* What it checks */}
+      <section
+        id="checks"
+        className="mx-auto flex w-full max-w-[1280px] scroll-mt-16 flex-col gap-12 px-4 py-20 sm:px-6 lg:py-28"
+      >
+        <div className="flex max-w-2xl flex-col gap-4">
+          <p className="eyebrow">What it checks</p>
+          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+            Six reviews in one pass, each with its evidence.
+          </h2>
+        </div>
+        <div className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          {CHECKS.map((c) => (
+            <div key={c.title} className="flex flex-col gap-3 bg-card p-7">
+              <span className="flex size-10 items-center justify-center rounded-lg border bg-background">
+                <c.icon className="size-5 text-primary" />
+              </span>
+              <h3 className="text-lg font-semibold tracking-tight">
+                {c.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {c.text}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Who it is for */}
+      <section className="border-y bg-sheet">
+        <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-12 px-4 py-20 sm:px-6 lg:py-28">
+          <div className="flex max-w-2xl flex-col gap-4">
+            <p className="eyebrow">Who it is for</p>
+            <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              Everyone who touches a DPR gets something from it.
+            </h2>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {AUDIENCE.map((a) => (
+              <div
+                key={a.who}
+                className="flex flex-col gap-3 rounded-xl border bg-card p-6"
+              >
+                <a.icon className="size-6 text-primary" />
+                <h3 className="font-semibold tracking-tight">{a.who}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {a.gets}
+                </p>
+              </div>
+            ))}
+          </div>
           {result && (
-            <p className="rounded-xl border bg-card p-5 text-base text-foreground">
-              In the demo DPR, Dharatal raised <strong className="font-semibold">{result.summary.total} observations</strong>
-              {result.summary.by_severity.critical ? ` (${result.summary.by_severity.critical} critical)` : ""}
-              {result.summary.omission_cost?.high
-                ? `, and found crossings without a structure that would cost ${crore(result.summary.omission_cost.low)} to ${crore(result.summary.omission_cost.high)} if added during construction`
+            <p className="max-w-3xl text-base leading-relaxed">
+              On the demo DPR:{" "}
+              <strong className="font-semibold">
+                {result.summary.total} observations
+              </strong>
+              {result.summary.by_severity.critical
+                ? `, ${result.summary.by_severity.critical} of them critical`
                 : ""}
-              , in {result.duration_s.toFixed(1)} seconds.
+              {result.summary.omission_cost?.high
+                ? `; crossings without a structure worth ${crore(result.summary.omission_cost.low)} to ${crore(result.summary.omission_cost.high)} at the DPR's own rates`
+                : ""}
+              ; reviewed in {result.duration_s.toFixed(1)} seconds.
             </p>
           )}
         </div>
       </section>
 
-      {/* What it checks */}
-      <section id="checks" className="scroll-mt-16 border-y bg-sheet">
-        <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-12 px-4 py-20 sm:px-6 lg:py-28">
-          <div className="flex max-w-2xl flex-col gap-4">
-            <p className="eyebrow">What it checks</p>
-            <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Six reviews in one pass, each with its evidence.</h2>
-          </div>
-          <div className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-3">
-            {CHECKS.map((c) => (
-              <div key={c.title} className="flex flex-col gap-3 bg-card p-7">
-                <span className="flex size-10 items-center justify-center rounded-lg border bg-background">
-                  <c.icon className="size-5 text-primary" />
-                </span>
-                <h3 className="text-lg font-semibold tracking-tight">{c.title}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">{c.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section id="how" className="scroll-mt-16 mx-auto flex w-full max-w-[1280px] flex-col gap-12 px-4 py-20 sm:px-6 lg:py-28">
-        <div className="flex max-w-2xl flex-col gap-4">
-          <p className="eyebrow">How it works</p>
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">From upload to an issued letter.</h2>
-        </div>
-        <ol className="grid gap-4 md:grid-cols-5">
-          {STEPS.map((step, i) => (
-            <li key={step.title} className="relative flex flex-col gap-3 rounded-xl border bg-card p-5">
-              <span className="font-mono text-xs text-muted-foreground">0{i + 1}</span>
-              <h3 className="font-semibold tracking-tight">{step.title}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">{step.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
       {/* Trust */}
-      <section id="trust" className="scroll-mt-16 mx-auto grid w-full max-w-[1280px] gap-10 px-4 py-20 sm:px-6 lg:grid-cols-3 lg:py-28">
+      <section
+        id="trust"
+        className="mx-auto grid w-full max-w-[1280px] scroll-mt-16 gap-10 px-4 py-20 sm:px-6 lg:grid-cols-3 lg:py-28"
+      >
         {[
-          { icon: FileSearchIcon, title: "Evidence, not opinions", text: "Every finding carries the document, page, table or cell it came from, and the clause it is tested against." },
-          { icon: LandmarkIcon, title: "The officer decides", text: "Nothing is sent until an officer accepts it. Rejected and referred findings keep their remarks." },
-          { icon: ShieldCheckIcon, title: "A record that holds", text: "Decisions and issued letters are entered in a SHA-256 chained log, so any later change shows." },
+          {
+            icon: FileSearchIcon,
+            title: "Evidence, not opinions",
+            text: "Every finding carries the document, page, table or cell it came from, and the clause it is tested against.",
+          },
+          {
+            icon: LandmarkIcon,
+            title: "The officer decides",
+            text: "Nothing is sent until an officer accepts it. Rejected and referred findings keep their remarks.",
+          },
+          {
+            icon: ShieldCheckIcon,
+            title: "A record that holds",
+            text: "Decisions and issued letters are entered in a SHA-256 chained log, so any later change shows.",
+          },
         ].map((item) => (
           <div key={item.title} className="flex flex-col gap-3">
             <item.icon className="size-6 text-primary" />
-            <h3 className="text-lg font-semibold tracking-tight">{item.title}</h3>
+            <h3 className="text-lg font-semibold tracking-tight">
+              {item.title}
+            </h3>
             <p className="leading-relaxed text-muted-foreground">{item.text}</p>
           </div>
         ))}
+      </section>
+
+      {/* What it is not */}
+      <section className="mx-auto w-full max-w-[1280px] px-4 pb-20 sm:px-6">
+        <div className="flex flex-col gap-4 rounded-2xl border border-dashed p-6 sm:p-8">
+          <p className="eyebrow">What it is not</p>
+          <ul className="grid gap-3 md:grid-cols-3">
+            {NOT.map((line) => (
+              <li
+                key={line}
+                className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground"
+              >
+                <BanIcon className="mt-0.5 size-4 shrink-0" />
+                {line}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       {/* Call to action */}
@@ -286,17 +500,31 @@ export function HomePage() {
         <div className="relative mx-auto flex w-full max-w-[1280px] flex-col items-start gap-6 overflow-hidden rounded-2xl bg-foreground px-8 py-14 text-background sm:px-12 lg:flex-row lg:items-center lg:justify-between">
           <div className="sheet-grid pointer-events-none absolute inset-0 opacity-10" />
           <div className="relative flex max-w-xl flex-col gap-3">
-            <h2 className="text-3xl font-semibold tracking-tight text-balance">See a full review of the demo DPR.</h2>
-            <p className="text-background/70">A synthetic DPR on the open-map centre line of NH-753B, reviewed with every check. No sign-in needed.</p>
+            <h2 className="text-3xl font-semibold tracking-tight text-balance">
+              See a full review of the demo DPR.
+            </h2>
+            <p className="text-background/70">
+              A synthetic DPR on the open-map centre line of NH-753B, reviewed
+              with every check. No sign-in needed.
+            </p>
           </div>
           <div className="relative flex flex-wrap gap-3">
-            <Link to="/dashboard" className={cn(buttonVariants({ size: "lg" }), "bg-stone text-stone-foreground hover:bg-stone/90")}>
+            <Link
+              to="/dashboard"
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "bg-stone text-stone-foreground hover:bg-stone/90"
+              )}
+            >
               Open the dashboard
               <ArrowRightIcon data-icon="inline-end" />
             </Link>
             <Link
               to="/map"
-              className={cn(buttonVariants({ size: "lg", variant: "outline" }), "border-background/25 bg-transparent text-background hover:bg-background/10 hover:text-background")}
+              className={cn(
+                buttonVariants({ size: "lg", variant: "outline" }),
+                "border-background/25 bg-transparent text-background hover:bg-background/10 hover:text-background"
+              )}
             >
               3D map
             </Link>

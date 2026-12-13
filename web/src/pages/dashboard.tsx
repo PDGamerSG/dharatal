@@ -11,20 +11,43 @@ import { DecisionBadge } from "@/components/marks"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { useLoad } from "@/hooks/use-load"
 import { useTitle } from "@/hooks/use-title"
 import { api, type Project, type ReviewResult, type ReviewRow } from "@/lib/api"
-import { CATEGORY_LABEL, DECISIONS, chainage, count, crore, km, rupees, titleCase, when } from "@/lib/format"
+import {
+  CATEGORY_LABEL,
+  DECISIONS,
+  chainage,
+  count,
+  crore,
+  km,
+  rupees,
+  titleCase,
+  when,
+} from "@/lib/format"
 import { cn } from "@/lib/utils"
 
-
 function done(project: Project): ReviewRow[] {
-  return project.reviews.filter((r) => r.status === "done").sort((a, b) => a.revision - b.revision)
+  return project.reviews
+    .filter((r) => r.status === "done")
+    .sort((a, b) => a.revision - b.revision)
 }
-
 
 /** One review explained, block by block, for someone who has never seen Dharatal. */
 export function DashboardPage() {
@@ -32,18 +55,29 @@ export function DashboardPage() {
   const [params] = useSearchParams()
   const wanted = params.get("review")
   const workspace = useWorkspace()
-  const projects = { data: workspace.projects, error: null as string | null, loading: workspace.projects === null }
+  const projects = {
+    data: workspace.projects,
+    error: null as string | null,
+    loading: workspace.projects === null,
+  }
   const setActive = workspace.setActive
   const pick = useMemo(
-    () => (projects.data ? (workspace.choices.find((c) => c.review.id === wanted) ?? workspace.active) : null),
-    [projects.data, workspace.choices, workspace.active, wanted],
+    () =>
+      projects.data
+        ? (workspace.choices.find((c) => c.review.id === wanted) ??
+          workspace.active)
+        : null,
+    [projects.data, workspace.choices, workspace.active, wanted]
   )
   // A review named in the address becomes the one the sidebar works on.
   useEffect(() => {
     if (wanted && pick?.review.id === wanted) setActive(wanted)
   }, [wanted, pick, setActive])
   const rid = pick?.review.id ?? ""
-  const review = useLoad(() => (rid ? api.review(rid) : Promise.resolve(null)), `review:${rid}`)
+  const review = useLoad(
+    () => (rid ? api.review(rid) : Promise.resolve(null)),
+    `review:${rid}`
+  )
 
   if (projects.error) {
     return (
@@ -59,7 +93,10 @@ export function DashboardPage() {
       <Empty>
         <EmptyHeader>
           <EmptyTitle>No review to explain yet</EmptyTitle>
-          <EmptyDescription>Load the demo project or upload a DPR, and the dashboard explains its review here.</EmptyDescription>
+          <EmptyDescription>
+            Load the demo project or upload a DPR, and the dashboard explains
+            its review here.
+          </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Link to="/projects" className={buttonVariants()}>
@@ -78,20 +115,30 @@ export function DashboardPage() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-3xl min-w-0 flex-col gap-2">
             <span className="eyebrow">Dashboard · {pick.review.label}</span>
-            <h1 className="text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl">{pick.project.name}</h1>
+            <h1 className="text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl">
+              {pick.project.name}
+            </h1>
             <p className="text-sm/relaxed text-muted-foreground">
-              Everything Dharatal found in this submission, and what each figure means. Every finding points to the page it came
-              from and waits for the officer's decision.
+              Everything Dharatal found in this submission, and what each figure
+              means. Every finding points to the page it came from and waits for
+              the officer's decision.
             </p>
           </div>
         </div>
-        <Particulars project={pick.project} review={pick.review} result={result} />
+        <Particulars
+          project={pick.project}
+          review={pick.review}
+          result={result}
+        />
         <div className="flex flex-wrap gap-2">
           <Link to={`/reviews/${rid}`} className={buttonVariants()}>
             Open the review
             <ArrowRightIcon data-icon="inline-end" />
           </Link>
-          <Link to={`/map?review=${rid}`} className={buttonVariants({ variant: "outline" })}>
+          <Link
+            to={`/map?review=${rid}`}
+            className={buttonVariants({ variant: "outline" })}
+          >
             <BoxIcon data-icon="inline-start" />
             3D map
           </Link>
@@ -109,14 +156,28 @@ export function DashboardPage() {
         </Alert>
       )}
       {!result && !review.error && <DashboardSkeleton bare />}
-      {result && <Body project={pick.project} review={pick.review} result={result} />}
+      {result && (
+        <Body project={pick.project} review={pick.review} result={result} />
+      )}
     </div>
   )
 }
 
-function Particulars({ project, review, result }: { project: Project; review: ReviewRow; result?: ReviewResult }) {
+function Particulars({
+  project,
+  review,
+  result,
+}: {
+  project: Project
+  review: ReviewRow
+  result?: ReviewResult
+}) {
   const p = result?.project
-  const length = result?.alignment?.length_m ?? (p?.end_chainage_m !== undefined && p?.start_chainage_m !== undefined ? p.end_chainage_m - p.start_chainage_m : null)
+  const length =
+    result?.alignment?.length_m ??
+    (p?.end_chainage_m !== undefined && p?.start_chainage_m !== undefined
+      ? p.end_chainage_m - p.start_chainage_m
+      : null)
   const nh = p?.nh_number ?? project.particulars.nh_number
   const lanes = p?.lanes ?? project.particulars.lanes
   const terrain = p?.terrain ?? project.particulars.terrain
@@ -125,33 +186,68 @@ function Particulars({ project, review, result }: { project: Project; review: Re
       {nh && <Badge variant="stone">NH-{String(nh)}</Badge>}
       {length ? <Badge variant="outline">{km(length)}</Badge> : null}
       {lanes ? <Badge variant="outline">{String(lanes)}-lane</Badge> : null}
-      {terrain ? <Badge variant="outline">{titleCase(String(terrain)).replace(" rolling", " / rolling")}</Badge> : null}
+      {terrain ? (
+        <Badge variant="outline">
+          {titleCase(String(terrain)).replace(" rolling", " / rolling")}
+        </Badge>
+      ) : null}
       {p?.synthetic && <Badge variant="secondary">Synthetic data</Badge>}
-      <span className="text-xs text-muted-foreground">Reviewed {when(review.created_at)}</span>
+      <span className="text-xs text-muted-foreground">
+        Reviewed {when(review.created_at)}
+      </span>
     </div>
   )
 }
 
-function Body({ project, review, result }: { project: Project; review: ReviewRow; result: ReviewResult }) {
+function Body({
+  project,
+  review,
+  result,
+}: {
+  project: Project
+  review: ReviewRow
+  result: ReviewResult
+}) {
   const s = result.summary
   const c = result.coverage
-  const moved = result.observations.filter((o) => o.status !== "rejected" && o.impact)
+  const moved = result.observations.filter(
+    (o) => o.status !== "rejected" && o.impact
+  )
   const net = moved.reduce((sum, o) => sum + (o.impact?.amount ?? 0), 0)
   const exposure = s.omission_cost
-  const statuses = DECISIONS.map((d) => ({ d, n: result.observations.filter((o) => o.status === d).length }))
+  const statuses = DECISIONS.map((d) => ({
+    d,
+    n: result.observations.filter((o) => o.status === d).length,
+  }))
   const decided = s.total - (statuses[0]?.n ?? 0)
 
-  const checks = [...result.checks].filter((k) => k.flagged > 0).sort((a, b) => b.flagged - a.flagged || a.check_id.localeCompare(b.check_id, "en", { numeric: true }))
+  const checks = [...result.checks]
+    .filter((k) => k.flagged > 0)
+    .sort(
+      (a, b) =>
+        b.flagged - a.flagged ||
+        a.check_id.localeCompare(b.check_id, "en", { numeric: true })
+    )
 
   const reviews = done(project)
   const at = reviews.findIndex((r) => r.id === review.id)
-  const pair = at > 0 ? [reviews[at], reviews[at - 1]] : reviews.length > 1 ? [reviews[1], reviews[0]] : null
+  const pair =
+    at > 0
+      ? [reviews[at], reviews[at - 1]]
+      : reviews.length > 1
+        ? [reviews[1], reviews[0]]
+        : null
 
   const later = reviews[at + 1] ?? null
 
   return (
     <>
-      <WorkQueue project={project} review={review} result={result} later={later} />
+      <WorkQueue
+        project={project}
+        review={review}
+        result={result}
+        later={later}
+      />
 
       <Section
         eyebrow="01 · At a glance"
@@ -159,10 +255,16 @@ function Body({ project, review, result }: { project: Project; review: ReviewRow
         lead="Six figures that sum up the submission. Each card says, under the figure, what it means."
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <Kpi label="Observations" value={s.total} note="Points the consultant must answer, each tied to a page, a cell or a place on the map.">
+          <Kpi
+            label="Observations"
+            value={s.total}
+            note="Points the consultant must answer, each tied to a page, a cell or a place on the map."
+          >
             <SeverityBar counts={s.by_severity} />
             <span className="text-xs text-muted-foreground">
-              {s.by_severity.critical ?? 0} critical · {s.by_severity.major ?? 0} major · {s.by_severity.minor ?? 0} minor · {s.by_severity.advisory ?? 0} advisory
+              {s.by_severity.critical ?? 0} critical ·{" "}
+              {s.by_severity.major ?? 0} major · {s.by_severity.minor ?? 0}{" "}
+              minor · {s.by_severity.advisory ?? 0} advisory
             </span>
           </Kpi>
           <Kpi
@@ -173,7 +275,13 @@ function Body({ project, review, result }: { project: Project; review: ReviewRow
           />
           <Kpi
             label="Money at stake"
-            text={exposure ? (exposure.low === exposure.high ? crore(exposure.high) : `${crore(exposure.low).replace(" crore", "")}–${crore(exposure.high).replace("₹ ", "")}`) : "None"}
+            text={
+              exposure
+                ? exposure.low === exposure.high
+                  ? crore(exposure.high)
+                  : `${crore(exposure.low).replace(" crore", "")}–${crore(exposure.high).replace("₹ ", "")}`
+                : "None"
+            }
             tone={exposure ? "major" : "settled"}
             note={
               exposure
@@ -183,7 +291,9 @@ function Body({ project, review, result }: { project: Project; review: ReviewRow
           />
           <Kpi
             label="Estimate error"
-            text={moved.length && Math.round(net) !== 0 ? rupees(net) : "None found"}
+            text={
+              moved.length && Math.round(net) !== 0 ? rupees(net) : "None found"
+            }
             tone={moved.length ? "critical" : "settled"}
             note={
               moved.length
@@ -211,7 +321,10 @@ function Body({ project, review, result }: { project: Project; review: ReviewRow
         title="Where the problems are"
         lead="Observations by kilometre. A tall bar is a stretch where several things go wrong at once: the place for a site visit."
         aside={
-          <Link to={`/map?review=${review.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+          <Link
+            to={`/map?review=${review.id}`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
             See it in 3D
             <ArrowRightIcon data-icon="inline-end" />
           </Link>
@@ -233,7 +346,10 @@ function Body({ project, review, result }: { project: Project; review: ReviewRow
         title="Checks that fired"
         lead="The ten checks with the most observations. 'Examined' is how many items the check looked at; 'raised' is how many failed."
         aside={
-          <Link to="/rules" className={buttonVariants({ variant: "outline", size: "sm" })}>
+          <Link
+            to="/rules"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
             Rule pack
             <ArrowRightIcon data-icon="inline-end" />
           </Link>
@@ -252,19 +368,28 @@ function Body({ project, review, result }: { project: Project; review: ReviewRow
             <TableBody>
               {checks.slice(0, 10).map((k) => (
                 <TableRow key={k.check_id}>
-                  <TableCell className="pl-4 whitespace-normal">
-                    <span className="mr-2 font-mono text-xs text-muted-foreground">{k.check_id}</span>
+                  <TableCell className="min-w-44 pl-4 whitespace-normal">
+                    <span className="mr-2 font-mono text-xs text-muted-foreground">
+                      {k.check_id}
+                    </span>
                     {k.title}
                   </TableCell>
-                  <TableCell className="hidden text-muted-foreground sm:table-cell">{CATEGORY_LABEL[k.category]}</TableCell>
-                  <TableCell className="text-right font-mono tabular-nums">{k.examined.toLocaleString("en-IN")}</TableCell>
-                  <TableCell className="pr-4 text-right font-mono font-medium tabular-nums">{k.flagged}</TableCell>
+                  <TableCell className="hidden text-muted-foreground sm:table-cell">
+                    {CATEGORY_LABEL[k.category]}
+                  </TableCell>
+                  <TableCell className="text-right font-mono tabular-nums">
+                    {k.examined.toLocaleString("en-IN")}
+                  </TableCell>
+                  <TableCell className="pr-4 text-right font-mono font-medium tabular-nums">
+                    {k.flagged}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
           <p className="border-t px-4 py-3 text-xs text-muted-foreground">
-            {count(checks.length, "check")} raised at least one observation; {result.checks.length - checks.length} found nothing wrong.
+            {count(checks.length, "check")} raised at least one observation;{" "}
+            {result.checks.length - checks.length} found nothing wrong.
           </p>
         </div>
       </Section>
@@ -276,9 +401,18 @@ function Body({ project, review, result }: { project: Project; review: ReviewRow
       >
         <div className="grid gap-3 sm:grid-cols-4">
           <Stat value={c.files.toLocaleString("en-IN")} label="files" />
-          <Stat value={`${c.tables_understood} / ${c.tables}`} label="tables understood" />
-          <Stat value={c.records.toLocaleString("en-IN")} label="records rebuilt" />
-          <Stat value={c.items_examined.toLocaleString("en-IN")} label="items examined" />
+          <Stat
+            value={`${c.tables_understood} / ${c.tables}`}
+            label="tables understood"
+          />
+          <Stat
+            value={c.records.toLocaleString("en-IN")}
+            label="records rebuilt"
+          />
+          <Stat
+            value={c.items_examined.toLocaleString("en-IN")}
+            label="items examined"
+          />
         </div>
         <div className="surface overflow-hidden">
           <Table>
@@ -294,13 +428,25 @@ function Body({ project, review, result }: { project: Project; review: ReviewRow
             <TableBody>
               {result.documents.map((d) => (
                 <TableRow key={d.id}>
-                  <TableCell className="max-w-64 truncate pl-4 font-medium" title={d.name}>
+                  <TableCell
+                    className="max-w-64 truncate pl-4 font-medium"
+                    title={d.name}
+                  >
                     {d.name}
                   </TableCell>
-                  <TableCell className="hidden text-muted-foreground sm:table-cell">{d.kind_label}</TableCell>
-                  <TableCell className="text-right font-mono tabular-nums">{d.pages || (d.sheets.length ? `${d.sheets.length} sh` : "–")}</TableCell>
-                  <TableCell className="text-right font-mono tabular-nums">{d.tables || "–"}</TableCell>
-                  <TableCell className="pr-4 text-right font-mono tabular-nums">{d.records || "–"}</TableCell>
+                  <TableCell className="hidden text-muted-foreground sm:table-cell">
+                    {d.kind_label}
+                  </TableCell>
+                  <TableCell className="text-right font-mono tabular-nums">
+                    {d.pages ||
+                      (d.sheets.length ? `${d.sheets.length} sh` : "–")}
+                  </TableCell>
+                  <TableCell className="text-right font-mono tabular-nums">
+                    {d.tables || "–"}
+                  </TableCell>
+                  <TableCell className="pr-4 text-right font-mono tabular-nums">
+                    {d.records || "–"}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -314,7 +460,10 @@ function Body({ project, review, result }: { project: Project; review: ReviewRow
           title="Officer decisions"
           lead="The engine proposes; the officer decides. Each observation is accepted, rejected or referred before the letter goes out."
           aside={
-            <Link to="/board" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <Link
+              to="/board"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
               Board
               <ArrowRightIcon data-icon="inline-end" />
             </Link>
@@ -324,24 +473,36 @@ function Body({ project, review, result }: { project: Project; review: ReviewRow
             <div className="flex items-baseline justify-between">
               <span className="font-mono text-2xl font-semibold tabular-nums">
                 {decided}
-                <span className="text-base text-muted-foreground"> / {s.total}</span>
+                <span className="text-base text-muted-foreground">
+                  {" "}
+                  / {s.total}
+                </span>
               </span>
               <span className="text-xs text-muted-foreground">decided</span>
             </div>
             <div className="flex h-2 overflow-hidden rounded-full bg-muted">
-              {statuses.slice(1).map(({ d, n }) =>
-                n ? (
-                  <span
-                    key={d}
-                    style={{ width: `${(n / Math.max(1, s.total)) * 100}%` }}
-                    className={cn(d === "accepted" && "bg-settled", d === "rejected" && "bg-advisory", d === "referred" && "bg-minor")}
-                  />
-                ) : null,
-              )}
+              {statuses
+                .slice(1)
+                .map(({ d, n }) =>
+                  n ? (
+                    <span
+                      key={d}
+                      style={{ width: `${(n / Math.max(1, s.total)) * 100}%` }}
+                      className={cn(
+                        d === "accepted" && "bg-settled",
+                        d === "rejected" && "bg-advisory",
+                        d === "referred" && "bg-minor"
+                      )}
+                    />
+                  ) : null
+                )}
             </div>
             <ul className="grid grid-cols-2 gap-2">
               {statuses.map(({ d, n }) => (
-                <li key={d} className="flex items-center justify-between rounded-lg border bg-sheet px-3 py-2">
+                <li
+                  key={d}
+                  className="flex items-center justify-between rounded-lg border bg-sheet px-3 py-2"
+                >
                   <DecisionBadge status={d} />
                   <span className="font-mono text-sm tabular-nums">{n}</span>
                 </li>
@@ -358,7 +519,9 @@ function Body({ project, review, result }: { project: Project; review: ReviewRow
             title="From one submission to the next"
             lead="When the consultant resubmits, Dharatal says which observations were corrected, which persist and which are new."
           >
-            <div className="surface p-5 text-sm text-muted-foreground">This project has one reviewed submission so far.</div>
+            <div className="surface p-5 text-sm text-muted-foreground">
+              This project has one reviewed submission so far.
+            </div>
           </Section>
         )}
       </div>
@@ -388,13 +551,21 @@ function Body({ project, review, result }: { project: Project; review: ReviewRow
                     to={`/reviews/${review.id}?o=${encodeURIComponent(o.id)}`}
                     className="flex items-center gap-3 px-4 py-3 text-sm outline-none hover:bg-muted/60 focus-visible:bg-muted/60"
                   >
-                    <span className="size-2 shrink-0 rounded-full bg-critical" aria-hidden />
+                    <span
+                      className="size-2 shrink-0 rounded-full bg-critical"
+                      aria-hidden
+                    />
                     <span className="min-w-0 flex-1">{o.title}</span>
                     <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
                       {o.check_id}
-                      {o.chainage !== null ? ` · Ch. ${chainage(o.chainage)}` : ""}
+                      {o.chainage !== null
+                        ? ` · Ch. ${chainage(o.chainage)}`
+                        : ""}
                     </span>
-                    <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    <ArrowRightIcon
+                      className="size-4 shrink-0 text-muted-foreground"
+                      aria-hidden
+                    />
                   </Link>
                 </li>
               ))}
@@ -405,15 +576,27 @@ function Body({ project, review, result }: { project: Project; review: ReviewRow
   )
 }
 
-function Comparison({ later, earlier }: { later: ReviewRow; earlier: ReviewRow }) {
-  const { data, error } = useLoad(() => api.compare(later.id, earlier.id), `compare:${later.id}:${earlier.id}`)
+function Comparison({
+  later,
+  earlier,
+}: {
+  later: ReviewRow
+  earlier: ReviewRow
+}) {
+  const { data, error } = useLoad(
+    () => api.compare(later.id, earlier.id),
+    `compare:${later.id}:${earlier.id}`
+  )
   return (
     <Section
       eyebrow="07 · Resubmission"
       title={`From R${earlier.revision} to R${later.revision}`}
       lead="What the consultant fixed between submissions. 'Persisting' means the same problem was found again in the resubmission."
       aside={
-        <Link to={`/reviews/${later.id}?tab=changes`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+        <Link
+          to={`/reviews/${later.id}?tab=changes`}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
           Changes
           <ArrowRightIcon data-icon="inline-end" />
         </Link>
@@ -423,10 +606,24 @@ function Comparison({ later, earlier }: { later: ReviewRow; earlier: ReviewRow }
       {!data && !error && <Skeleton className="h-40" />}
       {data && (
         <div className="surface grid grid-cols-2 gap-2 p-5">
-          <Stat value={String(data.resolved.length)} label="corrected" tone="settled" />
-          <Stat value={String(data.persisting.length)} label="persisting" tone="critical" />
-          <Stat value={String(data.changed?.length ?? 0)} label="found again with new figures" />
-          <Stat value={String(data.new.length)} label="new in the resubmission" />
+          <Stat
+            value={String(data.resolved.length)}
+            label="corrected"
+            tone="settled"
+          />
+          <Stat
+            value={String(data.persisting.length)}
+            label="persisting"
+            tone="critical"
+          />
+          <Stat
+            value={String(data.changed?.length ?? 0)}
+            label="found again with new figures"
+          />
+          <Stat
+            value={String(data.new.length)}
+            label="new in the resubmission"
+          />
         </div>
       )}
     </Section>
@@ -446,7 +643,10 @@ function Trust() {
       title="Can you trust it"
       lead="The engine writes synthetic DPRs, plants known errors in them, and reviews both the planted and the clean copies."
       aside={
-        <Link to="/proof" className={buttonVariants({ variant: "outline", size: "sm" })}>
+        <Link
+          to="/proof"
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
           Proof
           <ArrowRightIcon data-icon="inline-end" />
         </Link>
@@ -455,19 +655,39 @@ function Trust() {
       {error && <p className="text-sm text-destructive">{error}</p>}
       {data?.status === "done" ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat value={`${data.detected} / ${data.seeded_errors}`} label={`planted errors found across ${count(data.packages, "DPR")}`} tone="settled" />
-          <Stat value={`${data.evidence_located} / ${data.seeded_errors}`} label="found on the right page or cell" tone="settled" />
-          <Stat value={String(data.false_alarms_on_clean)} label="false alarms on the clean copies" tone={data.false_alarms_on_clean ? "critical" : "settled"} />
           <Stat
-            value={data.review_seconds ? `${data.review_seconds[0].toFixed(1)}–${data.review_seconds[1].toFixed(1)} s` : "–"}
+            value={`${data.detected} / ${data.seeded_errors}`}
+            label={`planted errors found across ${count(data.packages, "DPR")}`}
+            tone="settled"
+          />
+          <Stat
+            value={`${data.evidence_located} / ${data.seeded_errors}`}
+            label="found on the right page or cell"
+            tone="settled"
+          />
+          <Stat
+            value={String(data.false_alarms_on_clean)}
+            label="false alarms on the clean copies"
+            tone={data.false_alarms_on_clean ? "critical" : "settled"}
+          />
+          <Stat
+            value={
+              data.review_seconds
+                ? `${data.review_seconds[0].toFixed(1)}–${data.review_seconds[1].toFixed(1)} s`
+                : "–"
+            }
             label="to review one DPR"
           />
         </div>
       ) : (
         !error && (
-          <div className="surface flex items-center gap-3 p-5 text-sm text-muted-foreground" role="status">
+          <div
+            className="surface flex items-center gap-3 p-5 text-sm text-muted-foreground"
+            role="status"
+          >
             <Skeleton className="size-4 rounded-full" />
-            Running the benchmark on the server. This takes about half a minute after a deploy.
+            Running the benchmark on the server. This takes about half a minute
+            after a deploy.
           </div>
         )
       )}

@@ -24,6 +24,10 @@ interface Workspace {
 
 const Context = createContext<Workspace | null>(null)
 
+function isDemo(project: Project): boolean {
+  return project.name.startsWith("Demo:")
+}
+
 /** Shares the project list, the board counts and the review being worked on with the sidebar and the pages. */
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
@@ -42,7 +46,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const choices = useMemo<ReviewChoice[]>(
     () =>
       [...(projects.data ?? [])]
-        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        // The demo project leads, so a first visit opens on it; then the newest first.
+        .sort((a, b) => Number(isDemo(b)) - Number(isDemo(a)) || b.created_at.localeCompare(a.created_at))
         .flatMap((project) =>
           project.reviews
             .filter((r) => r.status === "done")

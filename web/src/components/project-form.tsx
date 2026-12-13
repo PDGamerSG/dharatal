@@ -85,7 +85,7 @@ export function NewProjectDialog() {
                 id="project-name"
                 value={name}
                 aria-invalid={missing || undefined}
-                placeholder="Four-laning of the Sagbara to Netrang section"
+                placeholder="Sagbara–Netrang four-laning"
                 onChange={(event) => {
                   setName(event.target.value)
                   setMissing(false)

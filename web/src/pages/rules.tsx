@@ -29,7 +29,9 @@ export function RulesPage() {
     <div className="flex flex-col gap-8">
       <div className="flex max-w-3xl flex-col gap-2">
         <p className="eyebrow">IRC · MoRTH</p>
-        <h1 className="text-3xl leading-tight font-semibold tracking-tight">Rule pack</h1>
+        <h1 className="text-3xl leading-tight font-semibold tracking-tight">
+          Rule pack
+        </h1>
         <p className="text-base/relaxed text-muted-foreground">
           Design rules live in a data file, not in code. Each rule names the
           clause it relies on. A clause marked "to verify" has a value taken
@@ -99,7 +101,10 @@ export function RulesPage() {
                         </div>
                         {rule.in_force_from && (
                           <div className="mt-0.5 text-xs text-muted-foreground">
-                            In force from {rule.in_force_from.endsWith("-01-01") ? rule.in_force_from.slice(0, 4) : rule.in_force_from}
+                            In force from{" "}
+                            {rule.in_force_from.endsWith("-01-01")
+                              ? rule.in_force_from.slice(0, 4)
+                              : rule.in_force_from}
                             {rule.in_force_to ? ` to ${rule.in_force_to}` : ""}
                           </div>
                         )}
