@@ -20,7 +20,7 @@ The consultant-side use matters for adoption. A tool that only the reviewer hold
 
 ### Built in this prototype
 
-The engine has 75 checks, including nine against the ground.
+The engine has 76 checks, including nine against the ground.
 
 1. **Reader.** PDF text and tables with their position on the page, including headings over many rows and tables that continue over pages; Excel workbooks with cell addresses, formulas, formula-error cells and hidden sheets; KML and KMZ alignments with their chainage labels. Documents are classified (Schedule A to D, Main Report, estimate, curve report and others).
 2. **Records with provenance.** Tables become typed records: structures, cross-section stretches, right of way, acquisition areas, junctions, facilities, BOQ items, curves, gradients, pavement layers, counts. Each value keeps its document, page, table, row and position. Column headings are mapped through an editable vocabulary file.
@@ -33,7 +33,7 @@ The engine has 75 checks, including nine against the ground.
 9. **Revision comparison.** On resubmission: which observations are resolved, which persist, which are new. Officer decisions carry forward.
 10. **Exports.** Observation register (Excel), observation letter with a column for the consultant's reply (Word), full result (JSON).
 11. **Optional language-model wording.** Rewrites one finding as letter prose. The wording is discarded if it contains any number that is not in the finding. Off by default; works with a model hosted inside the Authority's network.
-12. **Seeded-error benchmark.** A generator writes a consistent synthetic DPR and a copy with 55 known errors. Across four seeds, all 220 are detected with evidence in the right document and the clean packages raise no findings.
+12. **Seeded-error benchmark.** A generator writes a consistent synthetic DPR and a copy with 56 known errors. Across four seeds, all 224 are detected with evidence in the right document and the clean packages raise no findings.
 13. **Quantity take-off (4).** Pavement layer quantities against the pavement design, against each other, against the prime coat and against the road's length and lanes, per abstract.
 14. **Cost of an omission.** Crossings without a structure priced at the DPR's own rates.
 15. **Indian languages (Sarvam AI).** Findings in ten Indian languages, read-out, dictated remarks, bilingual letter, note and site sheet; numbers guarded.
@@ -44,7 +44,7 @@ The engine has 75 checks, including nine against the ground.
 20. **Note for approval and site verification sheet.** One page for the approving officer; a field sheet for ground findings.
 21. **Tamper-evident decision log.** Hash chain over every decision, verified on the project page.
 22. **Deployment.** Docker image, Render Blueprint with a private Neo4j service, Compose file, password sign-in, a services page that tests each connection, and end-to-end tests in CI.
-23. **Land and right of way (4).** Compare formation width with the proposed ROW, find missing or overlapping stretches, check acquisition areas and totals, and flag four-lane widths below the manual's minimum for review. With the three clearance checks the total is 58. The traffic checks (count duration, design msa, lane distribution, PCU totals, lanes against design-year traffic, the IRC:37 floors for growth rate and subgrade CBR), EIRR, flood clearance, pipe diameter, crest sight distance, spacing of grade changes, grade separation at NH and SH crossings, median opening spacing, access of village roads, pedestrian crossings near schools and hospitals and the environmental clearance trigger make it 75.
+23. **Land and right of way (4).** Compare formation width with the proposed ROW, find missing or overlapping stretches, check acquisition areas and totals, and flag four-lane widths below the manual's minimum for review. With the three clearance checks the total is 58. The traffic checks (count duration, design msa, lane distribution, PCU totals, lanes against design-year traffic, the IRC:37 floors for growth rate and subgrade CBR), EIRR, flood clearance, six-lane width of new bridges, pipe diameter, crest sight distance, spacing of grade changes, grade separation at NH and SH crossings, median opening spacing, access of village roads, pedestrian crossings near schools and hospitals and the environmental clearance trigger make it 76.
 
 ### Next, in order
 

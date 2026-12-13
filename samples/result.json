@@ -3,8 +3,8 @@
   "name": "dharatal",
   "version": "0.1.0"
  },
- "generated_at": "2026-12-13T12:40:03Z",
- "duration_s": 0.69,
+ "generated_at": "2026-12-13T12:42:43Z",
+ "duration_s": 0.78,
  "project": {
   "nh_number": "753B",
   "nh_mentions": {
@@ -165,7 +165,7 @@
    "kind": "cost_estimate",
    "kind_label": "Cost Estimate / BOQ",
    "format": "xlsx",
-   "sha256": "08192a8c937e5351618ed120daba456a7401baa759ff1cb055b6fe2d51bc261b",
+   "sha256": "1fd4186aa4fa379fe89e9707384cd3728a55ee647688d6ef3d157897282f1791",
    "pages": 3,
    "sheets": [
     "Abstract",
@@ -191,7 +191,7 @@
    "kind": "curve_report",
    "kind_label": "Alignment / Curve Report",
    "format": "xlsx",
-   "sha256": "e43513be9fa97f52ee0427bb1eb1e83ccab07e9eb3b5352fa5d825e1a086d7a8",
+   "sha256": "ddb389f7b44329b2fe5898bdbb558e51c7cd79f69bd012c7db9a38b26e9e977a",
    "pages": 3,
    "sheets": [
     "Horizontal Curves",
@@ -217,7 +217,7 @@
    "kind": "main_report",
    "kind_label": "Main Report",
    "format": "pdf",
-   "sha256": "c45553697849c80a78175c8075756f8af7b003df2b40676a92de27764a86e5c6",
+   "sha256": "55d8660e8df9f49f28e59b4c86cffd7d50a89001b699d4d0d1389a534b7a717b",
    "pages": 5,
    "sheets": [],
    "tables": 13,
@@ -266,7 +266,7 @@
    "kind": "schedule_a",
    "kind_label": "Schedule A (Site of the Project)",
    "format": "pdf",
-   "sha256": "f296a1ea5f4d501a470db338e5963a37cc9dc278ec642a089df751b34c4f246a",
+   "sha256": "83286d79f9eb0f82951b728b737955649fec5efaa72d5ec36e178558be2a0aab",
    "pages": 2,
    "sheets": [],
    "tables": 4,
@@ -298,7 +298,7 @@
    "kind": "schedule_b",
    "kind_label": "Schedule B (Development of the Project Highway)",
    "format": "pdf",
-   "sha256": "7a07e5bb2630d8baec1095a18fcb2fd3df94f401952dd99d384c91f5e357fbb6",
+   "sha256": "20a4045e2b697b26172e2218c5b31ca398e20d91eab881ebab6652572d1aca78",
    "pages": 4,
    "sheets": [],
    "tables": 10,
@@ -342,7 +342,7 @@
    "kind": "schedule_c",
    "kind_label": "Schedule C (Project Facilities)",
    "format": "pdf",
-   "sha256": "ac2ba97c452d4c08417c7b7974c2eaf9b12b91a8388cb2d052604b44980138c4",
+   "sha256": "36e720f49fdc1e139df4f504ab622235ce8f2184ce0991e5a842436d87b26e4f",
    "pages": 1,
    "sheets": [],
    "tables": 1,
@@ -369,7 +369,7 @@
    "kind": "schedule_d",
    "kind_label": "Schedule D (Specifications and Standards)",
    "format": "pdf",
-   "sha256": "8fb7b086b3ee67be9d40c935e0fd87abd85512346594c749c803d152df88142c",
+   "sha256": "66598bb44e398eb939903bdacce42ea405ab685aecb63b5d482345b3449ab109",
    "pages": 1,
    "sheets": [],
    "tables": 0,
@@ -416,22 +416,22 @@
    "median": 20,
    "facility": 9
   },
-  "checks_run": 73,
+  "checks_run": 74,
   "checks_skipped": 2,
-  "items_examined": 1719,
+  "items_examined": 1742,
   "pdf_pages_ocr": 0,
   "ocr": null
  },
  "summary": {
-  "total": 68,
+  "total": 69,
   "by_severity": {
    "critical": 5,
-   "major": 51,
+   "major": 52,
    "minor": 10,
    "advisory": 2
   },
   "by_category": {
-   "code": 21,
+   "code": 22,
    "cross_document": 24,
    "ground": 8,
    "arithmetic": 11,
@@ -3575,6 +3575,79 @@
    "cost": null
   },
   {
+   "id": "b43796de85d8",
+   "check_id": "STR-08",
+   "category": "code",
+   "severity": "major",
+   "title": "No six-lane width shown for new bridges at 32,000 PCU per day",
+   "detail": "Base-year traffic of 32,000 PCU per day exceeds the threshold of 30,000 PCU per day. The structure lists and readable Schedule B text do not identify any new bridge designed to six-lane standards.",
+   "evidence": [
+    {
+     "label": "Base-year traffic",
+     "value": "32,000 PCU per day",
+     "doc_id": "main_report",
+     "doc_name": "DPR Main Report.pdf",
+     "doc_kind": "main_report",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": null,
+     "row": null,
+     "bbox": [
+      292.3,
+      513.0,
+      448.6,
+      522.5
+     ],
+     "caption": null,
+     "snippet": "icles per day) The busiest count station, TVC-2 at km 27+600, carries 32,000 PCU per day in the base year 2025. With the growth rates adopted, this traffic is projected to rea",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    },
+    {
+     "label": "Proposed bridge",
+     "value": "1 | 32+168 | Major Bridge | 5 x 30.0 | 150.00 | 12.5",
+     "doc_id": "schedule_b",
+     "doc_name": "Schedule B (Development of the Project Highway).pdf",
+     "doc_kind": "schedule_b",
+     "page": 1,
+     "sheet": null,
+     "cell": null,
+     "table": 2,
+     "row": 1,
+     "bbox": [
+      58.1,
+      752.0,
+      537.2,
+      766.0
+     ],
+     "caption": "Table 5.1: Major bridges to be constructed",
+     "snippet": "1 | 32+168 | Major Bridge | 5 x 30.0 | 150.00 | 12.5",
+     "kind": "document",
+     "lat": null,
+     "lon": null,
+     "url": null
+    }
+   ],
+   "requirement": {
+    "ref": "IRC:SP:84-2019, clause 7.3(ii)(c) (width of new bridges)",
+    "text": "Where the daily traffic in PCU exceeds 30,000 at the time of feasibility study/bidding, the width of new bridge shall be as per 6-lane standards vide details given in Fig. 7.3 with footpath. Such bridges shall be indicated in Schedule \u2018B\u2019.",
+    "basis": "code",
+    "status": "cross_checked",
+    "rule_id": null
+   },
+   "action": "Confirm the traffic at feasibility study or bidding. If it exceeds 30,000 PCU per day, show the six-lane width with footpath for each new bridge in Schedule B and the drawings.",
+   "subject": "Width of new bridges",
+   "chainage": null,
+   "confidence": 0.85,
+   "status": "pending_review",
+   "note": "Machine-generated finding. For review by the officer.",
+   "wording": null,
+   "cost": null
+  },
+  {
    "id": "168984488512",
    "check_id": "TR-01",
    "category": "code",
@@ -3750,7 +3823,7 @@
    "category": "code",
    "severity": "major",
    "title": "Design-year traffic of 65,024 PCU per day is above the 60,000 PCU per day at which a four-lane road is to be widened to six lanes",
-   "detail": "In plain and rolling terrain a four-lane highway carries 40,000 PCU per day at level of service B and 60,000 at level of service C, the warrant for six lanes. It is 3.70 times the base-year traffic of 17,574 PCU per day. The proposed four lanes reach that warrant before the design year.",
+   "detail": "In plain and rolling terrain a four-lane highway carries 40,000 PCU per day at level of service B and 60,000 at level of service C, the warrant for six lanes. It is 2.03 times the base-year traffic of 32,000 PCU per day. The proposed four lanes reach that warrant before the design year.",
    "evidence": [
     {
      "label": "Design-year traffic",
@@ -3778,7 +3851,7 @@
     },
     {
      "label": "Base-year traffic",
-     "value": "17,574 PCU per day",
+     "value": "32,000 PCU per day",
      "doc_id": "main_report",
      "doc_name": "DPR Main Report.pdf",
      "doc_kind": "main_report",
@@ -3794,7 +3867,7 @@
       522.5
      ],
      "caption": null,
-     "snippet": "icles per day) The busiest count station, TVC-2 at km 27+600, carries 17,574 PCU per day in the base year 2025. With the growth rates adopted, this traffic is projected to rea",
+     "snippet": "icles per day) The busiest count station, TVC-2 at km 27+600, carries 32,000 PCU per day in the base year 2025. With the growth rates adopted, this traffic is projected to rea",
      "kind": "document",
      "lat": null,
      "lon": null,
@@ -5792,6 +5865,14 @@
    "title": "Traffic counts cover at least seven days",
    "category": "code",
    "examined": 1,
+   "flagged": 1,
+   "skipped_reason": null
+  },
+  {
+   "check_id": "STR-08",
+   "title": "New bridges provide for six lanes above 30,000 PCU per day",
+   "category": "code",
+   "examined": 23,
    "flagged": 1,
    "skipped_reason": null
   },
