@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from "react"
-import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router"
+import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from "react-router"
 
-import { AppShell } from "@/components/app-shell"
+import { AppShell, SiteShell } from "@/components/app-shell"
 import { buttonVariants } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { useTitle } from "@/hooks/use-title"
@@ -48,33 +48,50 @@ function ScrollToTop() {
   return null
 }
 
-export default function App() {
+function Workbench() {
   return (
     <AppShell>
+      <Outlet />
+    </AppShell>
+  )
+}
+
+export default function App() {
+  return (
+    <>
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
         <Route
-          path="/map"
+          path="/"
           element={
-            <Suspense fallback={<div className="flex flex-1 items-center justify-center py-24"><Spinner /></div>}>
-              <Map3DPage />
-            </Suspense>
+            <SiteShell>
+              <HomePage />
+            </SiteShell>
           }
         />
-        <Route path="/board" element={<BoardPage />} />
-        <Route path="/projects" element={<ProjectsPage />} />
-        <Route path="/projects/:pid" element={<ProjectPage />} />
-        <Route path="/reviews" element={<Navigate to="/projects" replace />} />
-        <Route path="/reviews/:rid" element={<ReviewPage />} />
-        <Route path="/insights" element={<InsightsPage />} />
-        <Route path="/rules" element={<RulesPage />} />
-        <Route path="/proof" element={<ProofPage />} />
-        <Route path="/rule-pack" element={<Navigate to="/rules" replace />} />
-        <Route path="/services" element={<ServicesPage />} />
-        <Route path="*" element={<NotFound />} />
+        <Route element={<Workbench />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route
+            path="/map"
+            element={
+              <Suspense fallback={<div className="flex flex-1 items-center justify-center py-24"><Spinner /></div>}>
+                <Map3DPage />
+              </Suspense>
+            }
+          />
+          <Route path="/board" element={<BoardPage />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:pid" element={<ProjectPage />} />
+          <Route path="/reviews" element={<Navigate to="/projects" replace />} />
+          <Route path="/reviews/:rid" element={<ReviewPage />} />
+          <Route path="/insights" element={<InsightsPage />} />
+          <Route path="/rules" element={<RulesPage />} />
+          <Route path="/proof" element={<ProofPage />} />
+          <Route path="/rule-pack" element={<Navigate to="/rules" replace />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Routes>
-    </AppShell>
+    </>
   )
 }

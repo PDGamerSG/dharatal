@@ -9,6 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useWorkspace } from "@/components/workspace"
 import { useTitle } from "@/hooks/use-title"
 import { api, type Project, type ReviewResult, type Severity } from "@/lib/api"
 import { chainage, km, nhNumber, SEVERITIES } from "@/lib/format"
@@ -63,7 +64,8 @@ export default function Map3DPage() {
     }
   }, [])
 
-  const chosen = params.get("review") ?? list?.[0]?.value ?? null
+  const workspace = useWorkspace()
+  const chosen = params.get("review") ?? workspace.active?.review.id ?? list?.[0]?.value ?? null
 
   useEffect(() => {
     if (!chosen) return

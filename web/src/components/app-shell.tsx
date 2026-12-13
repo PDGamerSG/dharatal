@@ -1,144 +1,108 @@
 import { useState, type ReactNode } from "react"
-import { Link, NavLink, useLocation } from "react-router"
-import { ArrowUpRightIcon, MenuIcon, XIcon } from "lucide-react"
+import { Link, useLocation } from "react-router"
+import { ArrowRightIcon, SearchIcon } from "lucide-react"
 
+import { AppSidebar } from "@/components/app-sidebar"
+import { CommandMenu } from "@/components/command-menu"
 import { KmStone } from "@/components/marks"
-import { buttonVariants } from "@/components/ui/button"
+import { useWorkspace, WorkspaceProvider } from "@/components/workspace"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Kbd } from "@/components/ui/kbd"
+import { Separator } from "@/components/ui/separator"
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 
-const NAV: { to: string; label: string; also?: string[] }[] = [
-  { to: "/dashboard", label: "Dashboard" },
-  { to: "/map", label: "3D map" },
-  { to: "/projects", label: "Projects", also: ["/projects/", "/reviews/"] },
-  { to: "/board", label: "Board" },
-  { to: "/insights", label: "Insights" },
-  { to: "/rules", label: "Rule pack" },
-  { to: "/proof", label: "Proof" },
-  { to: "/services", label: "Services" },
+const TITLES: [RegExp, string][] = [
+  [/^\/dashboard/, "Dashboard"],
+  [/^\/board/, "Needs decision"],
+  [/^\/map/, "3D corridor map"],
+  [/^\/projects\/./, "Project"],
+  [/^\/projects/, "Projects and uploads"],
+  [/^\/reviews\//, "Review"],
+  [/^\/insights/, "Graph insights"],
+  [/^\/rules/, "Rule pack"],
+  [/^\/proof/, "Proof"],
+  [/^\/services/, "Services"],
 ]
 
-function TopLink({ to, also = [], children, onClick }: { to: string; also?: string[]; children: ReactNode; onClick?: () => void }) {
+function TopBar({ onSearch }: { onSearch: () => void }) {
   const { pathname } = useLocation()
-  const within = also.some((prefix) => pathname.startsWith(prefix))
+  const { active } = useWorkspace()
+  const title = TITLES.find(([test]) => test.test(pathname))?.[1] ?? "Dharatal"
   return (
-    <NavLink
-      to={to}
-      onClick={onClick}
-      className={({ isActive }) =>
-        cn(
-          "shrink-0 rounded-md px-2.5 py-1.5 text-sm whitespace-nowrap text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
-          (isActive || within) && "bg-muted text-foreground",
-        )
-      }
-    >
-      {children}
-    </NavLink>
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 rounded-t-xl border-b bg-background/85 px-3 backdrop-blur-md sm:px-4">
+      <SidebarTrigger className="-ml-1" />
+      <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-4" />
+      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
+        {active && (
+          <>
+            <span className="hidden max-w-[22ch] truncate text-muted-foreground md:inline">{active.project.name}</span>
+            <span className="hidden text-muted-foreground md:inline">/</span>
+          </>
+        )}
+        <span className="truncate font-medium">{title}</span>
+      </nav>
+      <Button variant="outline" size="sm" onClick={onSearch} className="ml-auto w-9 justify-start px-2 text-muted-foreground sm:w-64">
+        <SearchIcon data-icon="inline-start" />
+        <span className="hidden sm:inline">Search findings…</span>
+        <Kbd className="ml-auto hidden sm:inline-flex">⌘K</Kbd>
+      </Button>
+    </header>
   )
 }
 
-function Brand() {
-  return (
-    <Link to="/" className="flex shrink-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-      <KmStone className="size-7" />
-      <span className="flex items-baseline gap-2">
-        <span className="text-[17px] leading-none font-semibold tracking-tight">Dharatal</span>
-        <span lang="hi" className="hidden text-sm leading-none text-muted-foreground sm:inline">
-          धरातल
-        </span>
-      </span>
-    </Link>
-  )
-}
-
-const FOOTER: { title: string; links: { to: string; label: string }[] }[] = [
-  {
-    title: "Product",
-    links: [
-      { to: "/dashboard", label: "Dashboard" },
-      { to: "/map", label: "3D corridor map" },
-      { to: "/projects", label: "Projects and reviews" },
-      { to: "/board", label: "Decision board" },
-    ],
-  },
-  {
-    title: "Evidence",
-    links: [
-      { to: "/proof", label: "Benchmark and proof" },
-      { to: "/rules", label: "IRC and MoRTH rule pack" },
-      { to: "/insights", label: "Review graph insights" },
-      { to: "/services", label: "Connected services" },
-    ],
-  },
-]
-
+/** The workbench: a left sidebar with every page, a top bar with search, and the page. */
 export function AppShell({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation()
-  const [open, setOpen] = useState(false)
-  // The home page draws its own full-width bands.
-  const bleed = pathname === "/"
+  const [searching, setSearching] = useState(false)
+  return (
+    <WorkspaceProvider>
+      <SidebarProvider>
+        <AppSidebar onSearch={() => setSearching(true)} />
+        <SidebarInset className="min-w-0">
+          <TopBar onSearch={() => setSearching(true)} />
+          <div className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col px-4 py-6 sm:px-6 lg:py-8">{children}</div>
+        </SidebarInset>
+        <CommandMenu open={searching} onOpenChange={setSearching} />
+      </SidebarProvider>
+    </WorkspaceProvider>
+  )
+}
 
+/** The public website: a light header that sends people into the workbench. */
+export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
-        <div className="mx-auto flex h-14 w-full max-w-[1480px] items-center gap-4 px-4 sm:px-6">
-          <Brand />
-          <nav aria-label="Main" className="hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] lg:flex">
-            {NAV.map((item) => (
-              <TopLink key={item.to} to={item.to} also={item.also}>
-                {item.label}
-              </TopLink>
-            ))}
+      <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md">
+        <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center gap-6 px-4 sm:px-6">
+          <Link to="/" className="flex items-center gap-2.5">
+            <KmStone className="size-7" />
+            <span className="text-[17px] font-semibold tracking-tight">Dharatal</span>
+            <span lang="hi" className="hidden text-sm text-muted-foreground sm:inline">
+              धरातल
+            </span>
+          </Link>
+          <nav aria-label="Site" className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
+            <a href="#checks" className="hover:text-foreground">
+              What it checks
+            </a>
+            <a href="#how" className="hover:text-foreground">
+              How it works
+            </a>
+            <a href="#trust" className="hover:text-foreground">
+              Trust
+            </a>
           </nav>
-          <div className="ml-auto flex items-center gap-2">
-            <Link to="/dashboard" className={cn(buttonVariants({ size: "sm" }), "hidden sm:inline-flex")}>
-              Open the demo
-              <ArrowUpRightIcon data-icon="inline-end" />
-            </Link>
-            <button
-              type="button"
-              aria-label={open ? "Close the menu" : "Open the menu"}
-              aria-expanded={open}
-              onClick={() => setOpen((was) => !was)}
-              className="inline-flex size-9 items-center justify-center rounded-md border bg-card lg:hidden"
-            >
-              {open ? <XIcon className="size-4" /> : <MenuIcon className="size-4" />}
-            </button>
-          </div>
+          <Link to="/dashboard" className={cn(buttonVariants(), "ml-auto")}>
+            Open the dashboard
+            <ArrowRightIcon data-icon="inline-end" />
+          </Link>
         </div>
-        {open && (
-          <nav aria-label="Menu" className="grid grid-cols-2 gap-1 border-t px-4 py-3 sm:grid-cols-4 lg:hidden">
-            {NAV.map((item) => (
-              <TopLink key={item.to} to={item.to} also={item.also} onClick={() => setOpen(false)}>
-                {item.label}
-              </TopLink>
-            ))}
-          </nav>
-        )}
       </header>
-      <main className={cn("flex w-full flex-1 flex-col", !bleed && "mx-auto max-w-[1480px] px-4 py-8 sm:px-6")}>{children}</main>
-      <footer className="border-t bg-sheet">
-        <div className="mx-auto grid w-full max-w-[1480px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
-          <div className="flex max-w-sm flex-col gap-3">
-            <Brand />
-            <p className="text-sm text-muted-foreground">
-              Automated review of highway Detailed Project Reports, built for the NHAI Innovation Hackathon 8.0.
-            </p>
-            <p className="text-xs text-muted-foreground">Every finding is machine-generated and waits for the officer's decision.</p>
-          </div>
-          {FOOTER.map((group) => (
-            <div key={group.title} className="flex flex-col gap-3">
-              <p className="eyebrow">{group.title}</p>
-              <ul className="flex flex-col gap-2 text-sm">
-                {group.links.map((link) => (
-                  <li key={link.to}>
-                    <Link to={link.to} className="text-muted-foreground transition-colors hover:text-foreground">
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+      <main className="flex flex-1 flex-col">{children}</main>
+      <footer className="border-t">
+        <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <span>Dharatal · automated DPR review for the NHAI Innovation Hackathon 8.0</span>
+          <span>Every finding is machine-generated and waits for the officer's decision.</span>
         </div>
       </footer>
     </div>

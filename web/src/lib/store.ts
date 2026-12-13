@@ -18,6 +18,9 @@ interface Workbench {
   officer: string
   /** Second language for observations, letters and read-out (a Sarvam language code). */
   language: string
+  /** The review the sidebar and the dashboard work on, kept across visits. */
+  activeReview: string | null
+  setActiveReview: (id: string | null) => void
   setFilters: (patch: Partial<Filters>) => void
   clearFilters: () => void
   select: (id: string | null) => void
@@ -34,13 +37,15 @@ export const useWorkbench = create<Workbench>()(
       selected: null,
       officer: "",
       language: "hi-IN",
+      activeReview: null,
+      setActiveReview: (activeReview) => set({ activeReview }),
       setFilters: (patch) => set((state) => ({ filters: { ...state.filters, ...patch } })),
       clearFilters: () => set({ filters: EMPTY }),
       select: (id) => set({ selected: id }),
       setOfficer: (officer) => set({ officer }),
       setLanguage: (language) => set({ language }),
     }),
-    { name: "dharatal-workbench", partialize: (state) => ({ officer: state.officer, language: state.language }) },
+    { name: "dharatal-workbench", partialize: (state) => ({ officer: state.officer, language: state.language, activeReview: state.activeReview }) },
   ),
 )
 
