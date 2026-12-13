@@ -269,6 +269,7 @@ def boq_arithmetic(ctx: ReviewContext) -> None:
             requirement=arithmetic("Amount of a BOQ item = quantity × rate."),
             action="Correct the quantity, the rate or the amount. Then correct the sub-total and the abstract of cost.",
             subject=item,
+            impact={"amount": round(diff * _scale(r, "amount"), 2), "how": "the amount stated less quantity × rate"},
         )
 
 
@@ -301,6 +302,8 @@ def duplicates(ctx: ReviewContext) -> None:
             action="Confirm that the two rows are different work. If not, delete one and correct the totals.",
             subject=str(r.get("description"))[:80],
             confidence=0.8,
+            impact=({"amount": round(r.get("amount") * _scale(r, "amount"), 2), "how": "the repeated row, if the work is one item"}
+                    if r.get("amount") is not None else None),
         )
     seen_s: dict[tuple, Record] = {}
     for r in ctx.of_kind("structure"):

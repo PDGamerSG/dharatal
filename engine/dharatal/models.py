@@ -197,6 +197,7 @@ class Observation:
     note: str = REVIEW_NOTE
     wording: str | None = None       # optional language-model rewording, numbers verified
     cost: dict[str, Any] | None = None  # cost of an omitted structure at the DPR's own rates, when one applies
+    impact: dict[str, Any] | None = None  # rupees by which an arithmetic error over- (+) or understates (-) the estimate
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

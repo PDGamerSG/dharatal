@@ -23,6 +23,7 @@ test("the demo project loads two reviewed submissions", async ({ page }) => {
   await expect(page.getByText(/76 observations: 5 critical, 56 major, 11 minor, 4 advisory/)).toBeVisible()
   await expect(page.getByText(/2 crossings without a structure would cost ₹ [\d.,]+ crore to ₹ [\d.,]+ crore at the DPR's own rates if added during construction, up to [\d.]+% of the estimate of ₹ [\d.,]+ crore\./)).toBeVisible()
 
+  await expect(page.getByTestId("estimate-error")).toHaveText(/2 arithmetic errors overstate the estimate by ₹ [\d.]+ crore\./)
   const projects = await (await page.request.get("/api/projects")).json()
   const reviews = projects[0].reviews
   expect(reviews.map((r: { status: string }) => r.status)).toEqual(["done", "done"])

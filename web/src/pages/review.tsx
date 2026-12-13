@@ -36,7 +36,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useLoad } from "@/hooks/use-load"
 import { useTitle } from "@/hooks/use-title"
 import { api, type Decision } from "@/lib/api"
-import { count, crore, km, nhNumber, SEVERITIES, SEVERITY_LABEL } from "@/lib/format"
+import { count, crore, km, nhNumber, rupees, SEVERITIES, SEVERITY_LABEL } from "@/lib/format"
 import { applyFilters, sortObservations } from "@/lib/review"
 import { useWorkbench } from "@/lib/store"
 
@@ -214,6 +214,9 @@ function Workbench({ rid }: { rid: string }) {
         high: priced.reduce((sum, o) => sum + (o.cost?.high ?? 0), 0),
       }
     : null
+  // What the arithmetic errors that stand do to the estimate (over is +, under is -).
+  const moved = all.filter((o) => o.status !== "rejected" && o.impact)
+  const net = moved.reduce((sum, o) => sum + (o.impact?.amount ?? 0), 0)
   const revisions = done.map((r) => ({ value: r.id, label: r.label }))
   const pickedChecked = [...checked].filter((id) => visible.has(id))
 
@@ -343,6 +346,13 @@ function Workbench({ rid }: { rid: string }) {
                 ? `, up to ${((exposure.high / summary.estimate.amount) * 100).toFixed(1)}% of the estimate of ${crore(summary.estimate.amount)}`
                 : ""}
               .
+            </span>
+          )}
+          {moved.length > 0 && Math.round(net) !== 0 && (
+            <span className="text-foreground" data-testid="estimate-error">
+              {" "}
+              {count(moved.length, "arithmetic error")} {net > 0 ? "overstate" : "understate"}
+              {moved.length === 1 ? "s" : ""} the estimate by {rupees(net)}.
             </span>
           )}
         </p>

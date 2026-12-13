@@ -613,6 +613,14 @@ figure, and the review states the total and its share of the DPR's estimate (the
 Nothing is priced when the estimate has no item for the structure. NHAI's draft rating of DPR consultants scores the
 cost of changes of scope as a share of the DPR estimate; this share is the same measure, taken before construction.
 
+### Effect of arithmetic errors on the estimate
+
+An amount that is not quantity × rate (AR-04) carries the difference, and a BOQ item listed twice (AR-05) carries
+the repeated row's amount, both in rupees and signed (over is positive). The column's unit (lakh, crore) is applied.
+The review header and the note for approval add up those that the officer has not rejected: "2 arithmetic errors
+overstate the estimate by Rs 7.43 crore". Printed totals (AR-03) are left out, since a wrong total repeats the error
+of its rows.
+
 ### Site verification sheet
 
 Ground findings rest on open map data and must be verified on site. `site-visit.docx` (`export/site.py`) lists
