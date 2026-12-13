@@ -202,6 +202,15 @@ function Workbench({ rid }: { rid: string }) {
   const end = result.alignment ? start + result.alignment.length_m : (result.project.end_chainage_m ?? start + 1000)
   const summary = result.summary
   const decided = all.filter((o) => o.status !== "pending_review").length
+  // What the missing structures put at stake, from the findings that stand (the board counts the same way).
+  const priced = all.filter((o) => o.status !== "rejected" && o.cost)
+  const exposure = priced.length
+    ? {
+        crossings: priced.length,
+        low: priced.reduce((sum, o) => sum + (o.cost?.low ?? 0), 0),
+        high: priced.reduce((sum, o) => sum + (o.cost?.high ?? 0), 0),
+      }
+    : null
   const revisions = done.map((r) => ({ value: r.id, label: r.label }))
   const pickedChecked = [...checked].filter((id) => visible.has(id))
 
@@ -307,23 +316,21 @@ function Workbench({ rid }: { rid: string }) {
           <span className="text-foreground">
             {summary.total === 0
               ? "No observation. "
-              : `${summary.total} observations: ${SEVERITIES.filter((s) => summary.by_severity[s])
+              : `${count(summary.total, "observation")}: ${SEVERITIES.filter((s) => summary.by_severity[s])
                   .map((s) => `${summary.by_severity[s]} ${SEVERITY_LABEL[s].toLowerCase()}`)
                   .join(", ")}. `}
           </span>
           {count(result.coverage.checks_run, "check")} examined {result.coverage.items_examined.toLocaleString("en-IN")} items in{" "}
           {count(result.coverage.files, "file")} in {result.duration_s.toFixed(1)} s.
           {summary.total > 0 && ` Officer decisions recorded: ${decided} of ${summary.total}.`}
-          {summary.omission_cost && (
+          {exposure && (
             <span className="text-foreground">
               {" "}
-              {summary.omission_cost.crossings} crossing{summary.omission_cost.crossings === 1 ? "" : "s"} without a structure would cost{" "}
-              {summary.omission_cost.low === summary.omission_cost.high
-                ? crore(summary.omission_cost.high)
-                : `${crore(summary.omission_cost.low)} to ${crore(summary.omission_cost.high)}`}{" "}
+              {count(exposure.crossings, "crossing")} without a structure would cost{" "}
+              {exposure.low === exposure.high ? crore(exposure.high) : `${crore(exposure.low)} to ${crore(exposure.high)}`}{" "}
               at the DPR's own rates if added during construction
-              {summary.omission_cost.share_of_estimate_high
-                ? `, up to ${(summary.omission_cost.share_of_estimate_high * 100).toFixed(1)}% of the estimate of ${crore(summary.estimate!.amount)}`
+              {summary.estimate?.amount
+                ? `, up to ${((exposure.high / summary.estimate.amount) * 100).toFixed(1)}% of the estimate of ${crore(summary.estimate.amount)}`
                 : ""}
               .
             </span>
