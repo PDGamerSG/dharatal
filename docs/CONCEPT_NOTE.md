@@ -56,6 +56,13 @@ and classified road that the alignment crosses with no matching structure in the
 10. **Patterns across projects.** A review graph shows findings carried over without correction, checks that fail
     across projects and consultants, and answers questions in plain words.
 11. **A log that shows tampering.** Officer decisions are hash-chained; the register records the chain's head.
+    An issued letter is numbered and its SHA-256 is entered in the same chain.
+12. **The effect on the estimate.** Each arithmetic error in the BOQ says by how many rupees it over- or
+    understates the estimate, and the review adds up those that stand.
+13. **Proof, on the server.** A Proof page runs the seeded-error benchmark and lists every check with the clause
+    it relies on and how many of its planted errors it found.
+14. **The map in the officer's own tools.** Observations and crossings without a structure export as KML for Google
+    Earth or any GIS.
 
 Every finding is marked as machine-generated and waits for the officer's decision. The tool assists the reviewer.
 It does not approve or reject a DPR.
