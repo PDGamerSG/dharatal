@@ -124,8 +124,8 @@ identifier, which is what makes revision comparison and carried-over decisions w
 
 ## 2. Validation logic
 
-The 71 checks cover arithmetic (8), workbooks (5), quantity take-off (4), cross-document comparisons (6),
-land and right of way (4), code rules (20), the vertical profile (2), median openings (1), traffic (4), economic viability (1),
+The 72 checks cover arithmetic (8), workbooks (5), quantity take-off (4), cross-document comparisons (6),
+land and right of way (4), code rules (20), the vertical profile (2), median openings (1), access control (1), traffic (4), economic viability (1),
 hydrology (1), environmental clearance (1), completeness (5) and ground features (9). Each check reports
 how many items it examined and how many it flagged.
 
@@ -280,6 +280,13 @@ The map layer now carries schools, colleges and hospitals. GT-09 takes each one 
 applies IRC:SP:84-2019 clause 2.13.4 (iv): an SVUP or foot over bridge within 200 m of it. Any underpass or
 overpass in the DPR within that distance counts. A school or hospital with none is major; the position comes
 from map data, so the finding asks for site verification.
+
+### Access of village roads
+
+IRC:SP:84-2019 clause 2.12.1 keeps access to the project highway partially controlled: National and State
+Highways and Major District Roads join where they cross, and a village road or Other District Road joins only
+3 km or more from the nearest intersection. JN-01 reads the junction list and reports each village or district
+road junction nearer than that as minor; two village roads too close are reported once.
 
 ### Median openings
 
@@ -618,7 +625,7 @@ review. Machine clients read the API with `Authorization: Bearer <token>` for an
 with BOQ, curve report and alignment. The alignment follows the open-map centre line of NH-753B (57 km), so the
 ground checks run on real geometry with real rivers and roads. The forest, sanctuary and tank polygons
 are synthetic. The clean report covers the forest diversion and wildlife review, and the schedules include
-a bridge across the tank. A second copy gets 51 known errors of 51 kinds and an answer key, including the
+a bridge across the tank. A second copy gets 52 known errors of 52 kinds and an answer key, including the
 omissions S34–S36 and the land errors S37–S39. `dharatal benchmark` reviews both and scores:
 
 - **Detected**: an observation of the expected check exists for the seeded error.
@@ -630,9 +637,9 @@ omissions S34–S36 and the land errors S37–S39. `dharatal benchmark` reviews 
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 204 |
-| Detected | 204 (100%) |
-| Evidence located | 204 |
+| Seeded errors | 208 |
+| Detected | 208 (100%) |
+| Evidence located | 208 |
 | False alarms on the clean packages | 0 |
 | Review time per package (8 files, 370–392 records, 1,367–1,476 items examined) | 0.54–0.67 s |
 
