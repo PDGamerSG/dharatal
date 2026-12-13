@@ -347,6 +347,16 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     add("S51", ["GT-09"], "all", "SVUP beside a school left out of every document", school_svup)
     settle()
 
+    # ---- grade changes too close (IRC:SP:84 clause 2.9.6.1) ----
+    checkpoint()
+    cr = views["curve_report"]
+    g = cr["gradients"][4]
+    short = {"from": g["to"] - 100, "to": g["to"], "grade": round(g["grade"] - 0.8 if g["grade"] > 0 else g["grade"] + 0.8, 1)}
+    g["to"] = short["from"]
+    cr["gradients"].insert(5, short)
+    add("S52", ["GEO-12"], "curve_report", "A 100 m stretch at its own grade between two grade changes", short["from"])
+    settle()
+
     # ---- completeness ----
     checkpoint()
     b, m, c, cr = views["schedule_b"], views["main_report"], views["cost_estimate"], views["curve_report"]

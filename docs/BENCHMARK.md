@@ -14,18 +14,18 @@ reviews both, and scores the result. See `engine/dharatal/synth` for the generat
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 200 |
-| Detected | 200 |
+| Seeded errors | 204 |
+| Detected | 204 |
 | Recall | 100.0% |
-| Detected with evidence in the document that holds the error | 200 |
+| Detected with evidence in the document that holds the error | 204 |
 | Observations raised on the clean packages (false alarms) | 0 |
 
 | Seed | Files | Records | Items examined | Seeded | Detected | Observations | Review time (s) |
 |---|---|---|---|---|---|---|---|
-| 7 | 8 | 481 | 1660 | 50 | 50 | 63 | 0.68 |
-| 11 | 8 | 472 | 1619 | 50 | 50 | 63 | 0.66 |
-| 23 | 8 | 461 | 1532 | 50 | 50 | 63 | 0.66 |
-| 42 | 8 | 468 | 1584 | 50 | 50 | 63 | 0.65 |
+| 7 | 8 | 482 | 1720 | 51 | 51 | 64 | 0.67 |
+| 11 | 8 | 473 | 1681 | 51 | 51 | 64 | 0.67 |
+| 23 | 8 | 462 | 1596 | 51 | 51 | 64 | 0.66 |
+| 42 | 8 | 469 | 1650 | 51 | 51 | 64 | 0.67 |
 
 An error usually raises more than one observation. A bridge whose length is wrong in Schedule B is reported
 by the span arithmetic check and again by the comparison with the Main Report and the estimate.
@@ -75,6 +75,7 @@ These further observations are true findings, counted above under Observations.
 | S49 | State Highway crossing provided as an at-grade junction | all | GT-08 | Yes | Crossing with SH205 at 47+037 is an at-grade junction; a VUP or VOP is required |
 | S50 | Median opening 1.2 km from the previous one in open country | schedule_b | MO-01 | Yes | Median openings at 10+760 and 11+960 are 1,200 m apart; open country needs 2,000 m |
 | S51 | SVUP beside a school left out of every document | all | GT-09 | Yes | No SVUP or foot over bridge within 200 m of Synthetic school (school) at 50+567 |
+| S52 | A 100 m stretch at its own grade between two grade changes | curve_report | GEO-12 | Yes | Grade changes at 8+600 and 8+700 are 100 m apart; the manual needs 150 m |
 | S23 | No Road Safety Audit in the submission | all | CP-01 | Yes | Road Safety Audit is not in the submission |
 | S24 | Span arrangement left blank for two culverts | schedule_b | CP-03 | Yes | 2 rows with blank or undecided cells in 'Table 5.3: Culverts to be constructed' of Schedule B (Development of the Project Highway).pdf |
 | S25 | Broken cross-reference text left in the report | main_report | CP-04 | Yes | 1 placeholder or broken reference left in DPR Main Report.pdf |
