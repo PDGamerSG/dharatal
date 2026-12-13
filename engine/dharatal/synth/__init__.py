@@ -264,6 +264,14 @@ def seed_errors(views: dict[str, dict[str, Any]], skip: set[str] | None = None) 
     add("S41", ["TR-02"], "main_report", "Lane distribution factor of 0.5 used for a divided four-lane road", hint="lane distribution")
     settle()
 
+    # ---- sight distance on a crest (IRC:SP:23, IRC:SP:84) ----
+    checkpoint()
+    cr = views["curve_report"]
+    crest = max((c for c in cr["vcurves"] if c["g1"] > c["g2"]), key=lambda c: c["g1"] - c["g2"])
+    crest["length"] = 60
+    add("S48", ["GEO-11"], "curve_report", "Crest vertical curve of 60 m, too short for the stopping sight distance", crest["ch"])
+    settle()
+
     # ---- completeness ----
     checkpoint()
     b, m, c, cr = views["schedule_b"], views["main_report"], views["cost_estimate"], views["curve_report"]

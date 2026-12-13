@@ -264,6 +264,14 @@ code. Without a date every rule applies. `GET /api/rules` gives each rule's `in_
 A rule can read `declared`: it is true for a curve or gradient inside a stretch that Schedule D or Schedule B
 lists as a deviation. The radius rules do not report a curve that the DPR has already declared.
 
+### Sight distance over a crest
+
+GEO-11 reads the vertical curve report (intersection point, grade in, grade out, curve length). On a crest a
+driver whose eye is 1.2 m above the road must see an object 0.15 m high at the stopping sight distance of
+IRC:SP:84-2019 Table 2.7 (180 m at 100 km/h, 130 m at 80 km/h). The minimum curve length follows IRC:SP:23:
+L = N x S^2 / 4.4 when the sight distance is shorter than the curve, and 2S - 4.4 / N when it is longer. A
+shorter curve is major. Sag curves are left to the headlight criterion and are not tested.
+
 ### Design traffic (the pavement against the traffic the DPR forecasts)
 
 The pavement crust follows from the design traffic in million standard axles (msa). A DPR states the msa and,
