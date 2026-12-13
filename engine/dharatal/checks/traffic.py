@@ -65,8 +65,8 @@ def design_traffic(ctx: ReviewContext) -> None:
                 ev("Traffic growth rate", found["traffic_growth_pct"][1], "value", f"{fmt(growth)}%"),
                 ev("Vehicle damage factor", found["vehicle_damage_factor"][1], "value", f"{vdf:g}")]
     split = "half of them in the design direction, " if divided else ""
-    working = (f"N = 365 x [(1 + {fmt(growth / 100, 3)})^{NH_DESIGN_PERIOD} - 1] / {fmt(growth / 100, 3)} x "
-               f"{fmt(cvpd)} CVPD ({split}lane distribution factor {ldf:g}) x VDF {vdf:g} = {fmt(computed, 1)} msa.")
+    working = (f"N = 365 × [(1 + {fmt(growth / 100, 3)})^{NH_DESIGN_PERIOD} − 1] / {fmt(growth / 100, 3)} × "
+               f"{fmt(cvpd)} CVPD ({split}lane distribution factor {ldf:g}) × VDF {vdf:g} = {fmt(computed, 1)} msa.")
     ctx.flag(
         run,
         key=["msa", round(msa, 1), round(computed)],
@@ -76,7 +76,7 @@ def design_traffic(ctx: ReviewContext) -> None:
         detail=(working + (" The pavement is designed for less traffic than the DPR forecasts, so it is likely to be too thin."
                            if under else " The pavement is designed for more traffic than the DPR forecasts, which adds cost.")),
         evidence=evidence,
-        requirement=_requirement("N = 365 x [(1 + r)^n - 1] / r x A x D x F, with a design period of 20 years for a National Highway."),
+        requirement=_requirement("N = 365 × [(1 + r)^n − 1] / r × A × D × F, with a design period of 20 years for a National Highway."),
         action=("Recompute the design traffic from the traffic survey, then redesign the pavement crust for it. "
                 "Correct the BOQ quantities that follow from the layer thicknesses."),
         subject="Design traffic",

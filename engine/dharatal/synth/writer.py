@@ -411,6 +411,12 @@ def write_curve_report(v: dict[str, Any], path: str) -> None:
     ws.append(["Sl No", "From (km)", "To (km)", "Length (m)", "Gradient (%)"])
     for i, g in enumerate(v["gradients"], start=1):
         ws.append([i, km(g["from"]), km(g["to"]), g["to"] - g["from"], g["grade"]])
+    ws = wb.create_sheet("Vertical Curves")
+    ws.append(["Vertical Curve Report"])
+    ws.append([])
+    ws.append(["VIP No", "Chainage (km)", "Grade In (%)", "Grade Out (%)", "Curve Length (m)", "Curve Type"])
+    for c in v.get("vcurves", []):
+        ws.append([c["no"], km(c["ch"]), c["g1"], c["g2"], c["length"], "Crest" if c["g1"] > c["g2"] else "Sag"])
     wb.save(path)
 
 

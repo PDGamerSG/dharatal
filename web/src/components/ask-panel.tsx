@@ -25,8 +25,13 @@ function cell(column: string, value: unknown): string {
 }
 
 function heading(column: string): string {
-  const text = column.replace(/_m$/, "").replace(/_/g, " ")
-  return text.charAt(0).toUpperCase() + text.slice(1)
+  // from_crore -> "From (₹ crore)"; chainage_m -> "Chainage"; length_km -> "Length (km)"
+  const unit = column.match(/_(crore|lakh|km|ha|pct|msa)$/)?.[1]
+  const base = column.replace(/_m$/, "").replace(/_(crore|lakh|km|ha|pct|msa)$/, "").replace(/_/g, " ")
+  const label = base.charAt(0).toUpperCase() + base.slice(1)
+  if (!unit) return label
+  const shown = { crore: "₹ crore", lakh: "₹ lakh", km: "km", ha: "ha", pct: "%", msa: "msa" }[unit]
+  return `${label} (${shown})`
 }
 
 /** Questions to the Neo4j review graph: suggested ones, or free ones that the language model turns into a read-only query. */

@@ -20,7 +20,7 @@ test("the demo project loads two reviewed submissions", async ({ page }) => {
   await page.goto("/")
   await page.getByRole("button", { name: "Load demo project" }).first().click()
   await expect(page).toHaveURL(/\/reviews\/[a-f0-9]+/, { timeout: 60_000 })
-  await expect(page.getByText(/53 observations: 5 critical, 38 major, 8 minor, 2 advisory/)).toBeVisible()
+  await expect(page.getByText(/54 observations: 5 critical, 39 major, 8 minor, 2 advisory/)).toBeVisible()
   await expect(page.getByText(/2 crossings without a structure would cost ₹ [\d.,]+ crore to ₹ [\d.,]+ crore at the DPR's own rates if added during construction, up to [\d.]+% of the estimate of ₹ [\d.,]+ crore\./)).toBeVisible()
 
   const projects = await (await page.request.get("/api/projects")).json()
@@ -81,7 +81,7 @@ test("the rule pack shows when each rule came into force", async ({ page }) => {
 test("filters narrow the list by severity", async ({ page }) => {
   await page.goto(`/reviews/${r1}`)
   const boxes = page.getByRole("checkbox", { name: /^Select observation:/ })
-  await expect(boxes).toHaveCount(53)
+  await expect(boxes).toHaveCount(54)
   await page.getByRole("group", { name: "Severity" }).getByRole("button", { name: /Critical/ }).click()
   await expect(boxes).toHaveCount(5)
 })

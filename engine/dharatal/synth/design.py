@@ -175,6 +175,15 @@ def build_design(seed: int = 7) -> dict[str, Any]:
         gradients.append({"from": a, "to": b, "grade": rng.choice([-2.4, -1.8, -1.2, -0.6, 0.3, 0.5, 0.9, 1.4, 2.0, 2.5])})
         a = b
 
+    # A vertical curve at each change of grade, long enough for the stopping sight distance
+    # at 100 km/h on a crest (L = A x S^2 / 440 for S = 180 m) and for headlight distance on a sag.
+    vcurves = []
+    for n, (g1, g2) in enumerate(zip(gradients, gradients[1:]), start=1):
+        a = abs(g1["grade"] - g2["grade"])
+        need = a * 180 * 180 / 440 if g1["grade"] > g2["grade"] else a * 180 * 180 / (150 + 3.5 * 180)
+        vcurves.append({"no": n, "ch": g1["to"], "g1": g1["grade"], "g2": g2["grade"],
+                        "length": max(100, int(-(-(need * 1.15) // 20)) * 20)})
+
     facilities = [{"type": "Toll Plaza", "ch": 24500, "side": "Both"}]
     for ch in (4200, 13800, 21900, 30800, 39500, 48600):
         facilities.append({"type": "Bus Bay with Shelter", "ch": ch, "side": rng.choice(["LHS", "RHS"])})
@@ -209,6 +218,7 @@ def build_design(seed: int = 7) -> dict[str, Any]:
         "tcs": tcs,
         "curves": curves,
         "gradients": gradients,
+        "vcurves": vcurves,
         "facilities": facilities,
         "layers": layers,
         "alignment": fix["alignment"],
