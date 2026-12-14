@@ -172,7 +172,8 @@ def totals(ctx: ReviewContext) -> None:
     run = ctx.start("AR-03", "Printed totals equal the sum of the rows", "arithmetic")
     columns = {"length_m": "length", "amount": "amount", "count": "number", "quantity": "quantity"}
     kinds = ("segment", "boq", "abstract", "count", "structure")
-    pool = [r for r in ctx.records if r.kind in kinds]
+    # A slide shows a summary cut to fit, with sections left out of its rows: its totals are not checked.
+    pool = [r for r in ctx.records if r.kind in kinds and r.doc_kind != "appraisal_note"]
     for (_, _), rows in _by_table(pool).items():
         since_total: list[Record] = []
         all_rows: list[Record] = []

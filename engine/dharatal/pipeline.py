@@ -16,6 +16,7 @@ from .checks import (
     traffic, workbook,
 )
 from .checks.base import DEFAULT_TOLERANCES, ReviewContext
+from .extract.drawings import records_from_drawings
 from .extract.narrative import infer_context, records_from_text
 from .extract.tables import records_from_table
 from .frames import resolve_frames
@@ -54,6 +55,7 @@ def extract_records(docs: list[Document]) -> tuple[list[Record], dict[str, Count
                     s.doc_kind = doc.kind
             records += recs
         records += records_from_text(doc)
+        records += records_from_drawings(doc)
         table_kinds[doc.id] = kinds
     return records, table_kinds
 

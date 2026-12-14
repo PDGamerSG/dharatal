@@ -245,6 +245,32 @@ def read_pdf(path: str, doc_id: str, name: str) -> Document:
     return doc
 
 
+def _pdfium_words(textpage, height: float) -> list[tuple[str, float, float, float, float]]:
+    """Words of a page with their boxes, from pdfium's text segments (top-left origin, as pdfplumber gives them).
+
+    pdfium returns runs of text on one line with one box each. A run is split
+    into words, each given its share of the run's width by its length.
+    """
+    out: list[tuple[str, float, float, float, float]] = []
+    for i in range(textpage.count_rects()):
+        left, bottom, right, top = textpage.get_rect(i)
+        run = textpage.get_text_bounded(left, bottom, right, top) or ""
+        tokens = run.split()
+        if not tokens:
+            continue
+        total = sum(len(t) + 1 for t in tokens) - 1
+        width = max(0.1, right - left)
+        pos = 0
+        for t in tokens:
+            x0 = left + width * pos / total
+            x1 = left + width * (pos + len(t)) / total
+            out.append((t, x0, height - top, x1, height - bottom))
+            pos += len(t) + 1
+        if len(out) >= MAX_WORDS_KEPT:
+            break
+    return out
+
+
 def read_pdf_text_only(path: str, doc_id: str, name: str) -> Document:
     """Second reader for a file the first one cannot parse: page text, no tables."""
     import pypdfium2
@@ -254,13 +280,15 @@ def read_pdf_text_only(path: str, doc_id: str, name: str) -> Document:
     try:
         for number in range(1, len(pdf) + 1):
             page = pdf[number - 1]
+            width, height = page.get_size()
+            words: list[tuple[str, float, float, float, float]] = []
             try:
                 textpage = page.get_textpage()
                 text = textpage.get_text_bounded() or ""
+                words = _pdfium_words(textpage, float(height))
                 textpage.close()
             except Exception:
                 text = ""
-            width, height = page.get_size()
             n_images = sum(1 for obj in page.get_objects(max_depth=1) if obj.type == pypdfium2.raw.FPDF_PAGEOBJ_IMAGE)
             doc.pages.append(
                 Page(
@@ -270,6 +298,7 @@ def read_pdf_text_only(path: str, doc_id: str, name: str) -> Document:
                     height=float(height),
                     n_words=len(text.split()),
                     n_images=n_images,
+                    words=words,
                 )
             )
             page.close()

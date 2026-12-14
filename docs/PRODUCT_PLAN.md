@@ -33,7 +33,7 @@ The engine has 83 checks, including nine against the ground.
 9. **Revision comparison.** On resubmission: which observations are resolved, which persist, which are new. Officer decisions carry forward.
 10. **Exports.** Observation register (Excel), observation letter with a column for the consultant's reply (Word), observations on the map (KML), full result (JSON).
 11. **Optional language-model wording.** Rewrites one finding as letter prose. The wording is discarded if it contains any number that is not in the finding. Off by default; works with a model hosted inside the Authority's network.
-12. **Seeded-error benchmark.** A generator writes a consistent synthetic DPR and a copy with 62 known errors. Across four seeds, all 248 are detected with evidence in the right document and the clean packages raise no findings.
+12. **Seeded-error benchmark.** A generator writes a consistent synthetic DPR and a copy with 64 known errors. Across four seeds, all 256 are detected with evidence in the right document and the clean packages raise no findings.
 13. **Quantity take-off (4).** Pavement layer quantities against the pavement design, against each other, against the prime coat and against the road's length and lanes, per abstract.
 14. **Cost of an omission.** Crossings without a structure priced at the DPR's own rates.
 15. **Indian languages (Sarvam AI).** Findings in ten Indian languages, read-out, dictated remarks, bilingual letter, note and site sheet; numbers guarded.
@@ -50,11 +50,12 @@ The engine has 83 checks, including nine against the ground.
 26. **Effect on the estimate.** Arithmetic errors in the BOQ carry the rupees by which they move the estimate; the header and the note add them up.
 27. **KML export and keyboard triage.** Observations on the map for Google Earth; j/k/a/f/r/u keys on the observation list.
 28. **Custom domain.** The workbench is served at dharatal.pallabdas.me from the Render Blueprint.
+29. **Drawings and slide decks.** The structure boxes of plan and profile sheets and the title blocks of GADs are read into the structure lists, including from drawing volumes read as text only, and compared with the schedules (XD-02, XD-03). The PATSC slide deck is read with its tables. Every file of the hackathon sample is now read.
 
 ### Next, in order
 
 1. **Calibration on more real DPRs.** The engine runs end to end on the hackathon sample, and officer agreement per check is now measured from the decision log. Next: DPRs from other consultants.
-2. **Drawings.** Scanned pages are read; next, title-block reading for GADs and plan-and-profile sheets, and structure particulars from GAD text.
+2. **Drawings.** Structure boxes and GAD title blocks are read from the text of a sheet; next, a layout model for the boxes the text order breaks up, levels and gradients from the profile band, and scanned drawing sheets.
 3. **Elevation data.** Terrain classification and gradient plausibility from a digital elevation model along the alignment.
 4. **Authoritative layers.** Replace open map data with PM GatiShakti layers (drainage, railways, forest and protected-area boundaries, utilities).
 5. **Rule pack growth.** Six-lane manual, expressway manual, hill roads, bridge codes, MoRTH circulars. Rules are now dated (in force from their code edition or explicit dates, against the DPR's date); next, enter the circulars.

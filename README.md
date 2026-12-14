@@ -24,6 +24,7 @@ Every finding is an observation with its evidence (document, page, table, row, v
 | **Dashboard** | The officer's home. It opens with the work: where the submission stands (submitted, PIU review, letter, compliance), what waits for a decision with a Review next button, a review clock against the office's own target, and whether the letter can be issued. Below, the review explained: the six headline figures, findings per kilometre, the five kinds of check, the checks that fired, what was read, R1 against R2 and the benchmark. |
 | **3D map** | The alignment over real terrain (MapLibre with open elevation tiles), every finding raised as a column at its chainage and coloured by severity, the crossings and the forest, protected and water areas, with a fly-through along the corridor. |
 | **Review** | 83 checks over every row of every table: arithmetic, the estimate's formulas, the pavement quantity take-off, agreement between volumes, land acquisition and right of way, the traffic chapter (count duration, design msa, PCU totals, lanes against design-year traffic, the IRC:37 floors for growth rate and subgrade CBR), the EIRR and its sensitivity cases, flood clearance and six-lane width of new bridges, sight distance over crests and the spacing of grade changes, grade separation at NH and SH crossings, median opening spacing and length, superelevation on flat curves, paved shoulder width, granular layer thickness, access of village roads, pedestrian crossings near schools and hospitals, the environmental clearance trigger, forest, protected areas and water bodies on the ground, the IRC and MoRTH rule pack, completeness, and the crossings of the alignment on the ground. Each finding cites the page, table, row or cell, and the workbench opens the page with the row outlined. Scanned pages are read by Sarvam Vision. |
+| **Drawings and slides** | The structure boxes of the plan and profile sheets (existing and proposed chainage, type, proposal, span) and the title blocks of GADs are read into the structure lists, even from drawing volumes of several hundred megabytes. The appraisal (PATSC) slide deck is read too: its tables of bridges, junctions and costs join the same comparisons. A span or chainage in a drawing that differs from Schedule B, or a structure drawn but not scheduled, becomes an observation that opens the sheet. |
 | **Weight** | A crossing with no structure is priced at the DPR's own rates: what it would cost as a change of scope. An arithmetic error in the BOQ carries the rupees by which it over- or understates the estimate, and the review header and the note add up those that stand. |
 | **Decide** | Accept, reject (with a remark) or refer each finding, typed, dictated or from the keyboard (j/k to move, a to accept, f to refer). The decision log is hash-chained, so a later edit shows; issuing the letter numbers it and enters the SHA-256 of the file in the same log. |
 | **Board** | Every observation in the latest submission of each project on one board: to review, referred, accepted, rejected. The most severe come first, with the cost of a missing structure on its card. Move a card to record the decision (a rejection asks for the remark); open it to see the evidence. |
@@ -38,17 +39,17 @@ Every finding is an observation with its evidence (document, page, table, row, v
 
 | Measure | Value |
 |---|---|
-| Seeded errors (4 synthetic packages, 62 each) | 248 |
-| Detected | 248 |
-| Detected with evidence in the document that holds the error | 248 |
+| Seeded errors (4 synthetic packages, 64 each) | 256 |
+| Detected | 256 |
+| Detected with evidence in the document that holds the error | 256 |
 | Observations raised on the 4 clean packages (false alarms) | 0 |
-| Review time per package (8 files, 463–479 records) | under 1 second |
+| Review time per package (9 files, 537–560 records) | about 1 second |
 
 The benchmark shows that each check finds what it is designed to find and stays silent on a consistent package. It does not measure accuracy on a real DPR. See [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 ## Calibration on the hackathon sample DPR
 
-The engine also runs end to end on the sample DPR that NHAI provided: 14 files, about 650 PDF pages, 84 worksheets, about 2,700 records and about 7,400 items examined in about 90 seconds on a laptop. The first run exposed what synthetic documents hide: headings over many rows, two chainage systems in one DPR, and estimate formulas that no printed copy shows. The readers and checks were changed for each, and the number of observations fell by about four fifths while the benchmark stayed at full recall with no false alarm. The sample is not in this repository and no value from it is quoted. See [section 3 of the technical documentation](docs/TECHNICAL.md#3-performance-and-accuracy-assessment).
+The engine also runs end to end on the sample DPR that NHAI provided: all 15 files of the five folders, about 650 PDF pages, 39 slides and 84 worksheets, about 3,800 records and about 9,400 items examined in under two minutes on a laptop. The plan and profile volume, the road furniture set and the PATSC slide deck, which earlier runs read as text with no records, now give structure lists that are compared with the schedules. The first run exposed what synthetic documents hide: headings over many rows, two chainage systems in one DPR, and estimate formulas that no printed copy shows. The readers and checks were changed for each, and the number of observations fell by about four fifths while the benchmark stayed at full recall with no false alarm. The sample is not in this repository and no value from it is quoted. See [section 3 of the technical documentation](docs/TECHNICAL.md#3-performance-and-accuracy-assessment).
 
 ## Quick start
 
@@ -60,7 +61,7 @@ uv venv --python 3.11
 uv pip install -e ".[dev]"
 ```
 
-Write a synthetic DPR with 62 seeded errors and review it:
+Write a synthetic DPR with 64 seeded errors and review it:
 
 ```bash
 .venv/bin/dharatal synth ../data/demo
@@ -89,7 +90,7 @@ cd ../engine && .venv/bin/dharatal serve
 
 Open http://127.0.0.1:8000 and choose **Load demo project**.
 
-The demo loads a synthetic DPR with 62 planted errors (R1) and a resubmission that corrects ten of them (R2).
+The demo loads a synthetic DPR with 64 planted errors (R1) and a resubmission that corrects ten of them (R2).
 
 | | |
 |---|---|
@@ -106,7 +107,7 @@ For work on the workbench, run `npm run dev` in `web/`. The dev server proxies `
 
 ## Reviewing a real submission
 
-Put the files of the submission in one folder (PDF, XLSX, KML or KMZ; sub-folders are read) and run `dharatal review <folder>`, or upload them in the workbench. A zip of the files can be uploaded as it is.
+Put the files of the submission in one folder (PDF, XLSX, PPTX, KML or KMZ; sub-folders are read) and run `dharatal review <folder>`, or upload them in the workbench. A zip of the files can be uploaded as it is.
 
 For the ground checks the engine needs the alignment (KML or KMZ in the submission) and a ground layer. The ground layer is a file, `ground_layer.json`, in the submission folder. To let the engine fetch it from an Overpass server of your choice, set `DHARATAL_OVERPASS_URL` and `DHARATAL_GROUND=online`. Only a coarse bounding box leaves the machine. Older layers containing only lines still work. The review reports which polygon checks it skipped and why.
 
@@ -131,8 +132,8 @@ The sample DPR that NHAI provides for the hackathon must not be shared or publis
 
 ```
 engine/dharatal/
-  ingest/      PDF, XLSX and alignment readers; table normaliser; document classifier
-  extract/     tables to typed records with provenance; parameters from text
+  ingest/      PDF, XLSX, PPTX and alignment readers; table normaliser; document classifier
+  extract/     tables to typed records with provenance; parameters from text; structures from drawings
   frames.py    existing chainage and design chainage, and the conversion between them
   checks/      arithmetic, workbook formulas, quantity take-off, cross-document, code, completeness, ground
   geo/         alignment geometry, ground features, crossings and polygon spans
@@ -163,7 +164,8 @@ samples/       sample outputs from the synthetic package
 ## Limits
 
 - The checks were developed on synthetic documents and calibrated on one real DPR. Layouts of other consultants will need additions to the header vocabulary.
-- Tables in very large drawing PDFs are not read. The result says which documents were read as text only.
+- Tables in very large drawing PDFs are not read; their text is, with the place of each word, and the structure boxes and GAD title blocks on them are read from it. The result says which documents were read as text only.
+- The drawing reader finds most structure boxes on a plan and profile sheet, not all: a box whose text runs into the map labels is missed. So a structure that seems absent from the drawings is not reported; a drawn structure that the schedules lack, and a span or chainage that differs, are.
 - Scanned pages are read only with Sarvam Vision turned on (`DHARATAL_OCR=sarvam`); otherwise, and for drawing volumes, they are listed for manual review.
 - Code limits in the starter rule pack must be verified against licensed copies of the codes before operational use. Each rule shows its status.
 - Ground findings rest on open map data. They are leads for site verification, not facts.

@@ -14,18 +14,18 @@ reviews both, and scores the result. See `engine/dharatal/synth` for the generat
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 248 |
-| Detected | 248 |
+| Seeded errors | 256 |
+| Detected | 256 |
 | Recall | 100.0% |
-| Detected with evidence in the document that holds the error | 248 |
+| Detected with evidence in the document that holds the error | 256 |
 | Observations raised on the clean packages (false alarms) | 0 |
 
 | Seed | Files | Records | Items examined | Seeded | Detected | Observations | Review time (s) |
 |---|---|---|---|---|---|---|---|
-| 7 | 8 | 489 | 1808 | 62 | 62 | 76 | 0.69 |
-| 11 | 8 | 484 | 1777 | 62 | 62 | 76 | 0.69 |
-| 23 | 8 | 473 | 1695 | 62 | 62 | 75 | 0.69 |
-| 42 | 8 | 480 | 1745 | 62 | 62 | 76 | 0.69 |
+| 7 | 9 | 560 | 2095 | 64 | 64 | 78 | 0.99 |
+| 11 | 9 | 554 | 2058 | 64 | 64 | 78 | 0.95 |
+| 23 | 9 | 537 | 1954 | 64 | 64 | 77 | 0.98 |
+| 42 | 9 | 545 | 2014 | 64 | 64 | 78 | 0.95 |
 
 An error usually raises more than one observation. A bridge whose length is wrong in Schedule B is reported
 by the span arithmetic check and again by the comparison with the Main Report and the estimate.
@@ -97,3 +97,5 @@ These further observations are true findings, counted above under Observations.
 | S56 | Superelevation of 6% on a curve of 1000 m radius | curve_report | GEO-13 | Yes | Superelevation 6% on the curve of radius 1,000 m at 0+700. Above the desirable minimum radius of 400 m it is limited to 5%. |
 | S57 | Paved shoulders of 1.5 m on a four-lane highway | schedule_b | PAR-04 | Yes | Paved shoulders of 1.50 m are stated. In open country the four-lane manual requires 2.5 m paved and 1.5 m earthen shoulder. |
 | S59 | Median opening 35 m long | schedule_b | MO-02 | Yes | Median opening at 7+670 is 35 m long; the manual sets 18 to 20 m |
+| S64 | Span arrangement in the GAD differs from Schedule B | drawings | XD-03 | Yes | Minor bridge at 1+550: Schedule B and Drawings disagree on span arrangement |
+| S65 | Pipe culvert drawn on a plan and profile sheet but missing from Schedule B | drawings | XD-02 | Yes | Pipe culvert at 45+550 is in Drawings but not in Schedule B |

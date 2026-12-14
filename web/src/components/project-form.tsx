@@ -219,7 +219,7 @@ export function UploadDialog({
                 id="upload-files"
                 type="file"
                 multiple
-                accept=".pdf,.xlsx,.xlsm,.kml,.kmz,.zip,.json"
+                accept=".pdf,.xlsx,.xlsm,.pptx,.kml,.kmz,.zip,.json"
                 aria-invalid={missing || undefined}
                 onChange={(event) => {
                   setFiles(Array.from(event.target.files ?? []))
@@ -231,7 +231,7 @@ export function UploadDialog({
                   ? "Choose at least one file."
                   : files.length > 0
                     ? `${files.length} file${files.length === 1 ? "" : "s"} chosen`
-                    : "PDF, XLSX, KML, KMZ, or a zip of these."}
+                    : "PDF, XLSX, PPTX, KML, KMZ, or a zip of these."}
               </FieldDescription>
             </Field>
             <Field>

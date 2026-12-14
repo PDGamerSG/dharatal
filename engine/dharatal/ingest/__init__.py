@@ -8,9 +8,10 @@ import os
 from ..models import Document
 from .classify import classify
 from .pdf import read_pdf, read_pdf_text_only
+from .pptx import read_pptx
 from .xlsx import read_xlsx
 
-SUPPORTED = (".pdf", ".xlsx", ".xlsm", ".kml", ".kmz", ".geojson")
+SUPPORTED = (".pdf", ".xlsx", ".xlsm", ".pptx", ".kml", ".kmz", ".geojson")
 SIDECARS = ("project.json", "ground_layer.json", "truth.json")
 LARGE_PDF_BYTES = int(os.environ.get("DHARATAL_LARGE_PDF_MB", "60")) * (1 << 20)
 
@@ -46,6 +47,8 @@ def read_document(path: str, doc_id: str) -> Document:
             doc = read_pdf(path, doc_id, name)
         elif lower.endswith((".xlsx", ".xlsm")):
             doc = read_xlsx(path, doc_id, name)
+        elif lower.endswith(".pptx"):
+            doc = read_pptx(path, doc_id, name)
         else:
             doc = Document(id=doc_id, name=name, path=path, format=lower.rsplit(".", 1)[-1])
     except Exception as exc:  # one unreadable file must not stop the review

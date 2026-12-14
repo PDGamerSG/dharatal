@@ -499,6 +499,97 @@ def write_curve_report(v: dict[str, Any], path: str) -> None:
     wb.save(path)
 
 
+SHORT = {"major_bridge": "MJB", "minor_bridge": "MNB", "box_culvert": "B.C", "pipe_culvert": "P.C", "slab_culvert": "S.C",
+         "vup": "VUP", "lvup": "LVUP", "svup": "SVUP"}
+GAD_TYPES = ("major_bridge", "minor_bridge", "vup", "lvup", "svup")
+
+
+def _drawing_span(s: dict[str, Any]) -> str:
+    if s["type"] == "pipe_culvert":
+        return f"{s['n']}X{s['span']:.1f} Ø M"
+    return f"{s['n']}X{s['span']:.1f} M"
+
+
+def write_drawings(v: dict[str, Any], path: str) -> None:
+    """Volume III: plan and profile sheets with a structure detail line per structure, and a GAD per bridge and underpass.
+
+    The sheets carry only text and a few lines, as a vector drawing exported to PDF does: the reader takes
+    the structure particulars from the text, never from the picture.
+    """
+    from reportlab.lib.pagesizes import A3, landscape
+    from reportlab.pdfgen import canvas as rl_canvas
+
+    w, h = landscape(A3)
+    c = rl_canvas.Canvas(path, pagesize=(w, h))
+    c.setTitle("Volume III: Drawings (Plan and Profile, GAD)")
+    existing = {e["ch"]: e for e in v["existing"]}
+    structures = sorted(v["structures"], key=lambda s: s["ch"])
+    sheet_m = 2000.0
+    start, end = 0.0, float(v["length_m"])  # the synthetic corridor starts at km 0+000
+
+    def frame(title: str) -> None:
+        c.setFont("Helvetica", 7)
+        c.drawString(30, h - 22, "Volume III: Drawings")
+        c.drawRightString(w - 30, h - 22, NOTICE)
+        c.setFont("Helvetica-Bold", 12)
+        c.drawString(30, 40, title)
+
+    a = start
+    while a < end:
+        b = min(end, a + sheet_m)
+        frame(f"PLAN AND PROFILE FROM KM {km(a)} TO KM {km(b)}")
+        # the road in plan: a line with a tick every 200 m
+        c.setLineWidth(1.2)
+        c.line(60, h - 160, w - 60, h - 160)
+        c.setFont("Helvetica", 6)
+        for i, t in enumerate(range(int(a), int(b) + 1, 200)):
+            x = 60 + (w - 120) * (t - a) / sheet_m
+            c.line(x, h - 156, x, h - 164)
+            c.drawCentredString(x, h - 150, km(t))
+        on_sheet = [s for s in structures if a <= s["ch"] < b]
+        c.setFont("Helvetica-Bold", 8)
+        c.drawString(60, h - 230, "STRUCTURE DETAIL")
+        c.setFont("Helvetica", 7)
+        cols = [60, 140, 220, 300, 380, 470, 580, 690]
+        heads = ["EXISTING CH.", "PROPOSED CH.", "EXISTING TYPE", "PROPOSED TYPE", "EXISTING", "PROPOSAL", "EXISTING SPAN", "PROPOSED SPAN"]
+        for x, t in zip(cols, heads):
+            c.drawString(x, h - 244, t)
+        y = h - 260
+        for s in on_sheet:
+            e = existing.get(s["ch"])
+            cells = [
+                km(e["ech"]) if e else "-", km(s["ch"]), SHORT.get(e["type"], "S.C") if e else "-", SHORT[s["type"]],
+                "DISMANTLE" if e else "-", "RE-CONS." if e else "NEW CONS.", f"{e['n']}X{e['span']:.1f} M" if e else "-",
+                _drawing_span(s),
+            ]
+            for x, t in zip(cols, cells):
+                c.drawString(x, y, t)
+            y -= 12
+        c.showPage()
+        a = b
+
+    for s in structures:
+        if s["type"] not in GAD_TYPES:
+            continue
+        frame(f"GENERAL ARRANGEMENT DRAWING OF {TYPE_NAMES[s['type']].split(' (')[0].upper()} AT KM {km(s['ch'])}")
+        # elevation: deck and piers
+        span_pt = min(120.0, (w - 200) / max(1, s["n"]))
+        x0, deck = 100, h / 2
+        c.setLineWidth(2)
+        c.line(x0, deck, x0 + span_pt * s["n"], deck)
+        c.setLineWidth(1)
+        for i in range(s["n"] + 1):
+            c.line(x0 + span_pt * i, deck, x0 + span_pt * i, deck - 60)
+        c.setFont("Helvetica", 8)
+        c.drawString(w - 330, 150, f"SPAN ARRANGEMENT : {_drawing_span(s)}")
+        c.drawString(w - 330, 138, f"TOTAL LENGTH : {s['length']:.2f} M")
+        c.drawString(w - 330, 126, f"OVERALL WIDTH : {s['width']:.1f} M")
+        if s.get("vc"):
+            c.drawString(w - 330, 114, f"VERTICAL CLEARANCE : {s['vc']:.1f} M")
+        c.showPage()
+    c.save()
+
+
 FILES = {
     "schedule_a": ("Schedule A (Site of the Project).pdf", write_schedule_a),
     "schedule_b": ("Schedule B (Development of the Project Highway).pdf", write_schedule_b),
@@ -507,6 +598,7 @@ FILES = {
     "main_report": ("DPR Main Report.pdf", write_main_report),
     "cost_estimate": ("Cost Estimate and BOQ.xlsx", write_cost_estimate),
     "curve_report": ("Curve Report (Horizontal and Vertical).xlsx", write_curve_report),
+    "drawings": ("Volume III Drawings (Plan and Profile, GAD).pdf", write_drawings),
 }
 
 

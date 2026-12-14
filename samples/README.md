@@ -3,7 +3,8 @@
 These files are the output of one review of a **synthetic** DPR package. No NHAI sample material is used here.
 
 The package is written by `dharatal synth` (seed 7): a Main Report, Schedules A to D, a cost estimate with BOQ,
-a curve report and an alignment on the open-map centre line of NH-753B. The 62 planted errors
+a curve report, a drawings volume (plan and profile sheets and GADs) and an alignment on the open-map centre line
+of NH-753B. The 64 planted errors
 include a formation wider than the proposed ROW, a missing ROW stretch, an overstated acquisition area, and forest,
 sanctuary and tank crossings the DPR does not address. The reserve forest, wildlife sanctuary and irrigation tank
 polygons are fictional.

@@ -12,7 +12,8 @@ and the path for further development.
             v
  +---------------------+     +-------------------------+
  | ingest              |     | packs (YAML, editable)  |
- |  pdf, xlsx, kml     |     |  synonyms    headers    |
+ |  pdf, xlsx, pptx,   |
+ |  kml               |     |  synonyms    headers    |
  |  classify document  |     |  parameters  patterns   |
  +---------------------+     |  irc_nh_core rules      |
             |                |  completeness volumes   |
@@ -68,12 +69,14 @@ failure in either never stops a review.
 | `ingest/pdf.py` | Words, tables, row bounding boxes and captions from text-layer PDFs. Joins tables that continue on the next page; a table with its own caption or numbered heading starts a new table. Lists pages with no text. |
 | `ingest/xlsx.py` | Sheets as tables with cell references. Reads each cell twice, as a value and as a formula. Records formula error cells and hidden sheets. |
 | `ingest/grid.py` | One table normaliser for PDF and Excel. Resolves merged cells, joins headings printed over several rows (up to 12), drops column-number rows and repeated heading text. |
-| `ingest/__init__.py` | Chooses the reader. A PDF above a size limit (60 MB by default) is read as text only and the result says that its tables were not read. |
+| `ingest/__init__.py` | Chooses the reader. A PDF above a size limit (60 MB by default), or one the table reader cannot parse, is read as text only with pdfium, keeping each word and its box, and the result says that its tables were not read. |
+| `ingest/pptx.py` | Slide decks (the PATSC presentation): each slide becomes a page, each text run a word placed at its shape, each table a table captioned by the label printed above it. Standard library only. |
 | `ingest/classify.py` | Assigns a document kind from the file name and the first pages. |
 | `extract/lexicon.py` | Loads the header vocabulary. Maps a header to a role and a structure name to a type. |
 | `extract/tables.py` | Infers what a table lists (BOQ, horizontal and vertical curves, gradients, structures, segments, ROW and land statements, junctions, facilities, counts) and turns rows into records. Decides from the headings whether a table uses the existing or the design chainage. |
 | `frames.py` | Builds the conversion between existing and design chainage from every row that prints both. |
 | `extract/narrative.py` | Reads stated parameters and counts from prose, outside tables. |
+| `extract/drawings.py` | Reads the structure boxes of plan and profile sheets and the title blocks of GADs into structure records, with the sheet and the place on it. |
 | `checks/*` | The checks. Each registers a run with the number of items it examined. |
 | `geo/alignment.py` | Reads KML and KMZ, stitches segments, projects to metres, locates a point at a chainage. Reads chainage labels placed along the line and fits the start chainage and the direction to them. |
 | `geo/ground.py` | Ground features, a grid index, segment intersection, crossings with chainage. Builds the request to a map server as a coarse box, so that the alignment stays on the machine. |
@@ -204,6 +207,11 @@ drains are not taken as pavement of the carriageway.
 | XD-07 | No other highway's number is left in the text | A sign of text copied from another DPR. |
 
 A structure found within 300 m but beyond 60 m is reported as a chainage shift, not as two missing structures.
+
+The drawings and the appraisal slide deck join these comparisons as lists of their own. All drawing volumes
+form one list, because a road furniture set and the plan and profile set print the same structure boxes. Both
+are partial lists: a drawn structure that the schedules lack, and a particular that differs, are reported, but a
+structure that seems absent from them is not (see Drawings and slide decks below).
 
 ### Land acquisition and right of way
 
@@ -390,6 +398,36 @@ EC, MoEF, the EIA Notification or PARIVESH, the finding is major.
 | CP-03 | Schedule tables have no blank or "to be decided" cells. A blank counts only in a column that the table usually fills. |
 | CP-04 | No placeholder or broken-reference text is left ("Error! Reference source not found", "XX", "TBD"). |
 | CP-05 | Pages that could not be read by machine are declared. |
+
+### Drawings and slide decks
+
+A plan and profile sheet prints a small table for each structure on it: existing and proposed chainage,
+existing and proposed type, what is done to it (retain, dismantle, new construction, reconstruction) and the
+existing and proposed span arrangement. A GAD prints the same particulars in its title block: type and
+chainage in the title, span arrangement, total length, overall width and vertical clearance below it.
+
+`extract/drawings.py` reads both from the words of the sheet. Drawing volumes are usually read as text only
+(they run to hundreds of megabytes, or the table reader cannot parse them), so pdfium gives each run of text
+with its box, and the reader splits the runs into words that keep their place. A box gives a proposed
+structure in design chainage and, when an existing one is shown, an existing structure carrying both
+chainages, as Schedule A does. Short forms printed in the boxes (P.C, B.C, MNB, MJB, VUP, LVUP, PUP, CUP) are
+mapped to the structure types; other names go through the header vocabulary.
+
+The records join the structure reconciliation as the list of the drawings:
+
+| Finding | Check | Severity |
+|---|---|---|
+| A span, length, width or clearance in the drawings differs from Schedule B (or A) | XD-03 | Major |
+| A chainage in the drawings differs from the schedule | XD-03 | Minor, or major for a shift beyond 60 m |
+| A structure is drawn but not in Schedule B | XD-02 | Critical for a bridge or underpass, else major |
+
+A structure in the schedule that the drawings seem to lack is not reported. On a crowded sheet the text of a
+box can run into the map labels, and the reader then misses it. Reporting it would raise a false critical
+finding. The same holds for the appraisal slide deck, which shows only some lists.
+
+The slide deck (`ingest/pptx.py`) is read from the XML inside the file. Each table becomes a table whose
+caption is the label printed just above it ("Major Bridges", "Minor Bridges"), so the type of each row is
+known. Its bridges, junctions, counts and cost abstract feed the same checks as a PDF.
 
 ### Ground (the DPR against the site)
 
@@ -678,9 +716,10 @@ review. Machine clients read the API with `Authorization: Bearer <token>` for an
 with BOQ, curve report and alignment. The alignment follows the open-map centre line of NH-753B (57 km), so the
 ground checks run on real geometry with real rivers and roads. The forest, sanctuary and tank polygons
 are synthetic. The clean report covers the forest diversion and wildlife review, and the schedules include
-a bridge across the tank. A second copy gets 62 known errors and an answer key. These include the
+a bridge across the tank. The package now includes a drawings volume: plan and profile sheets with a
+structure detail line for each structure and a GAD for each bridge and underpass. A second copy gets 64 known errors and an answer key. These include the
 omissions S34–S36, the land errors S37–S39, a three-day traffic count (S60), 32,000 PCU per day
-without six-lane provision for new bridges (S61), a 30-year economic analysis (S62), an economic cost factor of 1.00 (S63), 6% superelevation on a flat curve (S56), 1.5 m paved shoulders (S57), a 125 mm GSB (S58) and a 35 m median opening (S59). `dharatal benchmark` reviews both and scores:
+without six-lane provision for new bridges (S61), a 30-year economic analysis (S62), an economic cost factor of 1.00 (S63), a GAD whose span arrangement differs from Schedule B (S64), a culvert drawn on a sheet but missing from Schedule B (S65), 6% superelevation on a flat curve (S56), 1.5 m paved shoulders (S57), a 125 mm GSB (S58) and a 35 m median opening (S59). `dharatal benchmark` reviews both and scores:
 
 - **Detected**: an observation of the expected check exists for the seeded error.
 - **Evidence located**: that observation cites the document that holds the error.
@@ -691,11 +730,11 @@ without six-lane provision for new bridges (S61), a 30-year economic analysis (S
 | Measure | Value |
 |---|---|
 | Seeds | 7, 11, 23, 42 |
-| Seeded errors | 248 |
-| Detected | 248 (100%) |
-| Evidence located | 248 |
+| Seeded errors | 256 |
+| Detected | 256 (100%) |
+| Evidence located | 256 |
 | False alarms on the clean packages | 0 |
-| Review time per package (8 files, 463–479 records, 1,630–1,742 items examined) | 0.68–0.72 s |
+| Review time per package (9 files, 537–560 records, 1,954–2,095 items examined) | 0.94–1.05 s |
 
 The full table of seeded errors and the observations they raised is in [BENCHMARK.md](BENCHMARK.md).
 The engine has over 80 automated tests (units, real-document layouts, pipeline, API, wording and translation guards, graph, questions, take-off), and the workbench has an end-to-end suite.
@@ -707,16 +746,16 @@ published, so this section gives figures about the run and nothing from the docu
 
 | Measure | Value |
 |---|---|
-| Files read | 14 (PDF, XLSX, KMZ) |
-| PDF pages | about 650, of which 5 had no text layer and were listed for manual review |
+| Files read | 15 of 15 (PDF, XLSX, PPTX, KMZ); 14 at first calibration, before the slide reader |
+| PDF pages and slides | about 650 PDF pages, of which 5 had no text layer and were listed for manual review; 39 slides |
 | Worksheets | 84 |
-| Tables found | about 690, of which about 200 are of a kind the checks use |
-| Records extracted | about 2,700 |
+| Tables found | about 720, of which about 220 are of a kind the checks use |
+| Records extracted | about 3,800 (about 2,700 before the drawing and slide readers) |
 | Checks run | 49 of the 51 available at calibration (before LA-01 to LA-04 and GT-05 to GT-07). Two code rules did not apply to this project. |
 | Quantity take-off | Main carriageway: the layer quantities agree with the pavement design to the square metre. Three low-severity leads on secondary abstracts (one minor, two advisory) |
-| Items examined | about 7,400 |
+| Items examined | about 9,400 |
 | Chainage labels in the alignment file that fall on the line | all, with a residual under 10 m |
-| Review time on a laptop | about 90 s |
+| Review time on a laptop | about 100 s |
 
 What the first run showed, and what was changed:
 
@@ -731,6 +770,13 @@ What the first run showed, and what was changed:
   were added for them.
 - **Large drawing volumes.** A PDF of several hundred megabytes, or one that the table reader cannot parse,
   is read as text only, and the result says so. Page images are drawn with pdfium, which opens both.
+- **Drawings and the slide deck.** The first runs read the plan and profile volume, the road furniture set,
+  the drawn cross-sections and the PATSC slide deck as text with no records. The text-only reader now keeps
+  every word with its box, the structure boxes and GAD title blocks are read into structure records, and the
+  slide deck is read with its tables. All 15 files are read; the drawn cross-sections give no records, because
+  the text of a drawing comes in drawing order and is not read as prose. On the sample the reader
+  found about two in three structure boxes; the rest run into map labels in the text order. A structure that
+  seems absent from a drawing is therefore not reported.
 
 Each layout met in the sample is now a test with an invented fixture (`tests/test_real_layouts.py`). No value
 from the sample is in the repository.
@@ -766,10 +812,11 @@ The workbench already records the decisions that this measurement needs.
 | Limitation | Effect | Mitigation in place |
 |---|---|---|
 | Calibrated on one real DPR | Table layouts of other consultants will be missed at first | Header vocabulary and patterns are editable YAML; tables not understood are counted in the coverage statement |
-| Tables of very large PDFs are not read | Values that appear only in a drawing volume are not checked | The document is listed with the note "tables not read"; the size limit is a setting |
+| Tables of very large PDFs are not read | Values that appear only in a table of a drawing volume are not checked | The text and its place on the sheet are read, and with it the structure boxes and GAD title blocks; the document is listed with the note "tables not read"; the size limit is a setting |
+| Some structure boxes on a crowded sheet are missed | A structure missing from the drawings is not reported | Drawings are a partial list: what they show is compared, what they seem to lack is not |
 | Chainage conversion is interpolated | A structure can be placed up to the stated uncertainty away | Converted positions are marked inexact and matched with a wider reach |
 | No OCR | Scanned pages are not read | Each unread page is listed (CP-05) for manual review |
-| Drawings are read as text and tables only | Plan and profile geometry is not checked | The curve report and schedules carry the same values in tabular form |
+| Drawing lines are not interpreted | Plan and profile geometry is not checked | The structure boxes and title blocks are read; the curve report and schedules carry the geometry in tabular form |
 | Open map data can be out of date or incomplete | A ground observation can be a false lead, and a missing map feature gives no observation | Observations say "verify on site"; the ground layer is a file and can come from an authoritative source |
 | Clause numbers partly unverified | A wrong clause number in a formal letter | Status `to_verify` is shown on the observation, in the register and in the letter |
 | Linking by chainage | Two structures of one family within 60 m can be confused | Tolerances are parameters; a shift is reported as a shift |
@@ -791,8 +838,9 @@ In order of value to a reviewing officer:
    cross-sections and the crust.
 6. **Wider rule packs.** IRC:SP:73 (two-lane), IRC:SP:87 (six-lane), expressway manual, IRC:6 and IRC:112 for
    structures, road-safety audit items, circulars with effective dates.
-7. **Drawing intelligence.** Read chainage, levels and structure marks from plan and profile sheets and compare
-   them with the schedules.
+7. **Drawing intelligence.** Structure boxes and GAD title blocks are read. Next: a layout model that keeps each
+   box together when its text runs into the map labels, levels and gradients from the profile band, curve data
+   from the HIP labels against the curve report, and scanned sheets.
 8. **Integration.** Pull submissions from and push observations to the Authority's document flow; single sign-on;
    project master data from Data Lake.
 9. **Learning from decisions.** Rejected observations tune tolerances and vocabulary per consultant template.
