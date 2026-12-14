@@ -39,7 +39,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^24",
     "@types/react": "^19",
