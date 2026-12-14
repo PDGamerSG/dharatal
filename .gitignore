@@ -22,3 +22,10 @@ node_modules/
 .env.*
 !.env.example
 .claude/
+
+# proposal build output
+proposal/**/node_modules/
+proposal/check/
+proposal/doc-src/check/
+proposal/doc-src/check-tech/
+proposal/submission/
