@@ -32,7 +32,7 @@ jobs:
       NEO4J_PASSWORD: ci-password
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
       - run: uv venv --python 3.11
       - run: uv pip install -e ".[dev]"
       - run: .venv/bin/python -m pytest -q
@@ -90,7 +90,7 @@ jobs:
       NEO4J_PASSWORD: ci-password
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
