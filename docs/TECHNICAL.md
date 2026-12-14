@@ -396,7 +396,7 @@ EC, MoEF, the EIA Notification or PARIVESH, the finding is major.
 | CP-01 | All required volumes are in the submission. A chapter in the Main Report counts when no separate volume is filed. |
 | CP-02 | The Main Report has the expected chapters. |
 | CP-03 | Schedule tables have no blank or "to be decided" cells. A blank counts only in a column that the table usually fills. |
-| CP-04 | No placeholder or broken-reference text is left ("Error! Reference source not found", "XX", "TBD"). |
+| CP-04 | No placeholder or broken-reference text is left ("Error! Reference source not found", "XX", or a "to be decided" marker). |
 | CP-05 | Pages that could not be read by machine are declared. |
 
 ### Drawings and slide decks
