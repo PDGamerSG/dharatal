@@ -1,61 +1,138 @@
 # Dharatal
 
-**Evidence-linked review of National Highway Detailed Project Reports.**
-Built for the NHAI Innovation Hackathon 8.0. Live at https://dharatal.pallabdas.me, open to anyone without a sign-in.
+**Team members**
 
-Dharatal (धरातल, "ground level") reads a DPR submission and tests every claim three ways:
+- Pallab Das
+- Aditya Arnav
+- Srirram
 
-1. **Against the DPR itself.** Do the schedules, the report, the drawings and the estimate agree? Is the arithmetic right?
-2. **Against the codes.** Do design values meet the IRC and MoRTH limits?
-3. **Against the ground.** Does the highway have a structure wherever its alignment crosses a watercourse, a water body, a railway or a classified road? Does the DPR address forest crossings and nearby protected areas?
+Live link: [dharatal.pallabdas.me](https://dharatal.pallabdas.me/)
 
-The third test is what other DPR checkers do not do. A DPR can agree with itself in every volume and still be wrong: if a stream was missed, the schedule, the drawings and the estimate are all wrong together. Dharatal lays the submitted alignment over map data and finds the crossing that has no structure.
+<p align="center">
+  <img src="docs/img/hero.png" width="760"
+       alt="Dharatal home page with the headline 'Review a highway DPR in minutes, not months.' beside a demo review card that shows 5 critical, 56 major, 11 minor and 4 advisory findings along the alignment">
+</p>
 
-Every finding is an observation with its evidence (document, page, table, row, value), the requirement relied upon, a severity (Critical, Major, Minor, Advisory) and a suggested compliance action. Every finding is machine-generated and marked for review by the officer. The tool assists the reviewer. It does not decide.
+Judges: [JUDGING.md](JUDGING.md) maps each NHAI deliverable and evaluation criterion to a file and a command, and `scripts/verify.sh` runs every check that CI runs.
 
-![The review workbench: corridor strip, observation list, and the cited page with the row outlined](docs/img/workbench.png)
+Dharatal (धरातल, "ground level") helps an NHAI reviewing officer appraise the Detailed Project Report (DPR) of a National Highway. It reads every volume of a submission and tests each claim three ways: against the DPR itself (do the schedules, the report, the drawings and the estimate agree, and is the arithmetic right), against the IRC and MoRTH codes, and against the ground (does the highway have a structure wherever its alignment crosses a stream, a water body, a railway or a classified road). Every finding is an observation with its evidence (document, page, table, row, value), the requirement relied upon, a severity (Critical, Major, Minor, Advisory) and a suggested compliance action. Every finding is machine-generated and marked for the officer's decision: the tool assists the reviewer and does not decide. Built for the NHAI Innovation Hackathon 8.0, open to anyone without a sign-in.
 
-## What the officer gets
+The repository holds the review engine and its HTTP API (`engine/`), the review workbench that officers use in the browser (`web/`), the concept note, technical documentation, benchmark and research (`docs/`), sample outputs from a synthetic DPR (`samples/`), and the deployment files for Render and Docker Compose.
 
-| | |
-|---|---|
-| **Synthetic workload** | The hosted site also carries four synthetic packages beside the demo (`DHARATAL_PORTFOLIO=1`), each the same open-map centre line with another seed and other errors left in: one fully decided with its letter issued, one resubmitted with the consultant's replies checked, one half way, one untouched. Officers, consultants and decisions are invented. |
-| **Home** | The public page says what Dharatal does, on the live demo review, and leads into the workbench. The workbench has a left sidebar with every page, a switcher for the review being worked on, a count of findings that need a decision, and ⌘K search across pages and findings. |
-| **Dashboard** | The officer's home. It opens with the work: where the submission stands (submitted, PIU review, letter, compliance), what waits for a decision with a Review next button, a review clock against the office's own target, and whether the letter can be issued. Below, the review explained: the six headline figures, findings per kilometre, the five kinds of check, the checks that fired, what was read, R1 against R2 and the benchmark. |
-| **3D map** | The alignment over real terrain (MapLibre with open elevation tiles), every finding raised as a column at its chainage and coloured by severity, the crossings and the forest, protected and water areas, with a fly-through along the corridor. |
-| **Review** | 83 checks over every row of every table: arithmetic, the estimate's formulas, the pavement quantity take-off, agreement between volumes, land acquisition and right of way, the traffic chapter (count duration, design msa, PCU totals, lanes against design-year traffic, the IRC:37 floors for growth rate and subgrade CBR), the EIRR and its sensitivity cases, flood clearance and six-lane width of new bridges, sight distance over crests and the spacing of grade changes, grade separation at NH and SH crossings, median opening spacing and length, superelevation on flat curves, paved shoulder width, granular layer thickness, access of village roads, pedestrian crossings near schools and hospitals, the environmental clearance trigger, forest, protected areas and water bodies on the ground, the IRC and MoRTH rule pack, completeness, and the crossings of the alignment on the ground. Each finding cites the page, table, row or cell, and the workbench opens the page with the row outlined. Scanned pages are read by Sarvam Vision. |
-| **Drawings and slides** | The structure boxes of the plan and profile sheets (existing and proposed chainage, type, proposal, span) and the title blocks of GADs are read into the structure lists, even from drawing volumes of several hundred megabytes. The appraisal (PATSC) slide deck is read too: its tables of bridges, junctions and costs join the same comparisons. A span or chainage in a drawing that differs from Schedule B, or a structure drawn but not scheduled, becomes an observation that opens the sheet. |
-| **Weight** | A crossing with no structure is priced at the DPR's own rates: what it would cost as a change of scope. An arithmetic error in the BOQ carries the rupees by which it over- or understates the estimate, and the review header and the note add up those that stand. |
-| **Decide** | Accept, reject (with a remark) or refer each finding, typed, dictated or from the keyboard (j/k to move, a to accept, f to refer). The decision log is hash-chained, so a later edit shows; issuing the letter numbers it and enters the SHA-256 of the file in the same log. |
-| **Board** | Every observation in the latest submission of each project on one board: to review, referred, accepted, rejected. The most severe come first, with the cost of a missing structure on its card. Move a card to record the decision (a rejection asks for the remark); open it to see the evidence. |
-| **Proof** | The Proof page runs the seeded-error benchmark on the server and lists every check with the clause it relies on and how many of its planted errors it found, with the findings it raised on clean packages (none). |
-| **Resubmission** | Resolved, still open and new findings; the consultant's replies read back from the returned register, and every "complied" that the checks still find. |
-| **Issue** | Observation register (Excel), letter to the consultant (issued with a number and entered in the log), note for approval and site verification sheet (Word), each optionally bilingual, and the observations on the map as KML for Google Earth. |
-| **Languages** | Every finding in Hindi or nine other Indian languages, read aloud, with numbers guarded (Sarvam AI). |
-| **Across projects** | A Neo4j review graph: findings carried over without correction, checks that fail across projects and consultants, structures traced through every list, and questions in plain words (Ask). |
-| **Trust** | Officer agreement per check from the decision log; a seeded-error benchmark; a coverage statement of what was and was not read. |
+## Features
 
-## Results on the seeded-error benchmark
+| Feature | What it does |
+| --- | --- |
+| Review | 83 checks over every row of every table: arithmetic, the estimate's formulas, the pavement quantity take-off, agreement between volumes, land and right of way, traffic, EIRR, flood clearance, sight distance, grade separation, median openings, junction spacing, the IRC and MoRTH rule pack, completeness, and the crossings of the alignment on the ground. Each finding opens the cited page with the row outlined. |
+| Drawings and slides | Reads the structure boxes of plan and profile sheets and the title blocks of GADs, even from drawing volumes of several hundred megabytes, and the appraisal (PATSC) slide deck. A span or chainage in a drawing that differs from Schedule B, or a structure drawn but not scheduled, becomes an observation that opens the sheet. |
+| Against the ground | Lays the submitted alignment over map data and finds the crossing that has no structure, forest land the DPR does not mention and a sanctuary within 1 km. A missing structure is priced at the DPR's own rates. |
+| Decide and issue | Accept, reject (with a remark) or refer each finding, typed, dictated or from the keyboard. The decision log is hash-chained. Issuing the letter numbers it and enters its SHA-256 in the log. Exports: observation register (Excel), letter, note for approval and site verification sheet (Word), KML. |
+| Resubmission | Resolved, still open and new findings between two submissions, with the consultant's replies read back and every "complied" that the checks still find. |
+| Dashboard, board and 3D map | The officer's work queue and review clock, a board of every observation across projects, and the alignment over terrain with each finding raised at its chainage. |
+| Indian languages | Every finding in Hindi or nine other Indian languages, read aloud, with every number guarded (Sarvam AI). Scanned pages are read by Sarvam Vision. |
+| Review graph | A Neo4j graph of findings, documents, checks, clauses, structures and consultants: findings carried over without correction, checks that fail across projects, and questions in plain words. |
+
+## How it works
+
+An officer uploads the files of a submission, and the engine reads, extracts, checks and stores a review that the workbench shows finding by finding.
+
+```mermaid
+flowchart TB
+  officer["Reviewing officer<br/>browser"]
+  subgraph svc["Dharatal web service · one Docker image"]
+    direction LR
+    web["Workbench<br/>web/src"] --> api["HTTP API<br/>engine/dharatal/api/app.py"]
+    api --> pipe["Review pipeline<br/>engine/dharatal/pipeline.py"]
+    pipe --> read["Readers<br/>ingest/ and extract/"]
+    pipe --> checks["83 checks<br/>engine/dharatal/checks"]
+  end
+  store[("SQLite store and uploads<br/>projects, reviews, decisions, log")]
+  graph[("Neo4j<br/>review graph")]
+  sarvam["Sarvam AI<br/>translation, speech, OCR"]
+  osm["Overpass map server<br/>ground layer, optional"]
+
+  officer --> web
+  api --> store
+  api -.-> graph
+  api -.-> sarvam
+  pipe -.-> osm
+```
+
+The officer works in the workbench, which calls the API. The API stores the upload and starts the review pipeline. The readers turn PDFs, workbooks, slide decks, drawings and the KML alignment into typed records that keep their source (file, page, table, row, cell). The checks compare those records with each other, with the rule pack and with the ground layer, and the pipeline returns the observations, which the API keeps in SQLite with every decision. Neo4j, Sarvam AI and an Overpass server are optional: dashed arrows mark them, and without them the checks still run. [The architecture notes](docs/ARCHITECTURE.md) have the component diagram, the request flow, the data model and the deployment.
+
+## Results
 
 | Measure | Value |
-|---|---|
+| --- | --- |
 | Seeded errors (4 synthetic packages, 64 each) | 256 |
 | Detected | 256 |
 | Detected with evidence in the document that holds the error | 256 |
 | Observations raised on the 4 clean packages (false alarms) | 0 |
-| Review time per package (9 files, 537–560 records) | about 1 second |
+| Review time per package (9 files, 537 to 560 records) | about 1 second |
 
 The benchmark shows that each check finds what it is designed to find and stays silent on a consistent package. It does not measure accuracy on a real DPR. See [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
-## Calibration on the hackathon sample DPR
-
 The engine also runs end to end on the sample DPR that NHAI provided: all 15 files of the five folders, about 650 PDF pages, 39 slides and 84 worksheets, about 3,800 records and about 9,400 items examined in under two minutes on a laptop. The plan and profile volume, the road furniture set and the PATSC slide deck, which earlier runs read as text with no records, now give structure lists that are compared with the schedules. The first run exposed what synthetic documents hide: headings over many rows, two chainage systems in one DPR, and estimate formulas that no printed copy shows. The readers and checks were changed for each, and the number of observations fell by about four fifths while the benchmark stayed at full recall with no false alarm. The sample is not in this repository and no value from it is quoted. See [section 3 of the technical documentation](docs/TECHNICAL.md#3-performance-and-accuracy-assessment).
+
+## Screenshots
+
+The first two were taken from the live site at 1440 × 900 in Chromium, light theme. The others come from the local workbench on the demo project.
+
+<p align="center">
+  <img src="docs/img/workbench.png" width="860"
+       alt="Review workbench with the corridor strip, the observation list and the cited page with the table row outlined">
+  <br><em>The review: corridor strip, observation list, and the cited page with the row outlined.</em>
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/dashboard.png"
+         alt="Dashboard of the demo review with the stages from submitted to compliance and the findings that need a decision"></td>
+    <td width="50%"><img src="docs/img/corridor-map.png"
+         alt="Corridor map with the alignment, crossings and a red ring at a crossing with no structure"></td>
+  </tr>
+  <tr>
+    <td><em>Dashboard: where the submission stands and what waits for a decision.</em></td>
+    <td><em>Corridor map: a red ring is a crossing with no structure in the DPR.</em></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/img/changes.png"
+         alt="Changes between two submissions: resolved, still open and new observations"></td>
+    <td width="50%"><img src="docs/img/links.png"
+         alt="Links tab: the review as a network from the Neo4j graph, with documents ranked by findings"></td>
+  </tr>
+  <tr>
+    <td><em>Resolved, still open and new observations between R1 and R2.</em></td>
+    <td><em>Links: findings, documents, checks and structures of one review.</em></td>
+  </tr>
+</table>
+
+## Tech stack
+
+| Component | Purpose | License |
+| --- | --- | --- |
+| Python 3.11, FastAPI, Uvicorn | Review engine, HTTP API and command line | PSF, MIT, BSD-3-Clause |
+| pdfplumber, pypdfium2 | PDF words, tables and boxes; text and page images of large or damaged PDFs | MIT; BSD-3-Clause and Apache-2.0 |
+| openpyxl | Workbooks read as values and as formulas | MIT |
+| Shapely | Alignment geometry, crossings and polygon spans | BSD-3-Clause |
+| ReportLab, python-docx | Synthetic DPR documents; letter, note and site sheet | BSD; MIT |
+| SQLite | Projects, reviews, decisions and the hash-chained log | Public domain |
+| Neo4j and its Python driver | Review graph, Insights and Ask (optional) | GPL-3.0 (Community server); Apache-2.0 (driver) |
+| React, Vite, TypeScript, Tailwind CSS | Workbench | MIT; MIT; Apache-2.0; MIT |
+| Base UI, shadcn, cmdk, Sonner, Recharts | Components, command menu, toasts and charts | MIT |
+| MapLibre GL JS | Corridor map and 3D terrain | BSD-3-Clause |
+| Neo4j Visualization Library | Graph view on the Links tab | Neo4j NVL licence agreement |
+| Sarvam AI API | Translation, read-out, dictation, wording and OCR (optional) | Commercial API |
+| Playwright | End-to-end tests of the workbench | Apache-2.0 |
 
 ## Quick start
 
-Requirements: Python 3.11 or later with [uv](https://docs.astral.sh/uv/), and Node.js 20 or later for the workbench.
+You need Python 3.11 or later with [uv](https://docs.astral.sh/uv/), and Node.js 20 or later for the workbench. No API key is needed: every outside service is optional. If a step fails, see [the troubleshooting guide](docs/TROUBLESHOOTING.md).
 
 ```bash
+git clone https://github.com/PDGamerSG/dharatal.git
+cd dharatal
+cp .env.example .env      # optional; every variable is listed in docs/CONFIGURATION.md
 cd engine
 uv venv --python 3.11
 uv pip install -e ".[dev]"
@@ -68,100 +145,73 @@ Write a synthetic DPR with 64 seeded errors and review it:
 .venv/bin/dharatal review ../data/demo --xlsx ../data/demo-register.xlsx --docx ../data/demo-letter.docx
 ```
 
-Run the tests and the benchmark:
-
-```bash
-.venv/bin/python -m pytest -q
-.venv/bin/dharatal benchmark
-```
-
-Run the end-to-end tests of the workbench (Playwright, against the real server with a stand-in for the Sarvam API; set `NEO4J_URI` to include the graph):
-
-```bash
-cd ../web && npm install && npm run build && npx playwright install chromium && npm run e2e
-```
-
 Start the workbench:
 
 ```bash
-cd ../web && npm install && npm run build
-cd ../engine && .venv/bin/dharatal serve
+cd ../web && npm ci && npm run build
+cd ../engine && .venv/bin/dharatal serve      # http://127.0.0.1:8000
 ```
 
-Open http://127.0.0.1:8000 and choose **Load demo project**.
+Open http://127.0.0.1:8000 and choose **Load demo project**. The demo loads a synthetic DPR with 64 planted errors (R1) and a resubmission that corrects ten of them (R2). For work on the workbench, run `npm run dev` in `web/`; the dev server proxies `/api` to port 8000.
 
-The demo loads a synthetic DPR with 64 planted errors (R1) and a resubmission that corrects ten of them (R2).
+To review a real submission, put its files in one folder (PDF, XLSX, PPTX, KML or KMZ; sub-folders are read) and run `dharatal review <folder>`, or upload them in the workbench. A zip of the files can be uploaded as it is. The ground checks need the alignment (KML or KMZ) and a ground layer: a `ground_layer.json` file in the folder, or `DHARATAL_OVERPASS_URL` with `DHARATAL_GROUND=online`. Only a coarse bounding box leaves the machine.
 
-| | |
-|---|---|
-| ![Corridor map with crossings and their status](docs/img/corridor-map.png) | ![Changes between two submissions](docs/img/changes.png) |
-| The alignment over map features. A red ring is a crossing with no structure in the DPR. | Resolved, still open and new observations between R1 and R2. |
+### Checks
 
-The consultant answers in the exported register (a reply and a position for each observation). **Import replies** reads it back, and the Changes tab of the resubmission lists every observation claimed as complied that the checks still find.
+Run every check with one command: `scripts/verify.sh` (`SKIP_DOCKER=1 scripts/verify.sh` without Docker). Or one at a time:
 
-For work on the workbench, run `npm run dev` in `web/`. The dev server proxies `/api` to port 8000.
+```bash
+cd engine && .venv/bin/python -m pytest -q
+.venv/bin/dharatal benchmark --seeds 7 11 23 42
+cd ../web && npm run lint && npm run build
+npm run e2e       # needs `npx playwright install chromium` once
+```
 
-## Deployment
+The `CI` workflow in `.github/workflows/ci.yml` runs on every push and pull request: `engine` (tests and the benchmark), `web` (lint and build), `image` (builds both images and checks `/api/health`) and `e2e` (Playwright against the real server, with a stand-in for the Sarvam API and a Neo4j service).
 
-`render.yaml` deploys the workbench and a private Neo4j service on Render; `docker compose up --build` runs the same pair on one machine. See [docs/DEPLOY.md](docs/DEPLOY.md).
+### Deploy
 
-## Reviewing a real submission
+`render.yaml` deploys the web service and a private Neo4j service on Render; a push to `main` redeploys the web service. `docker compose up --build` runs the same pair on one machine. See [docs/DEPLOY.md](docs/DEPLOY.md) and [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 
-Put the files of the submission in one folder (PDF, XLSX, PPTX, KML or KMZ; sub-folders are read) and run `dharatal review <folder>`, or upload them in the workbench. A zip of the files can be uploaded as it is.
+## Repository map
 
-For the ground checks the engine needs the alignment (KML or KMZ in the submission) and a ground layer. The ground layer is a file, `ground_layer.json`, in the submission folder. To let the engine fetch it from an Overpass server of your choice, set `DHARATAL_OVERPASS_URL` and `DHARATAL_GROUND=online`. Only a coarse bounding box leaves the machine. Older layers containing only lines still work. The review reports which polygon checks it skipped and why.
+| Path | What it holds |
+| --- | --- |
+| `engine/dharatal/ingest/` | PDF, XLSX, PPTX and alignment readers; table normaliser; document classifier |
+| `engine/dharatal/extract/` | Tables to typed records with provenance; parameters from text; structures from drawings |
+| `engine/dharatal/frames.py` | Existing and design chainage, and the conversion between them |
+| `engine/dharatal/checks/` | Arithmetic, workbook formulas, quantity take-off, cross-document, code, completeness, ground and the rest |
+| `engine/dharatal/geo/` | Alignment geometry, ground features, crossings and polygon spans |
+| `engine/dharatal/packs/` | Editable YAML: header vocabulary, parameters, rule pack, completeness |
+| `engine/dharatal/export/` | Observation register (XLSX), letter, note and site sheet (DOCX), KML |
+| `engine/dharatal/synth/` | Synthetic DPR generator with seeded errors |
+| `engine/dharatal/api/`, `engine/dharatal/store.py` | HTTP API and the SQLite store behind it |
+| `engine/dharatal/lang.py`, `ocr.py`, `graph.py`, `ask.py` | Sarvam AI languages and OCR, Neo4j review graph and questions to it |
+| `engine/tests/` | Unit, layout, pipeline, API, language and graph tests |
+| `web/` | Review workbench (React) and its Playwright suite (`web/e2e/`) |
+| `docs/` | Concept note, technical documentation, benchmark, architecture, guides, research |
+| `samples/` | Register, letter and full result from the synthetic package |
+| `render.yaml`, `Dockerfile`, `compose.yaml`, `deploy/` | Hosting |
 
-## Indian languages
+## Documentation
 
-With a Sarvam AI key (`SARVAM_API_KEY`), the workbench shows each observation in Hindi or nine other Indian languages, reads it aloud, takes the officer's remark by dictation, and exports a bilingual observation letter. A translation is kept only if it holds every number of the English text and no other; the English governs. See [Indian languages](docs/TECHNICAL.md#indian-languages-sarvam-ai). With `DHARATAL_OCR=sarvam`, scanned pages are read by Sarvam Vision and their tables join the checks ([Scanned pages](docs/TECHNICAL.md#scanned-pages-sarvam-vision)).
-
-## Review graph
-
-With Neo4j (`NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`), every review is also written as a graph of findings, documents, checks, clauses, structures, crossings and consultants. The **Insights** page shows findings carried over from one submission to the next without correction, the checks that fail across projects and for the same consultant, and the clauses relied upon most. Each review gets a **Links** tab: the review as a network, the documents that hold the findings, and a trace of every structure through the lists that name it. An **Ask** tab answers questions about the review, typed or spoken in English or an Indian language: suggested questions run fixed queries, and free questions are turned into a read-only Cypher query by Sarvam's model, with the rows shown as the answer. See [The review graph](docs/TECHNICAL.md#the-review-graph-neo4j) and [Asking the review graph](docs/TECHNICAL.md#asking-the-review-graph).
-
-| | |
-|---|---|
-| ![Links tab: the review as a network from the Neo4j graph, with documents ranked by findings and a structure traced through its lists](docs/img/links.png) | ![Insights: officer agreement, findings carried over without correction, checks that fail most often](docs/img/insights.png) |
-| Links: findings, documents, checks and structures of one review. | Insights across reviews and projects. |
+- [Judge guide](JUDGING.md): each NHAI deliverable and evaluation criterion mapped to a command, a file and the expected result.
+- [Concept note](docs/CONCEPT_NOTE.md): the solution, methodology, technology stack and intended application.
+- [Technical documentation](docs/TECHNICAL.md): architecture, validation logic, accuracy assessment, limitations, further development.
+- [Architecture](docs/ARCHITECTURE.md): how the parts fit together, the request flow, the data model and the deployment.
+- [Benchmark](docs/BENCHMARK.md): the seeded errors and what each one raised.
+- [Sample outputs](samples/README.md): observation register, observation letter and the full result for the synthetic package.
+- [User guide](docs/user-guide.md): each page of the workbench and what it does.
+- [Configuration](docs/CONFIGURATION.md): every environment variable, its default, and what reads it.
+- [Deployment](docs/DEPLOY.md): Render Blueprint, Compose, settings.
+- [Troubleshooting](docs/TROUBLESHOOTING.md): setup and review problems and their fixes.
+- [Research notes](docs/RESEARCH.md) and [product plan](docs/PRODUCT_PLAN.md): the problem, other entries, NHAI's systems, roadmap and risks.
 
 ## Data policy
 
 The sample DPR that NHAI provides for the hackathon must not be shared or published. **It is not in this repository**, and `.gitignore` keeps `data/` out. Everything here runs on synthetic documents written by `dharatal synth`. The demo corridor uses open map data (© OpenStreetMap contributors, ODbL) for the centre line of an existing road and the nearby lines and places. The forest, wildlife sanctuary and tank polygons are synthetic.
 
-## Repository layout
-
-```
-engine/dharatal/
-  ingest/      PDF, XLSX, PPTX and alignment readers; table normaliser; document classifier
-  extract/     tables to typed records with provenance; parameters from text; structures from drawings
-  frames.py    existing chainage and design chainage, and the conversion between them
-  checks/      arithmetic, workbook formulas, quantity take-off, cross-document, code, completeness, ground
-  geo/         alignment geometry, ground features, crossings and polygon spans
-  packs/       editable YAML: header vocabulary, parameters, rule pack, completeness
-  export/      observation register (XLSX), observation letter (DOCX)
-  synth/       synthetic DPR generator with seeded errors
-  lang.py      Indian languages through Sarvam AI (translation, read-out, dictation) with a number guard
-  ocr.py       scanned pages through Sarvam Vision
-  graph.py     Neo4j review graph;  ask.py  questions to it
-  costing.py   cost of an omitted structure at the DPR's rates;  replies.py  the consultant's replies
-  api/         HTTP API
-  benchmark.py seeded-error benchmark
-web/           review workbench (React)
-docs/          research, product plan, concept note, technical documentation
-samples/       sample outputs from the synthetic package
-```
-
-## Documentation
-
-- [Concept note](docs/CONCEPT_NOTE.md): the solution, methodology, technology stack and intended application.
-- [Technical documentation](docs/TECHNICAL.md): architecture, validation logic, accuracy assessment, limitations, further development.
-- [Benchmark](docs/BENCHMARK.md): the seeded errors and what each one raised.
-- [Sample outputs](samples/README.md): observation register, observation letter and the full result for the synthetic package.
-- [Deployment](docs/DEPLOY.md): Render Blueprint, Compose, settings.
-- [Research notes](docs/RESEARCH.md): the problem statement, past hackathons, other entries, NHAI's systems.
-- [Product plan](docs/PRODUCT_PLAN.md): users, scope, integrations, roadmap, risks.
-
-## Limits
+## Known limits
 
 - The checks were developed on synthetic documents and calibrated on one real DPR. Layouts of other consultants will need additions to the header vocabulary.
 - Tables in very large drawing PDFs are not read; their text is, with the place of each word, and the structure boxes and GAD title blocks on them are read from it. The result says which documents were read as text only.
@@ -169,7 +219,8 @@ samples/       sample outputs from the synthetic package
 - Scanned pages are read only with Sarvam Vision turned on (`DHARATAL_OCR=sarvam`); otherwise, and for drawing volumes, they are listed for manual review.
 - Code limits in the starter rule pack must be verified against licensed copies of the codes before operational use. Each rule shows its status.
 - Ground findings rest on open map data. They are leads for site verification, not facts.
+- The workbench has end-to-end tests but no unit tests of its own helpers.
 
-## Licence
+## License
 
-All rights reserved. The source is published for evaluation in the hackathon.
+All rights reserved. The source is published for evaluation in the hackathon. See [LICENSE](LICENSE) and the [third-party notices](THIRD_PARTY_NOTICES.md).
