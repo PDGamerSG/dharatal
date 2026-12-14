@@ -137,7 +137,7 @@ const titleBlock = [
       infoRow("Solution", "**Dharatal** (धरातल, \"ground level\"): a DPR review engine and officer workbench"),
       infoRow("Team member 1", "Pallab Das, 3rd Year, Software and Systems Engineering"),
       infoRow("Team member 2", "Aditya Arnav, 4th Year, Computer Science and Engineering"),
-      infoRow("Team member 3", "Srirram, 3rd Year, Software and Systems Engineering"),
+      infoRow("Team member 3", "Sriram, 3rd Year, Software and Systems Engineering"),
       infoRow("Institution", "Vellore Institute of Technology"),
       infoRow("Team size", "3"),
       infoRow("Live prototype", "https://dharatal.pallabdas.me"),

@@ -4,7 +4,7 @@
 
 - Pallab Das
 - Aditya Arnav
-- Srirram
+- Sriram
 
 Live link: [dharatal.pallabdas.me](https://dharatal.pallabdas.me/)
 

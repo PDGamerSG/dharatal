@@ -22,7 +22,7 @@ const CFG = {
   pitch: "Dharatal reads every volume of a National Highway DPR and tests each claim against the DPR itself, the IRC and MoRTH codes, and the ground. Every finding carries its page, value and clause, and waits for the officer.",
   creed: "Code finds. Evidence shows. The officer decides.",
   event: "NHAI INNOVATION HACKATHON 8.0   ·   AUTOMATED DPR REVIEW",
-  team: "Pallab Das  ·  Aditya Arnav  ·  Srirram",
+  team: "Pallab Das  ·  Aditya Arnav  ·  Sriram",
   live: "dharatal.pallabdas.me",
   repo: "github.com/PDGamerSG/dharatal",
   synthetic: "All project data shown is synthetic.",

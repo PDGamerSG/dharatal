@@ -109,7 +109,7 @@ const titleBlock = [
     width: { size: CONTENT_W, type: WidthType.DXA }, columnWidths: [2600, CONTENT_W - 2600], layout: TableLayoutType.FIXED,
     rows: [
       titleRow("Covers deliverable", "4. Technical documentation: solution architecture, validation logic, performance and accuracy assessment, limitations and potential for further development"),
-      titleRow("Team", "Pallab Das, Aditya Arnav, Srirram (Vellore Institute of Technology)"),
+      titleRow("Team", "Pallab Das, Aditya Arnav, Sriram (Vellore Institute of Technology)"),
       titleRow("Live prototype", "https://dharatal.pallabdas.me"),
       titleRow("Source code", "https://github.com/PDGamerSG/dharatal (this document is docs/TECHNICAL.md there)"),
       titleRow("Sections", "1 Architecture · 2 Validation logic · 3 Performance and accuracy · 4 Limitations · 5 Further development · 6 Running it · Appendix: user interaction, process flow, deployment, scaling, monitoring"),
