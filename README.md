@@ -47,13 +47,13 @@ flowchart TB
     pipe --> checks["83 checks<br/>engine/dharatal/checks"]
   end
   store[("SQLite store and uploads<br/>projects, reviews, decisions, log")]
-  graph[("Neo4j<br/>review graph")]
+  graphdb[("Neo4j<br/>review graph")]
   sarvam["Sarvam AI<br/>translation, speech, OCR"]
   osm["Overpass map server<br/>ground layer, optional"]
 
   officer --> web
   api --> store
-  api -.-> graph
+  api -.-> graphdb
   api -.-> sarvam
   pipe -.-> osm
 ```

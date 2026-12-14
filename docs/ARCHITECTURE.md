@@ -42,7 +42,7 @@ flowchart LR
   pipe --> checks["Checks<br/>checks/"]
   checks --> packs["Rule packs<br/>packs/*.yaml"]
   api --> export["Exports<br/>export/"]
-  api -.-> graph["Review graph<br/>graph.py, ask.py"]
+  api -.-> graphdb["Review graph<br/>graph.py, ask.py"]
   api -.-> lang["Languages and OCR<br/>lang.py, ocr.py"]
   web["Workbench<br/>web/src"] --> api
 ```
