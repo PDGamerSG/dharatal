@@ -259,7 +259,7 @@ add(table([2000, 3819, 3819], ["Field", "XD-02, Critical", "GT-01, Critical"], [
   ["Finding", "Light vehicular underpass at 17+512 is in Schedule B but not in the Main Report", "No cross-drainage structure within 150 m of the river crossing at 51+308"],
   ["Evidence", "Schedule B, page 3, table 5, row 4: \"17+512, LVUP, 1 x 12.0\". Main Report, page 3, Table 6.4: 7 underpass rows, none within 300 m", "Open map data: river crosses the alignment at 51+308. Nearest bridge or culvert in the structure lists: 51+800, 492 m away"],
   ["Requirement", "Internal consistency: every structure in the schedules must be in the report, drawings and estimate", "Agreement with site conditions: a cross-drainage structure wherever the highway crosses a watercourse"],
-  ["Weight", "-", "At the DPR's own rates: about Rs 6.46 crore (minor bridge) to Rs 20.55 crore (major bridge)"],
+  ["Weight", "Not priced: the structure is in the schedule; only the listing in the report is missing", "At the DPR's own rates: about Rs 6.46 crore (minor bridge) to Rs 20.55 crore (major bridge)"],
   ["Action", "Add the structure to the report or remove it from the schedule, and align the drawings and estimate", "Verify on site and on the survey; if the watercourse exists, add a structure to Schedule B, drawings and estimate"],
   ["Status", "Machine-generated finding. For review by the officer.", "Machine-generated finding. For review by the officer."],
 ], { keepTogether: true }));
