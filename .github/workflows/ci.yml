@@ -31,7 +31,7 @@ jobs:
       NEO4J_USERNAME: neo4j
       NEO4J_PASSWORD: ci-password
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v5
       - run: uv venv --python 3.11
       - run: uv pip install -e ".[dev]"
@@ -45,7 +45,7 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -58,7 +58,7 @@ jobs:
   image:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build the service image
         run: docker build -t dharatal:ci .
       - name: Build the graph image
@@ -89,7 +89,7 @@ jobs:
       NEO4J_USERNAME: neo4j
       NEO4J_PASSWORD: ci-password
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v5
       - uses: actions/setup-node@v4
         with:
